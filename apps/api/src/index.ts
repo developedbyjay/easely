@@ -6,6 +6,7 @@ import express, { NextFunction, Request, Response } from "express";
 import { corsOption } from "./utils/cors";
 import { AppError } from "./utils/app.error";
 import { globalErrorHandler } from "@controllers/error.controller";
+import { connectToDatabase, disconnectFromDatabase } from "@utils/database";
 
 const app = express();
 const port = process.env.PORT || 4000;
@@ -23,7 +24,7 @@ app.use(compression());
   try {
     // app.use('/v1')
 
-    // await connectToDatabase();
+    await connectToDatabase();
 
     app.listen(port, () => {
       console.log(`Server is running on port http://localhost:${port}`);
@@ -51,7 +52,7 @@ const serverTermination = async (signal: NodeJS.Signals) => {
   try {
     console.log(`Received ${signal}. Shutting down gracefully...`);
 
-    // await disconnectFromDatabase();
+    await disconnectFromDatabase();
     process.exit(0);
   } catch (error) {
     console.error("Error during shutdown:", error);
