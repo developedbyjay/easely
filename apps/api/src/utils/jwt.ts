@@ -3,7 +3,7 @@ import { Types } from "mongoose";
 import { Response } from "express";
 
 export const generateAccessToken = (payload: {
-  userId: Types.ObjectId;
+  merchantId: Types.ObjectId;
 }): string => {
   const token = jwt.sign(
     payload,
@@ -17,10 +17,10 @@ export const generateAccessToken = (payload: {
 };
 
 export const generateTokens = async (
-  userId: Types.ObjectId,
+  merchantId: Types.ObjectId,
   res: Response,
 ): Promise<{ accessToken: string }> => {
-  const accessToken = generateAccessToken({ userId });
+  const accessToken = generateAccessToken({ merchantId });
 
   res.cookie("accessToken", accessToken, {
     httpOnly: true,

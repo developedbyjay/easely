@@ -14,7 +14,7 @@ const register: RequestHandler = catchAsync(
 
     res.status(201).json({
       status: "success",
-      data: { merchant },
+      data: { ...merchant.toObject(), password: undefined },
       accessToken,
     });
   },
