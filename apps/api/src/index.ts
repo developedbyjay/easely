@@ -7,6 +7,7 @@ import { corsOption } from "./utils/cors";
 import { AppError } from "./utils/app.error";
 import { globalErrorHandler } from "@controllers/error.controller";
 import { connectToDatabase, disconnectFromDatabase } from "@utils/database";
+import { router as v1Router } from "@routes/v1/index";
 
 const app = express();
 const port = process.env.PORT || 4000;
@@ -22,7 +23,7 @@ app.use(compression());
 // Import routes
 (async function (): Promise<void> {
   try {
-    // app.use('/v1')
+    app.use("/v1", v1Router);
 
     await connectToDatabase();
 
@@ -38,12 +39,13 @@ app.use(compression());
 })();
 
 // Handle unhandled routes
-app.all("/{*splat}", (req: Request, res: Response, next: NextFunction) => {
+app.all("*", (req: Request, res: Response, next: NextFunction) => {
   next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));
 });
 
 // Global error handling middleware
-app.use((err: AppError, req: Request, res: Response) => {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+app.use((err: AppError, req: Request, res: Response, next: NextFunction) => {
   globalErrorHandler(err, res);
 });
 

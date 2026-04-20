@@ -1,11 +1,13 @@
 import { StoreBlueprint } from "@autostore/shared-types";
-import mongoose, { Schema, Document } from "mongoose";
+import mongoose, { Schema, Document, Types } from "mongoose";
 
-export interface IStore extends StoreBlueprint, Document {}
+export interface IStore extends StoreBlueprint, Document {
+  merchantId: Types.ObjectId;
+}
 
 const StoreSchema = new Schema<IStore>(
   {
-    merchantId: { type: String, required: true },
+    merchantId: { type: Schema.Types.ObjectId, ref: "Merchant", required: true },
     name: { type: String, required: true },
     slug: { type: String, required: true, unique: true },
     category: { type: String, required: true },
@@ -14,7 +16,7 @@ const StoreSchema = new Schema<IStore>(
     templateKey: { type: String, required: true },
     status: {
       type: String,
-      enum: ["draft", "published", "unpublished"],
+      enum: ["draft", "published"],
       default: "draft",
     },
     hero: {

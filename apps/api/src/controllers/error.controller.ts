@@ -1,6 +1,6 @@
 // import multer from "multer";
 import { AppError } from "@utils/app.error";
-import { Response } from "express";
+import {  Response } from "express";
 
 const ENVIRONMENT = process.env.NODE_ENV || "development";
 
@@ -40,6 +40,7 @@ const sendErrorDev = (
   err: AppError,
   res: Response,
 ): Response<any, Record<string, any>> => {
+
   return res.status(err.statusCode || 500).json({
     error: err,
     message: err.message,
@@ -67,7 +68,11 @@ const sendErrorProd = (
   }
 };
 
-export const globalErrorHandler = (error: AppError, res: Response) => {
+export const globalErrorHandler = (
+  error: AppError,
+  res: Response,
+) => {
+
   if (ENVIRONMENT === "development") {
     sendErrorDev(error, res);
   } else {

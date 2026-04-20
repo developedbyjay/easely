@@ -6,7 +6,10 @@ import { generateTokens } from "@utils/jwt";
 
 const register: RequestHandler = catchAsync(
   async (req: Request, res: Response): Promise<void> => {
-    const { name, email, password } = req.body as Omit<MerchantDto, "stores">;
+    const { name, email, password } = req.body as Pick<
+      MerchantDto,
+      "name" | "email" | "password"
+    >;
 
     const merchant = await MerchantModel.create({ name, email, password });
 

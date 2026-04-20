@@ -28,4 +28,4 @@ MerchantSchema.methods.comparePassword = async function (
   return bcrypt.compare(candidatePassword, this.password);
 };
 
-export const MerchantModel = model<IMerchant>("User", MerchantSchema);
+export const MerchantModel = model<IMerchant>("Merchant", MerchantSchema);

@@ -1,4 +1,4 @@
-export type StoreStatus = "draft" | "published" | "unpublished";
+export type StoreStatus = "draft" | "published";
 
 export interface MerchantDto {
   email: string;
@@ -8,7 +8,6 @@ export interface MerchantDto {
 }
 
 export interface StoreBlueprint {
-  merchantId: string;
   name: string;
   slug: string;
   category: string;
