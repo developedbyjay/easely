@@ -5,6 +5,10 @@ import {
   StoreTone,
   TemplateKey,
 } from "@autostore/shared-types";
+import { GoogleGenerativeAI, Schema } from "@google/generative-ai";
+
+// Initialize the Gemini client (ensure you have process.env.GEMINI_API_KEY set)
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY as string);
 
 const fallbackProfiles: Record<
   StoreCategory,
@@ -225,161 +229,134 @@ function buildFallbackBlueprint(
     },
   };
 }
+
+const storeBlueprintSchema: Schema = {
+  type: Type.OBJECT,
+  properties: {
+    businessName: { type: Type.STRING },
+    category: {
+      type: Type.STRING,
+      enum: allowedCategories,
+    },
+    tone: {
+      type: Type.STRING,
+      enum: allowedTones,
+    },
+    targetAudience: { type: Type.STRING },
+    templateKey: {
+      type: Type.STRING,
+      enum: allowedTemplateKeys,
+    },
+    theme: {
+      type: Type.OBJECT,
+      properties: {
+        primaryColor: {
+          type: Type.STRING,
+          description: "Must be a valid Hex code, e.g., #FFFFFF",
+        },
+        secondaryColor: {
+          type: Type.STRING,
+          description: "Must be a valid Hex code",
+        },
+        accentColor: {
+          type: Type.STRING,
+          description: "Must be a valid Hex code",
+        },
+        fontFamily: { type: Type.STRING },
+        borderRadius: {
+          type: Type.STRING,
+          enum: ["sm", "md", "lg"],
+        },
+      },
+      required: [
+        "primaryColor",
+        "secondaryColor",
+        "accentColor",
+        "fontFamily",
+        "borderRadius",
+      ],
+    },
+    hero: {
+      type: Type.OBJECT,
+      properties: {
+        title: { type: Type.STRING },
+        subtitle: { type: Type.STRING },
+        ctaText: { type: Type.STRING },
+      },
+      required: ["title", "subtitle", "ctaText"],
+    },
+    layout: {
+      type: Type.OBJECT,
+      properties: {
+        sections: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.STRING,
+            enum: [
+              "hero",
+              "categories",
+              "featuredProducts",
+              "testimonials",
+              "newsletter",
+              "faq",
+            ],
+          },
+        },
+        productCardStyle: {
+          type: Type.STRING,
+          enum: ["minimal", "classic", "premium"],
+        },
+      },
+      required: ["sections", "productCardStyle"],
+    },
+  },
+  required: [
+    "businessName",
+    "category",
+    "tone",
+    "targetAudience",
+    "templateKey",
+    "theme",
+    "hero",
+    "layout",
+  ],
+};
 export async function generateStoreBlueprint(
   prompt: string,
 ): Promise<Omit<StoreBlueprint, "id" | "status" | "analytics">> {
   const fallback = buildFallbackBlueprint(prompt);
+
   try {
-    const response = await openai.responses.create({
-      model: "gpt-5.4",
-      instructions: [
+    // 1. Initialize the specific model with instructions
+    const model = genAI.getGenerativeModel({
+      model: "gemini-2.5-flash",
+      systemInstruction: [
         "You are an expert ecommerce storefront architect.",
         "Convert the merchant's prompt into a strict JSON object for a storefront blueprint.",
-        "Do not include markdown, explanations, or code fences.",
         "Use only the allowed enums and values implied by the schema.",
         "Pick the best store category from: fashion, beauty, electronics, grocery, furniture.",
         "Pick the best tone from: luxury, playful, minimal, bold, modern.",
         "Pick the best templateKey from: luxury-fashion, beauty-modern, minimal-tech, organic-grocery, home-furniture.",
         "Keep hero copy short, natural, and commercially strong.",
       ].join(" "),
-      input: `Merchant prompt: ${prompt}`,
-      text: {
-        format: {
-          type: "json_schema",
-          name: "store_blueprint",
-          strict: true,
-          schema: {
-            type: "object",
-            additionalProperties: false,
-            required: [
-              "businessName",
-              "category",
-              "tone",
-              "targetAudience",
-              "templateKey",
-              "theme",
-              "hero",
-              "layout",
-            ],
-            properties: {
-              businessName: {
-                type: "string",
-                minLength: 2,
-                maxLength: 80,
-              },
-              category: {
-                type: "string",
-                enum: allowedCategories,
-              },
-              tone: {
-                type: "string",
-                enum: allowedTones,
-              },
-              targetAudience: {
-                type: "string",
-                minLength: 2,
-                maxLength: 60,
-              },
-              templateKey: {
-                type: "string",
-                enum: allowedTemplateKeys,
-              },
-              theme: {
-                type: "object",
-                additionalProperties: false,
-                required: [
-                  "primaryColor",
-                  "secondaryColor",
-                  "accentColor",
-                  "fontFamily",
-                  "borderRadius",
-                ],
-                properties: {
-                  primaryColor: {
-                    type: "string",
-                    pattern: "^#([A-Fa-f0-9]{6})$",
-                  },
-                  secondaryColor: {
-                    type: "string",
-                    pattern: "^#([A-Fa-f0-9]{6})$",
-                  },
-                  accentColor: {
-                    type: "string",
-                    pattern: "^#([A-Fa-f0-9]{6})$",
-                  },
-                  fontFamily: {
-                    type: "string",
-                    minLength: 2,
-                    maxLength: 40,
-                  },
-                  borderRadius: {
-                    type: "string",
-                    enum: ["sm", "md", "lg"],
-                  },
-                },
-              },
-              hero: {
-                type: "object",
-                additionalProperties: false,
-                required: ["title", "subtitle", "ctaText"],
-                properties: {
-                  title: {
-                    type: "string",
-                    minLength: 3,
-                    maxLength: 80,
-                  },
-                  subtitle: {
-                    type: "string",
-                    minLength: 8,
-                    maxLength: 180,
-                  },
-                  ctaText: {
-                    type: "string",
-                    minLength: 2,
-                    maxLength: 24,
-                  },
-                },
-              },
-              layout: {
-                type: "object",
-                additionalProperties: false,
-                required: ["sections", "productCardStyle"],
-                properties: {
-                  sections: {
-                    type: "array",
-                    minItems: 3,
-                    maxItems: 6,
-                    items: {
-                      type: "string",
-                      enum: [
-                        "hero",
-                        "categories",
-                        "featuredProducts",
-                        "testimonials",
-                        "newsletter",
-                        "faq",
-                      ],
-                    },
-                  },
-                  productCardStyle: {
-                    type: "string",
-                    enum: ["minimal", "classic", "premium"],
-                  },
-                },
-              },
-            },
-          },
-        },
+      generationConfig: {
+        responseMimeType: "application/json",
+        responseSchema: storeBlueprintSchema,
       },
     });
 
-    const content = response.output_text?.trim();
+    // 2. Generate the content
+    const result = await model.generateContent(`Merchant prompt: ${prompt}`);
+    const content = result.response.text().trim();
+
     if (!content) return fallback;
 
+    // 3. Parse and sanitize the response (Your existing logic remains unchanged)
     const parsed = JSON.parse(content) as Omit<
       StoreBlueprint,
       "id" | "status" | "analytics"
     >;
+
     const category = sanitizeCategory(parsed.category);
     const profile = fallbackProfiles[category];
     const businessName = sanitizeBusinessName(prompt, parsed.businessName);
@@ -440,7 +417,7 @@ export async function generateStoreBlueprint(
     };
   } catch (error) {
     console.error(
-      "OpenAI blueprint generation failed. Falling back to rules-based blueprint.",
+      "Gemini blueprint generation failed. Falling back to rules-based blueprint.",
       error,
     );
     return fallback;

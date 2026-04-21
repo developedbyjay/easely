@@ -65,3 +65,20 @@ const serverTermination = async (signal: NodeJS.Signals) => {
 // Handle termination signals
 process.on("SIGINT", () => serverTermination("SIGINT"));
 process.on("SIGTERM", () => serverTermination("SIGTERM"));
+
+
+// curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent" \
+//   -H 'Content-Type: application/json' \
+//   -H 'X-goog-api-key: AIzaSyBjw_gvGuOjceEANlTgJBGx2_myekurnDQ' \
+//   -X POST \
+//   -d '{
+//     "contents": [
+//       {
+//         "parts": [
+//           {
+//             "text": "Explain how AI works in a few words"
+//           }
+//         ]
+//       }
+//     ]
+//   }'
