@@ -1,5 +1,5 @@
 import { ProductDto } from "@autostore/shared-types";
-import mongoose, { Schema, Document } from "mongoose";
+import { model,Schema, Document } from "mongoose";
 
 export interface IProduct extends ProductDto, Document {}
 
@@ -19,4 +19,4 @@ const ProductSchema = new Schema(
   { timestamps: true },
 );
 
-export default mongoose.model<IProduct>("Product", ProductSchema);
+export default model<IProduct>("Product", ProductSchema);

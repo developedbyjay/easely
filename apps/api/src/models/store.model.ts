@@ -8,7 +8,7 @@ export interface IStore extends StoreBlueprint, Document {
 const StoreSchema = new Schema<IStore>(
   {
     merchantId: { type: Schema.Types.ObjectId, ref: "Merchant", required: true },
-    name: { type: String, required: true },
+    businessName: { type: String, required: true },
     slug: { type: String, required: true, unique: true },
     category: { type: String, required: true },
     tone: { type: String, required: true },
