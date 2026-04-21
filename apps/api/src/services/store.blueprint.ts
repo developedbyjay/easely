@@ -5,9 +5,8 @@ import {
   StoreTone,
   TemplateKey,
 } from "@autostore/shared-types";
-import { GoogleGenerativeAI, Schema } from "@google/generative-ai";
+import { GoogleGenerativeAI, Schema, SchemaType } from "@google/generative-ai";
 
-// Initialize the Gemini client (ensure you have process.env.GEMINI_API_KEY set)
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY as string);
 
 const fallbackProfiles: Record<
@@ -231,40 +230,44 @@ function buildFallbackBlueprint(
 }
 
 const storeBlueprintSchema: Schema = {
-  type: Type.OBJECT,
+  type: SchemaType.OBJECT,
   properties: {
-    businessName: { type: Type.STRING },
+    businessName: { type: SchemaType.STRING },
     category: {
-      type: Type.STRING,
-      enum: allowedCategories,
+      type: SchemaType.STRING,
+      format: "enum",
+      enum: allowedCategories as string[],
     },
     tone: {
-      type: Type.STRING,
-      enum: allowedTones,
+      type: SchemaType.STRING,
+      format: "enum",
+      enum: allowedTones as string[],
     },
-    targetAudience: { type: Type.STRING },
+    targetAudience: { type: SchemaType.STRING },
     templateKey: {
-      type: Type.STRING,
-      enum: allowedTemplateKeys,
+      type: SchemaType.STRING,
+      format: "enum",
+      enum: allowedTemplateKeys as string[],
     },
     theme: {
-      type: Type.OBJECT,
+      type: SchemaType.OBJECT,
       properties: {
         primaryColor: {
-          type: Type.STRING,
+          type: SchemaType.STRING,
           description: "Must be a valid Hex code, e.g., #FFFFFF",
         },
         secondaryColor: {
-          type: Type.STRING,
+          type: SchemaType.STRING,
           description: "Must be a valid Hex code",
         },
         accentColor: {
-          type: Type.STRING,
+          type: SchemaType.STRING,
           description: "Must be a valid Hex code",
         },
-        fontFamily: { type: Type.STRING },
+        fontFamily: { type: SchemaType.STRING },
         borderRadius: {
-          type: Type.STRING,
+          type: SchemaType.STRING,
+          format: "enum",
           enum: ["sm", "md", "lg"],
         },
       },
@@ -277,21 +280,22 @@ const storeBlueprintSchema: Schema = {
       ],
     },
     hero: {
-      type: Type.OBJECT,
+      type: SchemaType.OBJECT,
       properties: {
-        title: { type: Type.STRING },
-        subtitle: { type: Type.STRING },
-        ctaText: { type: Type.STRING },
+        title: { type: SchemaType.STRING },
+        subtitle: { type: SchemaType.STRING },
+        ctaText: { type: SchemaType.STRING },
       },
       required: ["title", "subtitle", "ctaText"],
     },
     layout: {
-      type: Type.OBJECT,
+      type: SchemaType.OBJECT,
       properties: {
         sections: {
-          type: Type.ARRAY,
+          type: SchemaType.ARRAY,
           items: {
-            type: Type.STRING,
+            type: SchemaType.STRING,
+            format: "enum",
             enum: [
               "hero",
               "categories",
@@ -303,7 +307,8 @@ const storeBlueprintSchema: Schema = {
           },
         },
         productCardStyle: {
-          type: Type.STRING,
+          type: SchemaType.STRING,
+          format: "enum",
           enum: ["minimal", "classic", "premium"],
         },
       },
@@ -327,7 +332,7 @@ export async function generateStoreBlueprint(
   const fallback = buildFallbackBlueprint(prompt);
 
   try {
-    // 1. Initialize the specific model with instructions
+
     const model = genAI.getGenerativeModel({
       model: "gemini-2.5-flash",
       systemInstruction: [
@@ -345,13 +350,12 @@ export async function generateStoreBlueprint(
       },
     });
 
-    // 2. Generate the content
+    
     const result = await model.generateContent(`Merchant prompt: ${prompt}`);
     const content = result.response.text().trim();
 
     if (!content) return fallback;
 
-    // 3. Parse and sanitize the response (Your existing logic remains unchanged)
     const parsed = JSON.parse(content) as Omit<
       StoreBlueprint,
       "id" | "status" | "analytics"
