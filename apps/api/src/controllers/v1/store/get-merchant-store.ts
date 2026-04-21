@@ -1,8 +1,8 @@
 import { isValidObjectId } from "mongoose";
+import { NextFunction, RequestHandler, Request, Response } from "express";
 import StoreModel from "@models/store.model";
 import { AppError } from "@utils/app.error";
 import { catchAsync } from "@utils/async-handler";
-import { NextFunction, RequestHandler, Request, Response } from "express";
 
 const getMerchantStore: RequestHandler = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
