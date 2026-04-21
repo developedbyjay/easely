@@ -1,6 +1,6 @@
 import { isValidObjectId } from "mongoose";
 import { NextFunction, RequestHandler, Request, Response } from "express";
-import StoreModel from "@models/store.model";
+import { StoreModel } from "@models/store.model";
 import { AppError } from "@utils/app.error";
 import { catchAsync } from "@utils/async-handler";
 
@@ -25,6 +25,12 @@ const getMerchantStore: RequestHandler = catchAsync(
 
     if (!store) {
       return next(new AppError("Store not found", 404));
+    }
+
+    // If the store is accessed via slug (public route), increment the view count in analytics. If accessed via ID (authenticated route), do not increment views.
+    if (!merchantId) {
+      store.set("analytics.views", (store.analytics?.views ?? 0) + 1);
+      await store.save();
     }
 
     res.status(200).json({

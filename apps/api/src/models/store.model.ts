@@ -44,4 +44,4 @@ const StoreSchema = new Schema<IStore>(
   { timestamps: true },
 );
 
-export default mongoose.model<IStore>("Store", StoreSchema);
+export const StoreModel = mongoose.model<IStore>("Store", StoreSchema);

@@ -4,7 +4,13 @@ import { getMerchantStores } from "@controllers/v1/store/get-merchant-stores";
 import { getMerchantStore } from "@controllers/v1/store/get-merchant-store";
 import { body, param } from "express-validator";
 import { validationError } from "@middlewares/validate";
-import { changeStoreStatus } from "@controllers/v1/store/store.change-status";
+import { changeStoreStatus } from "@controllers/v1/store/update-store-status";
+import { generateStoreWithProduct } from "@controllers/v1/store/create-merchant-store";
+import {
+  updateStoreHero,
+  updateStoreTemplate,
+  updateStoreTheme,
+} from "@controllers/v1/store/update-store-configs";
 
 const router: Router = Router();
 
@@ -36,5 +42,56 @@ router.patch(
   body("status").isIn(["draft", "published"]),
   validationError,
   changeStoreStatus,
+);
+
+// Update store theme configurations
+router.patch(
+  "/:storeId/theme",
+  authenticate,
+  param("storeId").isMongoId(),
+  body("primaryColor").isString().trim().notEmpty(),
+  body("secondaryColor").isString().trim().notEmpty(),
+  body("accentColor").isString().trim().notEmpty(),
+  body("fontFamily").isString().trim().notEmpty(),
+  body("borderRadius").isIn(["sm", "md", "lg"]),
+  validationError,
+  updateStoreTheme,
+);
+
+// Update store hero section
+router.patch(
+  "/:storeId/hero",
+  authenticate,
+  param("storeId").isMongoId(),
+  body("title").isString().trim().notEmpty(),
+  body("subtitle").isString().trim().notEmpty(),
+  body("ctaText").isString().trim().notEmpty(),
+  validationError,
+  updateStoreHero,
+);
+
+// Update store template
+router.patch(
+  "/:storeId/template",
+  authenticate,
+  param("storeId").isMongoId(),
+  body("templateKey").isIn([
+    "luxury-fashion",
+    "beauty-modern",
+    "minimal-tech",
+    "organic-grocery",
+    "home-furniture",
+  ]),
+  validationError,
+  updateStoreTemplate,
+);
+
+// Create a new store with product generation based on a prompt
+router.post(
+  "/create-store-from-prompt",
+  authenticate,
+  body("prompt").isLength({ min: 10, max: 200 }),
+  validationError,
+  generateStoreWithProduct,
 );
 export default router;

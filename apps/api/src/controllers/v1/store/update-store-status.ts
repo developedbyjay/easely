@@ -1,5 +1,5 @@
 import { RequestHandler } from "express";
-import storeModel from "@models/store.model";
+import { StoreModel } from "@models/store.model";
 import { AppError } from "@utils/app.error";
 import { catchAsync } from "@utils/async-handler";
 
@@ -14,7 +14,7 @@ const changeStoreStatus: RequestHandler = catchAsync(async (req, res, next) => {
     );
   }
 
-  const updated = await storeModel.findOneAndUpdate(
+  const updated = await StoreModel.findOneAndUpdate(
     { _id: storeId, merchantId },
     { status },
     { new: true },

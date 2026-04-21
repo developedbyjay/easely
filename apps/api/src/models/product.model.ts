@@ -19,4 +19,4 @@ const ProductSchema = new Schema(
   { timestamps: true },
 );
 
-export default model<IProduct>("Product", ProductSchema);
+export const ProductModel = model<IProduct>("Product", ProductSchema);
