@@ -29,6 +29,7 @@ const generateStoreWithProduct: RequestHandler = catchAsync(
         ? `${blueprint.slug}-${Date.now().toString().slice(-4)}`
         : blueprint.slug;
 
+      // Create the store first
       const store = await StoreModel.create({
         merchantId,
         businessName: blueprint.businessName,
@@ -43,6 +44,7 @@ const generateStoreWithProduct: RequestHandler = catchAsync(
         status: "draft",
       });
 
+      // Now create products with the storeId reference
       await Promise.all(
         products.map((product) => {
           return ProductModel.create({

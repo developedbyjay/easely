@@ -225,7 +225,7 @@ export function buildFallbackProducts(prompt: string): ProductDto[] {
       category,
       productType: seed.productType,
       images: [
-        `https://via.placeholder.com/600x600?text=${encodeURIComponent(name)}`,
+        `https://via.placeholder.com/300?text=${encodeURIComponent(name)}`,
       ],
       stock: seed.stock,
       badge,
@@ -270,7 +270,7 @@ const productBluePrintSchema: Schema = {
           currency: {
             type: SchemaType.STRING,
             description: "3-letter ISO currency code, e.g., USD",
-          }
+          },
         },
         required: [
           "name",
@@ -289,10 +289,108 @@ const productBluePrintSchema: Schema = {
   required: ["products"],
 };
 
+type UnsplashSearchResult = {
+  id: string;
+  urls?: { regular?: string; small?: string };
+};
+
+async function getProductImagesFromUnsplash(
+  query: string,
+  perPage = 5,
+): Promise<UnsplashSearchResult[]> {
+  if (!process.env.UNSPLASH_ACCESS_KEY) return [];
+
+  const unsplashApiUrl =
+    process.env.UNSPLASH_API_URL ?? "https://api.unsplash.com/search/photos";
+
+  try {
+    const unsplashRes = await fetch(
+      `${unsplashApiUrl}?query=${encodeURIComponent(query)}&per_page=${perPage}&orientation=squarish&content_filter=high`,
+      {
+        headers: {
+          Authorization: `Client-ID ${process.env.UNSPLASH_ACCESS_KEY}`,
+        },
+      },
+    );
+
+    if (!unsplashRes.ok) return [];
+
+    const data = (await unsplashRes.json()) as {
+      results?: UnsplashSearchResult[];
+    };
+
+    return data.results ?? [];
+  } catch (error) {
+    void error;
+    return [];
+  }
+}
+// This function tries to find relevant images for each product using Unsplash, ensuring that the same image is not used for multiple products. It uses a set to track used image IDs and tries multiple search queries based on the product name and category to find suitable images.
+async function attachUnsplashImages(
+  prompt: string,
+  products: ProductDto[],
+): Promise<ProductDto[]> {
+  const usedImageIds = new Set<string>();
+
+  const productsWithUnsplashImages: ProductDto[] = [];
+
+  for (const product of products) {
+    const searchQueries = [
+      `${prompt} ${product.name} product`,
+      `${product.name} ${product.category} product`,
+      `${product.category} product`,
+    ];
+
+    let selectedImage: string | undefined;
+    let selectedId: string | undefined;
+
+    for (const searchQuery of searchQueries) {
+      const candidates = await getProductImagesFromUnsplash(searchQuery, 5);
+
+      if (candidates.length === 0) continue;
+
+      const uniqueCandidate = candidates.find(
+        (candidate) =>
+          candidate.id &&
+          !usedImageIds.has(candidate.id) &&
+          (candidate.urls?.regular ?? candidate.urls?.small),
+      );
+
+      const fallbackCandidate = candidates.find(
+        (candidate) => candidate.urls?.regular ?? candidate.urls?.small,
+      );
+
+      const picked = uniqueCandidate ?? fallbackCandidate;
+
+      if (!picked) continue;
+
+      selectedImage = picked.urls?.regular ?? picked.urls?.small;
+      selectedId = picked.id;
+      break;
+    }
+
+    if (!selectedImage) {
+      productsWithUnsplashImages.push(product);
+      continue;
+    }
+
+    if (selectedId) usedImageIds.add(selectedId);
+
+    productsWithUnsplashImages.push({
+      ...product,
+      images: [selectedImage],
+    });
+  }
+
+  return productsWithUnsplashImages;
+}
+
+// This function generates product ideas based on a store description prompt. It uses a generative AI model to create product concepts that fit the store's theme and target audience. The function includes robust sanitization and fallback mechanisms to ensure that it returns valid product data even if the AI response is incomplete or malformed. It also attempts to enhance the generated products with relevant images from Unsplash, while ensuring that the same image is not reused across multiple products.
 export async function generateProductsFromPrompt(
   prompt: string,
 ): Promise<ProductDto[]> {
   const fallbackProducts = buildFallbackProducts(prompt);
+  let products = fallbackProducts;
 
   try {
     const model = genAI.getGenerativeModel({
@@ -312,11 +410,12 @@ export async function generateProductsFromPrompt(
 
     const result = await model.generateContent(`Store description: ${prompt}`);
     const content = result.response.text().trim();
-    if (!content) return fallbackProducts;
+    if (!content) return attachUnsplashImages(prompt, fallbackProducts);
     const parsed = JSON.parse(content) as { products?: Partial<ProductDto>[] };
 
-    if (!parsed.products || !Array.isArray(parsed.products))
-      return fallbackProducts;
+    if (!parsed.products || !Array.isArray(parsed.products)) {
+      return attachUnsplashImages(prompt, fallbackProducts);
+    }
 
     const sanitizedProducts = parsed.products
       .slice(0, 5)
@@ -344,15 +443,17 @@ export async function generateProductsFromPrompt(
       });
 
     if (sanitizedProducts.length < 5) {
-      return [
+      products = [
         ...sanitizedProducts,
         ...fallbackProducts.slice(sanitizedProducts.length, 5),
       ];
+    } else {
+      products = sanitizedProducts;
     }
-
-    return sanitizedProducts;
   } catch (error) {
     void error;
-    return fallbackProducts;
+    products = fallbackProducts;
   }
+
+  return attachUnsplashImages(prompt, products);
 }

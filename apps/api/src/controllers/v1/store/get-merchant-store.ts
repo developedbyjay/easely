@@ -6,9 +6,6 @@ import { catchAsync } from "@utils/async-handler";
 
 const getMerchantStore: RequestHandler = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    // This approach allows fetching a store by either its ID or slug, while ensuring it belongs to the authenticated merchant, but if the route is not authenticated, it can fetch any store by slug without merchant restriction.
-
-    // If the route is authenticated, req.merchantId will be set, and the query will include the merchantId to ensure the store belongs to the authenticated merchant. If the route is not authenticated, req.merchantId will be undefined, and the query will only filter by _id or slug, allowing access to any store by slug without merchant restriction.
 
     const identifier = req.params.identifier;
     const merchantId = req.merchantId;
