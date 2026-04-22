@@ -311,7 +311,7 @@ export async function generateStoreBlueprint(
     >;
 
     const category = sanitizeCategory(parsed.category);
-    const profile = fallbackProfiles[category];
+    const profile = fallbackStoreProfiles[category];
     const businessName = sanitizeBusinessName(prompt, parsed.businessName);
 
     const slug =
