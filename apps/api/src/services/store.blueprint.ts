@@ -305,7 +305,6 @@ export async function generateStoreBlueprint(
 
     const content = completion.choices[0]?.message?.content?.trim();
 
-    console.log("Groq completion content:", content); // Debug log
     if (!content) return fallback;
 
     const parsed = JSON.parse(content) as Omit<

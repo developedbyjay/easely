@@ -325,7 +325,7 @@ async function getProductImagesFromUnsplash(
     return [];
   }
 }
-// This function tries to find relevant images for each product using Unsplash, ensuring that the same image is not used for multiple products. It uses a set to track used image IDs and tries multiple search queries based on the product name and category to find suitable images.
+
 async function attachUnsplashImages(
   prompt: string,
   products: ProductDto[],
@@ -385,7 +385,7 @@ async function attachUnsplashImages(
   return productsWithUnsplashImages;
 }
 
-// This function generates product ideas based on a store description prompt. It uses a generative AI model to create product concepts that fit the store's theme and target audience. The function includes robust sanitization and fallback mechanisms to ensure that it returns valid product data even if the AI response is incomplete or malformed. It also attempts to enhance the generated products with relevant images from Unsplash, while ensuring that the same image is not reused across multiple products.
+
 export async function generateProductsFromPrompt(
   prompt: string,
 ): Promise<ProductDto[]> {

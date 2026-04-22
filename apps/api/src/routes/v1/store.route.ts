@@ -11,6 +11,7 @@ import {
   updateStoreTemplate,
   updateStoreTheme,
 } from "@controllers/v1/store/update-store-configs";
+import { deleteMerchantStore } from "@controllers/v1/store/delete-merchant-store";
 
 const router: Router = Router();
 
@@ -138,5 +139,14 @@ router.post(
     .withMessage("Prompt must be between 10 and 200 characters"),
   validationError,
   generateStoreWithProduct,
+);
+
+// Delete a store and its associated products
+router.delete(
+  "/:storeId/delete",
+  authenticate,
+  param("storeId").isMongoId().withMessage("Invalid store ID"),
+  validationError,
+  deleteMerchantStore,
 );
 export default router;
