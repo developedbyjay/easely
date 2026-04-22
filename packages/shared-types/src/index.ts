@@ -48,6 +48,79 @@ export type HomeSection =
   | "faq";
 export type ProductCardStyle = "minimal" | "classic" | "premium";
 
+export type ProductCategory =
+  | "fashion"
+  | "beauty"
+  | "electronics"
+  | "grocery"
+  | "furniture"
+  | "home-decor"
+  | "sports"
+  | "toys"
+  | "books"
+  | "health"
+  | "automotive"
+  | "jewelry"
+  | "accessories"
+  | "art"
+  | "music";
+
+export type ProductType =
+  | "physical"
+  | "digital"
+  | "service"
+  | "subscription"
+  | "bundle"
+  | "custom"
+  | "gift-card"
+  | "rental"
+  | "preorder"
+  | "limited-edition"
+  | "jackets"
+  | "t-shirts"
+  | "jeans"
+  | "sneakers"
+  | "hoodies"
+  | "smartphones"
+  | "laptops"
+  | "headphones"
+  | "smartwatches"
+  | "skincare"
+  | "makeup"
+  | "bodycare"
+  | "fragrance"
+  | "haircare"
+  | "fresh produce"
+  | "snacks"
+  | "beverages"
+  | "frozen foods"
+  | "organic"
+  | "rings"
+  | "necklaces"
+  | "bracelets"
+  | "watches"
+  | "earrings"
+  | "ebooks"
+  | "audiobooks"
+  | "paperbacks"
+  | "courses"
+  | "guides"
+  | "car accessories"
+  | "engine parts"
+  | "tires"
+  | "car care"
+  | "tools"
+  | "chairs"
+  | "tables"
+  | "sofas"
+  | "beds"
+  | "decor"
+  | "gym equipment"
+  | "yoga mats"
+  | "dumbbells"
+  | "sportswear"
+  | "supplements";
+
 export interface StoreBlueprint {
   businessName: string;
   slug: string;
@@ -76,10 +149,11 @@ export interface ProductDto {
   name: string;
   description: string;
   price: number;
-  category: string;
-  productType: string;
+  category: ProductCategory;
+  productType: ProductType;
   images: string[];
   stock: number;
   badge: string[];
   currency: string;
+  isCustomProduct: boolean;
 }

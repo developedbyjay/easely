@@ -1,7 +1,9 @@
 import { ProductDto } from "@autostore/shared-types";
-import { model,Schema, Document } from "mongoose";
+import { model, Schema, Document, Types } from "mongoose";
 
-export interface IProduct extends ProductDto, Document {}
+export interface IProduct extends ProductDto, Document {
+  storeId: Types.ObjectId;
+}
 
 const ProductSchema = new Schema(
   {
@@ -15,6 +17,7 @@ const ProductSchema = new Schema(
     stock: { type: Number, required: true },
     badge: [{ type: String }],
     currency: { type: String, required: true, default: "USD" },
+    isCustomProduct: { type: Boolean, default: false },
   },
   { timestamps: true },
 );

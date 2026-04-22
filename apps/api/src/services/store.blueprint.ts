@@ -6,61 +6,12 @@ import {
   TemplateKey,
 } from "@autostore/shared-types";
 import { GoogleGenerativeAI, Schema, SchemaType } from "@google/generative-ai";
+import { fallbackStoreProfiles } from "@utils/fallback-profiles";
+
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY as string);
 
-const fallbackProfiles: Record<
-  StoreCategory,
-  {
-    templateKey: TemplateKey;
-    colors: [string, string, string];
-    fontFamily: string;
-    sections: StoreBlueprint["layout"]["sections"];
-    cardStyle: StoreBlueprint["layout"]["productCardStyle"];
-    filters: string[];
-  }
-> = {
-  fashion: {
-    templateKey: "luxury-fashion",
-    colors: ["#111111", "#f5f5f5", "#d4af37"],
-    fontFamily: "Inter",
-    sections: ["hero", "featuredProducts", "categories", "newsletter"],
-    cardStyle: "premium",
-    filters: ["jackets", "shirts", "trousers", "shoes"],
-  },
-  beauty: {
-    templateKey: "beauty-modern",
-    colors: ["#fff7fb", "#2a2a2a", "#d96aa7"],
-    fontFamily: "Poppins",
-    sections: ["hero", "featuredProducts", "testimonials", "newsletter"],
-    cardStyle: "classic",
-    filters: ["skincare", "bodycare", "makeup", "fragrance"],
-  },
-  electronics: {
-    templateKey: "minimal-tech",
-    colors: ["#0f172a", "#e2e8f0", "#38bdf8"],
-    fontFamily: "Inter",
-    sections: ["hero", "featuredProducts", "faq", "newsletter"],
-    cardStyle: "minimal",
-    filters: ["phones", "audio", "accessories", "computing"],
-  },
-  grocery: {
-    templateKey: "organic-grocery",
-    colors: ["#1f3b2d", "#f7fff6", "#8bc34a"],
-    fontFamily: "Nunito",
-    sections: ["hero", "categories", "featuredProducts", "newsletter"],
-    cardStyle: "classic",
-    filters: ["fresh", "snacks", "drinks", "wellness"],
-  },
-  furniture: {
-    templateKey: "home-furniture",
-    colors: ["#4b3621", "#f7efe7", "#b88c5a"],
-    fontFamily: "Lora",
-    sections: ["hero", "featuredProducts", "testimonials", "faq"],
-    cardStyle: "premium",
-    filters: ["chairs", "tables", "storage", "decor"],
-  },
-};
+
 
 const allowedCategories: StoreCategory[] = [
   "fashion",
@@ -92,7 +43,7 @@ function sanitizeTemplateKey(
 ): TemplateKey {
   if (allowedTemplateKeys.includes(value as TemplateKey))
     return value as TemplateKey;
-  return fallbackProfiles[category].templateKey;
+  return fallbackStoreProfiles[category].templateKey;
 }
 
 function sanitizeSections(
@@ -187,7 +138,7 @@ function buildFallbackBlueprint(
         ? "Kids"
         : "General shoppers";
 
-  const profile = fallbackProfiles[category];
+  const profile = fallbackStoreProfiles[category];
 
   const businessName =
     prompt
