@@ -4,6 +4,8 @@ import { catchAsync } from "@utils/async-handler";
 import { generateStoreBlueprint } from "src/services/store.blueprint";
 import { StoreModel } from "@models/store.model";
 import { AppError } from "@utils/app.error";
+import { generateProductsFromPrompt } from "src/services/product.blueprint";
+import { ProductModel } from "@models/product.model";
 
 const generateStoreWithProduct: RequestHandler = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
@@ -18,6 +20,9 @@ const generateStoreWithProduct: RequestHandler = catchAsync(
 
     try {
       const blueprint = await generateStoreBlueprint(prompt);
+
+      const products = await generateProductsFromPrompt(prompt);
+
       const existingSlug = await StoreModel.findOne({ slug: blueprint.slug });
 
       const uniqueSlug = existingSlug
@@ -38,7 +43,14 @@ const generateStoreWithProduct: RequestHandler = catchAsync(
         status: "draft",
       });
 
-      // Generate Store products based on the blueprint and prompt (this is a placeholder, implement your logic here)
+      await Promise.all(
+        products.map((product) => {
+          return ProductModel.create({
+            ...product,
+            storeId: store._id,
+          });
+        }),
+      );
 
       job.status = "completed";
       await job.save();
@@ -46,10 +58,12 @@ const generateStoreWithProduct: RequestHandler = catchAsync(
       res.status(201).json({
         status: "success",
         data: store,
+        products,
       });
     } catch (error) {
       job.status = "failed";
       await job.save();
+
       console.error("Store generation failed:", error);
       next(new AppError("Failed to generate store", 500));
     }
