@@ -5,13 +5,10 @@ import {
   StoreTone,
   TemplateKey,
 } from "@autostore/shared-types";
-import { GoogleGenerativeAI, Schema, SchemaType } from "@google/generative-ai";
 import { fallbackStoreProfiles } from "@utils/fallback-profiles";
+import Groq from "groq-sdk";
 
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY as string);
-
-
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
 const allowedCategories: StoreCategory[] = [
   "fashion",
@@ -180,45 +177,41 @@ function buildFallbackBlueprint(
   };
 }
 
-const storeBlueprintSchema: Schema = {
-  type: SchemaType.OBJECT,
+const storeBlueprintSchema = {
+  type: "object",
   properties: {
-    businessName: { type: SchemaType.STRING },
+    businessName: { type: "string" },
     category: {
-      type: SchemaType.STRING,
-      format: "enum",
+      type: "string",
       enum: allowedCategories as string[],
     },
     tone: {
-      type: SchemaType.STRING,
-      format: "enum",
+      type: "string",
       enum: allowedTones as string[],
     },
-    targetAudience: { type: SchemaType.STRING },
+    targetAudience: { type: "string" },
     templateKey: {
-      type: SchemaType.STRING,
-      format: "enum",
+      type: "string",
       enum: allowedTemplateKeys as string[],
     },
     theme: {
-      type: SchemaType.OBJECT,
+      type: "object",
       properties: {
         primaryColor: {
-          type: SchemaType.STRING,
+          type: "string",
           description: "Must be a valid Hex code, e.g., #FFFFFF",
         },
         secondaryColor: {
-          type: SchemaType.STRING,
+          type: "string",
           description: "Must be a valid Hex code",
         },
         accentColor: {
-          type: SchemaType.STRING,
+          type: "string",
           description: "Must be a valid Hex code",
         },
-        fontFamily: { type: SchemaType.STRING },
+        fontFamily: { type: "string" },
         borderRadius: {
-          type: SchemaType.STRING,
-          format: "enum",
+          type: "string",
           enum: ["sm", "md", "lg"],
         },
       },
@@ -231,22 +224,21 @@ const storeBlueprintSchema: Schema = {
       ],
     },
     hero: {
-      type: SchemaType.OBJECT,
+      type: "object",
       properties: {
-        title: { type: SchemaType.STRING },
-        subtitle: { type: SchemaType.STRING },
-        ctaText: { type: SchemaType.STRING },
+        title: { type: "string" },
+        subtitle: { type: "string" },
+        ctaText: { type: "string" },
       },
       required: ["title", "subtitle", "ctaText"],
     },
     layout: {
-      type: SchemaType.OBJECT,
+      type: "object",
       properties: {
         sections: {
-          type: SchemaType.ARRAY,
+          type: "array",
           items: {
-            type: SchemaType.STRING,
-            format: "enum",
+            type: "string",
             enum: [
               "hero",
               "categories",
@@ -258,8 +250,7 @@ const storeBlueprintSchema: Schema = {
           },
         },
         productCardStyle: {
-          type: SchemaType.STRING,
-          format: "enum",
+          type: "string",
           enum: ["minimal", "classic", "premium"],
         },
       },
@@ -277,32 +268,44 @@ const storeBlueprintSchema: Schema = {
     "layout",
   ],
 };
+
 export async function generateStoreBlueprint(
   prompt: string,
 ): Promise<Omit<StoreBlueprint, "id" | "status" | "analytics">> {
   const fallback = buildFallbackBlueprint(prompt);
 
+
   try {
-    const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash",
-      systemInstruction: [
-        "You are an expert ecommerce storefront architect.",
-        "Convert the merchant's prompt into a strict JSON object for a storefront blueprint.",
-        "Use only the allowed enums and values implied by the schema.",
-        "Pick the best store category from: fashion, beauty, electronics, grocery, furniture.",
-        "Pick the best tone from: luxury, playful, minimal, bold, modern.",
-        "Pick the best templateKey from: luxury-fashion, beauty-modern, minimal-tech, organic-grocery, home-furniture.",
-        "Keep hero copy short, natural, and commercially strong.",
-      ].join(" "),
-      generationConfig: {
-        responseMimeType: "application/json",
-        responseSchema: storeBlueprintSchema,
-      },
+    // 2. Use Groq's chat completions API with JSON mode
+    const completion = await groq.chat.completions.create({
+      model: "llama-3.3-70b-versatile", // Recommended Groq model for fast JSON parsing
+      messages: [
+        {
+          role: "system",
+          content: [
+            "You are an expert ecommerce storefront architect.",
+            "Convert the merchant's prompt into a strict JSON object for a storefront blueprint.",
+            "Use only the allowed enums and values implied by the schema.",
+            "Pick the best store category from: fashion, beauty, electronics, grocery, furniture.",
+            "Pick the best tone from: luxury, playful, minimal, bold, modern.",
+            "Pick the best templateKey from: luxury-fashion, beauty-modern, minimal-tech, organic-grocery, home-furniture.",
+            "Keep hero copy short, natural, and commercially strong.",
+            "You MUST return your response as a valid JSON object matching the following schema:",
+            JSON.stringify(storeBlueprintSchema, null, 2),
+          ].join("\n"),
+        },
+        {
+          role: "user",
+          content: `Merchant prompt: ${prompt}`,
+        },
+      ],
+      response_format: { type: "json_object" }, // Enforces JSON output
+      temperature: 0.7,
     });
 
-    const result = await model.generateContent(`Merchant prompt: ${prompt}`);
-    const content = result.response.text().trim();
+    const content = completion.choices[0]?.message?.content?.trim();
 
+    console.log("Groq completion content:", content); // Debug log
     if (!content) return fallback;
 
     const parsed = JSON.parse(content) as Omit<
@@ -369,10 +372,7 @@ export async function generateStoreBlueprint(
       },
     };
   } catch (error) {
-    console.error(
-      "Gemini blueprint generation failed. Falling back to rules-based blueprint.",
-      error,
-    );
+    void error;
     return fallback;
   }
 }

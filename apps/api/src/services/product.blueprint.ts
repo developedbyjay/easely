@@ -1,12 +1,14 @@
+import Groq from "groq-sdk";
 import {
   ProductCategory,
   ProductDto,
   ProductType,
 } from "@autostore/shared-types";
-import { GoogleGenerativeAI, Schema, SchemaType } from "@google/generative-ai";
 import { fallbackProductProfiles } from "@utils/fallback-profiles";
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY as string);
+
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+
 
 const allowedProductCategories: ProductCategory[] = [
   "fashion",
@@ -235,40 +237,38 @@ export function buildFallbackProducts(prompt: string): ProductDto[] {
   });
 }
 
-const productBluePrintSchema: Schema = {
-  type: SchemaType.OBJECT,
+const productBluePrintSchema = {
+  type: "object",
   properties: {
     products: {
-      type: SchemaType.ARRAY,
+      type: "array",
       minItems: 5,
       maxItems: 5,
       items: {
-        type: SchemaType.OBJECT,
+        type: "object",
         properties: {
-          name: { type: SchemaType.STRING },
-          description: { type: SchemaType.STRING },
-          price: { type: SchemaType.NUMBER },
+          name: { type: "string" },
+          description: { type: "string" },
+          price: { type: "number" },
           category: {
-            type: SchemaType.STRING,
-            format: "enum",
+            type: "string",
             enum: allowedProductCategories as string[],
           },
           productType: {
-            type: SchemaType.STRING,
-            format: "enum",
+            type: "string",
             enum: allowedProductTypes,
           },
           images: {
-            type: SchemaType.ARRAY,
-            items: { type: SchemaType.STRING },
+            type: "array",
+            items: { type: "string" },
           },
-          stock: { type: SchemaType.NUMBER },
+          stock: { type: "number" },
           badge: {
-            type: SchemaType.ARRAY,
-            items: { type: SchemaType.STRING },
+            type: "array",
+            items: { type: "string" },
           },
           currency: {
-            type: SchemaType.STRING,
+            type: "string",
             description: "3-letter ISO currency code, e.g., USD",
           },
         },
@@ -390,27 +390,36 @@ export async function generateProductsFromPrompt(
   prompt: string,
 ): Promise<ProductDto[]> {
   const fallbackProducts = buildFallbackProducts(prompt);
+  
   let products = fallbackProducts;
 
   try {
-    const model = genAI.getGenerativeModel({
-      model: "gemini-2.5-flash",
-      systemInstruction: [
-        "You are a helpful assistant that generates product ideas based on a store description.",
-        "Generate exactly 5 products that fit the store's theme and target audience.",
-        "Each product should have a name, description, price, category, product type, images, stock quantity, badges, currency, and a flag indicating if it's a custom product.",
-        "Use the following JSON schema to format your response:",
-        JSON.stringify(productBluePrintSchema, null, 2),
-      ].join(" "),
-      generationConfig: {
-        responseMimeType: "application/json",
-        responseSchema: productBluePrintSchema,
-      },
+    // 2. Use Groq's chat completions API with JSON mode
+    const completion = await groq.chat.completions.create({
+      model: "llama-3.3-70b-versatile", // Recommended Groq model for fast, accurate JSON generation
+      messages: [
+        {
+          role: "system",
+          content: [
+            "You are a helpful assistant that generates product ideas based on a store description.",
+            "Generate exactly 5 products that fit the store's theme and target audience.",
+            "Each product should have a name, description, price, category, product type, images, stock quantity, badges, currency, and a flag indicating if it's a custom product.",
+            "You MUST return your response as a valid JSON object matching the following schema:",
+            JSON.stringify(productBluePrintSchema, null, 2),
+          ].join("\n"),
+        },
+        {
+          role: "user",
+          content: `Store description: ${prompt}`,
+        },
+      ],
+      response_format: { type: "json_object" }, 
+      temperature: 0.7,
     });
 
-    const result = await model.generateContent(`Store description: ${prompt}`);
-    const content = result.response.text().trim();
+    const content = completion.choices[0]?.message?.content?.trim();
     if (!content) return attachUnsplashImages(prompt, fallbackProducts);
+
     const parsed = JSON.parse(content) as { products?: Partial<ProductDto>[] };
 
     if (!parsed.products || !Array.isArray(parsed.products)) {
