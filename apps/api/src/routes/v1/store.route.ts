@@ -21,7 +21,7 @@ router.get("/get-all", authenticate, getMerchantStores);
 router.get(
   "/:identifier/get-by-id",
   authenticate,
-  param("identifier").isMongoId(),
+  param("identifier").isMongoId().withMessage("Invalid store identifier"),
   validationError,
   getMerchantStore,
 );
@@ -29,7 +29,9 @@ router.get(
 // Get a specific store by slug (public route, no authentication required)
 router.get(
   "/:identifier/get-by-slug",
-  param("identifier").isLength({ min: 2, max: 100 }),
+  param("identifier")
+    .isLength({ min: 2, max: 100 })
+    .withMessage("Store slug must be between 2 and 100 characters"),
   validationError,
   getMerchantStore,
 );
@@ -38,8 +40,10 @@ router.get(
 router.patch(
   "/:storeId/status",
   authenticate,
-  param("storeId").isMongoId(),
-  body("status").isIn(["draft", "published"]),
+  param("storeId").isMongoId().withMessage("Invalid store ID"),
+  body("status")
+    .isIn(["draft", "published"])
+    .withMessage("Status must be either draft or published"),
   validationError,
   changeStoreStatus,
 );
@@ -48,12 +52,34 @@ router.patch(
 router.patch(
   "/:storeId/theme",
   authenticate,
-  param("storeId").isMongoId(),
-  body("primaryColor").isString().trim().notEmpty(),
-  body("secondaryColor").isString().trim().notEmpty(),
-  body("accentColor").isString().trim().notEmpty(),
-  body("fontFamily").isString().trim().notEmpty(),
-  body("borderRadius").isIn(["sm", "md", "lg"]),
+  param("storeId").isMongoId().withMessage("Invalid store ID"),
+  body("primaryColor")
+    .isString()
+    .withMessage("Primary color must be a string")
+    .trim()
+    .notEmpty()
+    .withMessage("Primary color is required"),
+  body("secondaryColor")
+    .isString()
+    .withMessage("Secondary color must be a string")
+    .trim()
+    .notEmpty()
+    .withMessage("Secondary color is required"),
+  body("accentColor")
+    .isString()
+    .withMessage("Accent color must be a string")
+    .trim()
+    .notEmpty()
+    .withMessage("Accent color is required"),
+  body("fontFamily")
+    .isString()
+    .withMessage("Font family must be a string")
+    .trim()
+    .notEmpty()
+    .withMessage("Font family is required"),
+  body("borderRadius")
+    .isIn(["sm", "md", "lg"])
+    .withMessage("Border radius must be one of: sm, md, lg"),
   validationError,
   updateStoreTheme,
 );
@@ -62,10 +88,25 @@ router.patch(
 router.patch(
   "/:storeId/hero",
   authenticate,
-  param("storeId").isMongoId(),
-  body("title").isString().trim().notEmpty(),
-  body("subtitle").isString().trim().notEmpty(),
-  body("ctaText").isString().trim().notEmpty(),
+  param("storeId").isMongoId().withMessage("Invalid store ID"),
+  body("title")
+    .isString()
+    .withMessage("Title must be a string")
+    .trim()
+    .notEmpty()
+    .withMessage("Title is required"),
+  body("subtitle")
+    .isString()
+    .withMessage("Subtitle must be a string")
+    .trim()
+    .notEmpty()
+    .withMessage("Subtitle is required"),
+  body("ctaText")
+    .isString()
+    .withMessage("CTA text must be a string")
+    .trim()
+    .notEmpty()
+    .withMessage("CTA text is required"),
   validationError,
   updateStoreHero,
 );
@@ -74,14 +115,16 @@ router.patch(
 router.patch(
   "/:storeId/template",
   authenticate,
-  param("storeId").isMongoId(),
-  body("templateKey").isIn([
-    "luxury-fashion",
-    "beauty-modern",
-    "minimal-tech",
-    "organic-grocery",
-    "home-furniture",
-  ]),
+  param("storeId").isMongoId().withMessage("Invalid store ID"),
+  body("templateKey")
+    .isIn([
+      "luxury-fashion",
+      "beauty-modern",
+      "minimal-tech",
+      "organic-grocery",
+      "home-furniture",
+    ])
+    .withMessage("Invalid template key"),
   validationError,
   updateStoreTemplate,
 );
@@ -90,7 +133,9 @@ router.patch(
 router.post(
   "/create-store-from-prompt",
   authenticate,
-  body("prompt").isLength({ min: 10, max: 200 }),
+  body("prompt")
+    .isLength({ min: 10, max: 200 })
+    .withMessage("Prompt must be between 10 and 200 characters"),
   validationError,
   generateStoreWithProduct,
 );

@@ -332,7 +332,6 @@ export async function generateStoreBlueprint(
   const fallback = buildFallbackBlueprint(prompt);
 
   try {
-
     const model = genAI.getGenerativeModel({
       model: "gemini-2.5-flash",
       systemInstruction: [
@@ -350,7 +349,6 @@ export async function generateStoreBlueprint(
       },
     });
 
-    
     const result = await model.generateContent(`Merchant prompt: ${prompt}`);
     const content = result.response.text().trim();
 

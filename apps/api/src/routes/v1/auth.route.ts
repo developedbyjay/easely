@@ -19,11 +19,9 @@ router.post(
     .normalizeEmail()
     .custom(async (email) => {
       const merchant = await MerchantModel.exists({ email }).exec();
-      if (merchant) {
-        throw new Error("Email already in use");
-      }
-      return true;
-    }),
+      return !merchant;
+    })
+    .withMessage("Email already in use"),
   body("password")
     .trim()
     .notEmpty()
@@ -34,12 +32,8 @@ router.post(
     .trim()
     .notEmpty()
     .withMessage("Confirm Password is required")
-    .custom((confirmPassword, { req }) => {
-      if (confirmPassword !== req.body.password) {
-        throw new Error("Passwords do not match");
-      }
-      return true;
-    }),
+    .custom((confirmPassword, { req }) => confirmPassword === req.body.password)
+    .withMessage("Passwords do not match"),
   validationError,
   register,
 );
