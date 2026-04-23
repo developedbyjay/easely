@@ -6,7 +6,7 @@ import { NextFunction, Response, Request, RequestHandler } from "express";
 const getStoreProducts: RequestHandler = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const { storeId } = req.params;
-    const products = await ProductModel.find({ store: storeId });
+    const products = await ProductModel.find({ storeId: storeId });
 
     if (!products) {
       return next(new AppError("Products not found for this store", 404));
@@ -14,9 +14,7 @@ const getStoreProducts: RequestHandler = catchAsync(
 
     res.status(200).json({
       status: "success",
-      data: {
-        products,
-      },
+      data: products,
     });
   },
 );
