@@ -1,5 +1,6 @@
 import { useGlobalStore } from "@/lib/use-alert-store";
 import { useShallow } from "zustand/shallow";
+import { Button } from "./ui";
 
 export const AlertDialogProvider = () => {
   const { alertOpen, alertConfig, updateAlertOpen } = useGlobalStore(
@@ -23,7 +24,7 @@ export const AlertDialogProvider = () => {
         )}
         <div className="flex justify-end gap-3">
           {alertConfig.cancelLabel && (
-            <button
+            <Button
               className="px-5 py-2 cursor-pointer text-gray-500 rounded-sm transition"
               onClick={() => {
                 updateAlertOpen(false);
@@ -31,10 +32,10 @@ export const AlertDialogProvider = () => {
               }}
             >
               {alertConfig.cancelLabel}
-            </button>
+            </Button>
           )}
           {alertConfig.confirmLabel && (
-            <button
+            <Button
               className="px-5 py-2  cursor-pointer text-white rounded-sm transition"
               onClick={() => {
                 updateAlertOpen(false);
@@ -42,7 +43,7 @@ export const AlertDialogProvider = () => {
               }}
             >
               {alertConfig.confirmLabel}
-            </button>
+            </Button>
           )}
         </div>
       </div>

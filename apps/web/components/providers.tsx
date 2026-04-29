@@ -2,7 +2,7 @@
 
 import { toast, Toaster } from "sonner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { AlertDialogProvider } from "./ui/alert-dialog-provider";
+import { AlertDialogProvider } from "./alert-dialog-provider";
 
 const queryClient = new QueryClient({
   defaultOptions: {

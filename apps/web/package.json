@@ -12,6 +12,7 @@
     "@autostore/shared-types": "workspace:*",
     "@tailwindcss/postcss": "^4.2.4",
     "@tanstack/react-query": "^5.99.2",
+    "clsx": "^2.1.1",
     "immer": "^11.1.4",
     "lucide-react": "^1.8.0",
     "next": "^16.2.4",

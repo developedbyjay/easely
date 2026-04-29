@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import "./globals.css";
+import { Providers } from "@/components/providers";
 export const metadata: Metadata = {
   title: "Autostore - create your own store in seconds by prompting",
   description:
@@ -13,7 +14,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="">{children}</body>
+      <body className="">
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }
