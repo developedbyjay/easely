@@ -12,6 +12,15 @@ import { router as v1Router } from "@routes/v1/index";
 const app = express();
 const port = process.env.PORT || 4000;
 
+app.use((req: Request, res: Response, next: NextFunction) => {
+  console.log("Incoming request:", {
+    method: req.method,
+    url: req.url,
+    headers: req.headers,
+    body: req.body,
+  });
+  next();
+});
 // Middleware
 app.use(helmet());
 app.use(express.json());

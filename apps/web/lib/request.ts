@@ -10,7 +10,7 @@ export interface ApiErrorResponse {
 }
 
 const API_CONFIG = {
-  baseURL: process.env.LOCAL_BACKEND_URL || "http://localhost:8000/v1",
+  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/v1",
   timeout: parseInt(process.env.API_TIMEOUT || "10000"),
   headers: {
     "Content-Type": "application/json",
@@ -54,9 +54,12 @@ async function handleApiError(
     if (responseText) {
       try {
         errorData = JSON.parse(responseText) as ApiErrorResponse;
-
+       
         // Extract the most relevant message
-        if (errorData.messages && errorData.messages.length > 0) {
+        if (errorData.message) {
+          errorMessage = errorData.message;
+        }
+        else if (errorData.messages && errorData.messages.length > 0) {
           errorMessage = errorData.messages.join(" ");
         } else if (
           errorData.errors &&
@@ -64,8 +67,6 @@ async function handleApiError(
           errorData.errors.length > 0
         ) {
           errorMessage = errorData.errors[0].message;
-        } else if (errorData.message) {
-          errorMessage = errorData.message;
         } else if (errorData.exception) {
           errorMessage = errorData.exception;
         } else if (errorData.supportMessage) {
