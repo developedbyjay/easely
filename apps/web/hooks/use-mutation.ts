@@ -3,7 +3,7 @@
 import { useAuthStore } from "@/store/auth-store";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { loginMerchant, registerMerchant } from "./mutations";
+import { loginMerchant, logoutMerchant, registerMerchant } from "./mutations";
 
 export function useRegister() {
   const setSession = useAuthStore((state) => state.setSession);
@@ -38,6 +38,22 @@ export function useLogin() {
         token: data.accessToken,
         user: data.data,
       });
+    },
+  });
+}
+
+export function useLogout() {
+  const clearSession = useAuthStore((state) => state.clearSession);
+  const token = useAuthStore((state) => state.token);
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      return await logoutMerchant({ token });
+    },
+    onSuccess: async () => {
+      toast.success("Merchant logged out successfully");
+      clearSession();
+      queryClient.invalidateQueries();
     },
   });
 }

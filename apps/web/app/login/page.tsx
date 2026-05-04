@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { Shell } from "@/components/shell";
 import { Button, Card, Input } from "@/components/ui";
 import { useLogin } from "@/hooks/use-mutation";
-import React from "react";
+import React, { useEffect } from "react";
 
 export default function LoginPage() {
   const login = useLogin();
@@ -12,6 +12,11 @@ export default function LoginPage() {
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
 
+  // Prefill credentials for easier testing during development
+  useEffect(() => { 
+    setEmail("okegbemijoshua7@gmail.com")
+    setPassword("Developed@1")
+  },[])
   
   
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {

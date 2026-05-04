@@ -41,3 +41,15 @@ export async function loginMerchant(payLoad: {
     },
   });
 }
+
+export async function logoutMerchant({
+  token,
+}: {
+  token: string | null;
+}): Promise<void> {
+  return await executeActions({
+    actionFn: async () => {
+      return apiClient.delete("/auth/logout", token!);
+    },
+  });
+}
