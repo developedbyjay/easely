@@ -6,6 +6,7 @@ import { StoreModel } from "@models/store.model";
 import { AppError } from "@utils/app.error";
 import { generateProductsFromPrompt } from "src/services/product.blueprint";
 import { ProductModel } from "@models/product.model";
+import { MerchantModel } from "@models/merchant.model";
 
 const generateStoreWithProduct: RequestHandler = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
@@ -43,6 +44,12 @@ const generateStoreWithProduct: RequestHandler = catchAsync(
         layout: blueprint.layout,
         status: "draft",
       });
+
+      // update merchant with new store reference
+      await MerchantModel.findOneAndUpdate(
+        { _id: merchantId },
+        { $push: { stores: store._id } },
+      );
 
       // Now create products with the storeId reference
       await Promise.all(

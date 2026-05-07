@@ -8,6 +8,7 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
+    "ignoreDeprecations": "6.0",
     "jsx": "preserve",
     "plugins": [
       {
@@ -17,9 +18,10 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./*"],
+      "@autostore/shared-types": ["../../packages/shared-types/src/index.ts"],
       "@autostore/shared-types/*": ["../../packages/shared-types/src/*"]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "../../packages/shared-types/src/**/*"],
   "exclude": ["node_modules"]
 }

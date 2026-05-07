@@ -57,3 +57,6 @@ export function useLogout() {
     },
   });
 }
+
+
+export function useGenerateStore() {

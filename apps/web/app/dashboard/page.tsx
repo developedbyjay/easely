@@ -7,10 +7,10 @@ import { Button } from "@/components/ui";
 import { useLogout } from "@/hooks/use-mutation";
 
 export default function DashboardPage() {
+  const logout = useLogout();
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
   const token = useAuthStore((s) => s.token);
-  const logout = useLogout();
 
   useEffect(() => {
     if (!token) router.push("/login");
@@ -43,19 +43,19 @@ export default function DashboardPage() {
           </Button>
         </div>
 
-        {/* <div className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
+        <div className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
           <div className="space-y-6">
             <GenerateStoreForm />
-            <StoreList />
+            {/* <StoreList /> */}
           </div>
-          <div className="space-y-6">
+          {/* <div className="space-y-6">
             <PublishControls />
             <AnalyticsPanel />
             <TemplateLibrary />
             <ThemeEditor />
             <ContentEditor />
-          </div>
-        </div> */}
+          </div> */}
+        </div>
       </div>
     </main>
   );

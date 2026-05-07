@@ -1,6 +1,6 @@
 import { executeActions } from "@/lib/execute-action";
 import { apiClient } from "@/lib/request";
-import { StoreBlueprint } from "@autostore/shared-types";
+import { StoreBlueprint } from "@autostore/shared-types/index";
 
 export async function registerMerchant(payLoad: {
   email: string;
@@ -50,6 +50,21 @@ export async function logoutMerchant({
   return await executeActions({
     actionFn: async () => {
       return apiClient.delete("/auth/logout", token!);
+    },
+  });
+}
+
+export function generateStore(
+  token: string,
+  prompt: string,
+): Promise<{ data: StoreBlueprint }> {
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.post(
+        "/store/create-store-from-prompt",
+        { prompt },
+        token,
+      );
     },
   });
 }
