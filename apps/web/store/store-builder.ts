@@ -7,7 +7,7 @@ type BuilderState = {
   setActiveStoreId: (id: string | null) => void;
 };
 
-export const useStoreBuilderStore = createStore<BuilderState>((set) => ({
+export const useStoreBuilder = createStore<BuilderState>((set) => ({
   activeStoreId: null,
   setActiveStoreId: (id) => set({ activeStoreId: id }),
 }));

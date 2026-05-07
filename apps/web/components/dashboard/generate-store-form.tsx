@@ -61,7 +61,7 @@ export function GenerateStoreForm() {
           blueprints.
         </p>
         <Button
-          onClick={() => generate.mutate({ prompt })}
+          onClick={() => generate.mutate(prompt)}
           disabled={generate.isPending || prompt.length < 10}
         >
           {generate.isPending ? "Generating..." : "Generate Store"}

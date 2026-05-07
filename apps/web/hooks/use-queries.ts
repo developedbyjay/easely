@@ -1,21 +1,13 @@
 import { useAuthStore } from "@/store/auth-store";
-import { useStoreBuilderStore } from "@/store/store-builder";
-import { QueryClient, useMutation } from "@tanstack/react-query";
-import { generateStore } from "./queries";
+import { QueryClient, useQuery } from "@tanstack/react-query";
 import { queryKeys } from "./query-keys";
+import { storesList } from "./queries";
 
-export function useGenerateStore() {
-  const token = useAuthStore((s) => s.token);
-  const queryClient = new QueryClient();
-  const setActiveStoreId = useStoreBuilderStore((s) => s.setActiveStoreId);
-
-  return useMutation({
-    mutationFn: (prompt: string) => {
-      return generateStore(token!, prompt);
-    },
-    onSuccess: (data) => {
-      setActiveStoreId(data.data._id);
-      queryClient.invalidateQueries({ queryKey: queryKeys.stores });
-    },
+export function useStoreList() {
+  const token = useAuthStore((state) => state.token);
+  return useQuery({
+    queryKey: queryKeys.stores,
+    queryFn: () => storesList(token!),
+    enabled: !!token,
   });
 }

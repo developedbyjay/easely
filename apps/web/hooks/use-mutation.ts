@@ -3,7 +3,14 @@
 import { useAuthStore } from "@/store/auth-store";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { loginMerchant, logoutMerchant, registerMerchant } from "./mutations";
+import {
+  generateStore,
+  loginMerchant,
+  logoutMerchant,
+  registerMerchant,
+} from "./mutations";
+import { queryKeys } from "./query-keys";
+import { useStoreBuilder } from "@/store/store-builder";
 
 export function useRegister() {
   const setSession = useAuthStore((state) => state.setSession);
@@ -58,5 +65,18 @@ export function useLogout() {
   });
 }
 
-
 export function useGenerateStore() {
+  const token = useAuthStore((state) => state.token);
+  const setActiveStoreId = useStoreBuilder((state) => state.setActiveStoreId);
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (prompt: string) => {
+      return await generateStore(token!, prompt);
+    },
+    onSuccess: async ({ data }) => {
+      toast.success("Store generated successfully");
+      setActiveStoreId(data._id);
+      queryClient.invalidateQueries({ queryKey: queryKeys.stores });
+    },
+  });
+}

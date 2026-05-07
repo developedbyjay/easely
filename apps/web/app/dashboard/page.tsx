@@ -5,6 +5,8 @@ import { useAuthStore } from "@/store/auth-store";
 import { useEffect } from "react";
 import { Button } from "@/components/ui";
 import { useLogout } from "@/hooks/use-mutation";
+import { StoreList } from "@/components/dashboard/store-list";
+import { GenerateStoreForm } from "@/components/dashboard/generate-store-form";
 
 export default function DashboardPage() {
   const logout = useLogout();
@@ -46,7 +48,7 @@ export default function DashboardPage() {
         <div className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
           <div className="space-y-6">
             <GenerateStoreForm />
-            {/* <StoreList /> */}
+            <StoreList />
           </div>
           {/* <div className="space-y-6">
             <PublishControls />
