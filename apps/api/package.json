@@ -9,6 +9,7 @@
   "dependencies": {
     "@autostore/shared-types": "workspace:*",
     "bcrypt": "^6.0.0",
+    "bullmq": "^5.76.6",
     "compression": "^1.8.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
@@ -18,6 +19,7 @@
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.4.1",
+    "redis": "^4.6.13",
     "slugify": "^1.6.9"
   },
   "devDependencies": {

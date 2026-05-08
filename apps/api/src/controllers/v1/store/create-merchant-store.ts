@@ -1,80 +1,62 @@
 import { Response, NextFunction, Request, RequestHandler } from "express";
+import { Types } from "mongoose";
 import { GenerationJobModel } from "@models/generation.model";
 import { catchAsync } from "@utils/async-handler";
-import { generateStoreBlueprint } from "src/services/store.blueprint";
-import { StoreModel } from "@models/store.model";
+import { storeGenerationQueue } from "@utils/queue-config";
 import { AppError } from "@utils/app.error";
-import { generateProductsFromPrompt } from "src/services/product.blueprint";
-import { ProductModel } from "@models/product.model";
-import { MerchantModel } from "@models/merchant.model";
 
 const generateStoreWithProduct: RequestHandler = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const prompt = req.body.prompt as string;
-    const { merchantId } = req;
+    const merchantId = req.merchantId as Types.ObjectId;
 
-    const job = await GenerationJobModel.create({
-      merchantId,
-      prompt,
-      status: "running",
-    });
+    if (!merchantId) {
+      return next(new AppError("Merchant ID not found in request", 401));
+    }
 
     try {
-      const blueprint = await generateStoreBlueprint(prompt);
-
-      const products = await generateProductsFromPrompt(prompt);
-
-      const existingSlug = await StoreModel.findOne({ slug: blueprint.slug });
-
-      const uniqueSlug = existingSlug
-        ? `${blueprint.slug}-${Date.now().toString().slice(-4)}`
-        : blueprint.slug;
-
-      // Create the store first
-      const store = await StoreModel.create({
+      // Create a generation job record
+      const generationJob = await GenerationJobModel.create({
         merchantId,
-        businessName: blueprint.businessName,
-        slug: uniqueSlug,
-        category: blueprint.category,
-        tone: blueprint.tone,
-        targetAudience: blueprint.targetAudience,
-        templateKey: blueprint.templateKey,
-        hero: blueprint.hero,
-        theme: blueprint.theme,
-        layout: blueprint.layout,
-        status: "draft",
+        prompt,
+        status: "pending",
       });
 
-      // update merchant with new store reference
-      await MerchantModel.findOneAndUpdate(
-        { _id: merchantId },
-        { $push: { stores: store._id } },
+      // Enqueue the store generation job
+      const queuedJob = await storeGenerationQueue.add(
+        "store-generation",
+        {
+          merchantId: merchantId.toString(),
+          prompt,
+          jobId: generationJob._id.toString(),
+        },
+        {
+          jobId: generationJob._id.toString(),
+          priority: 10,
+        },
       );
 
-      // Now create products with the storeId reference
-      await Promise.all(
-        products.map((product) => {
-          return ProductModel.create({
-            ...product,
-            storeId: store._id,
-          });
-        }),
-      );
-
-      job.status = "completed";
-      await job.save();
-
-      res.status(201).json({
-        status: "success",
-        data: store,
-        products,
+      // Respond immediately with job details
+      res.status(202).json({
+        status: "accepted",
+        message: "Store generation job has been queued",
+        data: {
+          jobId: generationJob._id,
+          queueId: queuedJob.id,
+          status: "pending",
+        },
       });
     } catch (error) {
-      job.status = "failed";
-      await job.save();
-
-      console.error("Store generation failed:", error);
-      next(new AppError("Failed to generate store", 500));
+      // eslint-disable-next-line no-console
+      console.error("Failed to queue store generation:", error);
+      next(
+        new AppError(
+          error instanceof Error
+            ? error.message
+            : "Failed to queue store generation",
+          500,
+        ),
+      );
     }
   },
 );

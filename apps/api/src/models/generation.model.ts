@@ -8,6 +8,8 @@ export interface IGenerationJob extends Document {
   parsedBlueprint?: Omit<StoreBlueprint, "id" | "status" | "analytics">;
   status: "pending" | "running" | "completed" | "failed";
   errorMessage?: string;
+  updatedAt: Date;
+  createdAt: Date;
 }
 
 const GenerationJobSchema = new Schema(

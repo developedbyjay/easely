@@ -12,6 +12,10 @@ import {
   updateStoreTheme,
 } from "@controllers/v1/store/update-store-configs";
 import { deleteMerchantStore } from "@controllers/v1/store/delete-merchant-store";
+import {
+  getGenerationJobStatus,
+  listGenerationJobs,
+} from "@controllers/v1/store/get-generation-job-status";
 
 const router: Router = Router();
 
@@ -149,4 +153,17 @@ router.delete(
   validationError,
   deleteMerchantStore,
 );
+
+// Get generation job status
+router.get(
+  "/generation/:jobId/status",
+  authenticate,
+  param("jobId").isMongoId().withMessage("Invalid job ID"),
+  validationError,
+  getGenerationJobStatus,
+);
+
+// List all generation jobs for a merchant
+router.get("/generation/list/all", authenticate, listGenerationJobs);
+
 export default router;

@@ -44,4 +44,7 @@ const StoreSchema = new Schema<IStore>(
   { timestamps: true },
 );
 
+StoreSchema.index({ merchantId: 1 });
+StoreSchema.index({ slug: 1 });
+
 export const StoreModel = mongoose.model<IStore>("Store", StoreSchema);

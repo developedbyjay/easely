@@ -321,6 +321,7 @@ export async function generateStoreBlueprint(
       `store-${Date.now()}`;
 
     return {
+      
       businessName,
       slug,
       category,

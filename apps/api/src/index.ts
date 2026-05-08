@@ -8,10 +8,15 @@ import { AppError } from "./utils/app.error";
 import { globalErrorHandler } from "@controllers/error.controller";
 import { connectToDatabase, disconnectFromDatabase } from "@utils/database";
 import { router as v1Router } from "@routes/v1/index";
+import {
+  redisClient,
+  setupQueueEventListeners,
+  closeQueueConnections,
+} from "@utils/queue-config";
+import { createStoreGenerationWorker } from "@workers/store-generation.worker";
 
 const app = express();
 const port = process.env.PORT || 4000;
-
 
 // Middleware
 app.use(helmet());
@@ -27,6 +32,17 @@ app.use(compression());
     app.use("/v1", v1Router);
 
     await connectToDatabase();
+
+    // Initialize Redis connection
+    await redisClient.connect();
+    console.log("Redis connected");
+
+    // Setup queue event listeners
+    setupQueueEventListeners();
+
+    // Initialize store generation worker
+    createStoreGenerationWorker();
+    console.log("Store generation worker initialized");
 
     app.listen(port, () => {
       console.log(`Server is running on port http://localhost:${port}`);
@@ -55,6 +71,10 @@ const serverTermination = async (signal: NodeJS.Signals) => {
   try {
     console.log(`Received ${signal}. Shutting down gracefully...`);
 
+    // Close queue connections
+    await closeQueueConnections();
+    console.log("Queue connections closed");
+
     await disconnectFromDatabase();
     process.exit(0);
   } catch (error) {
@@ -66,5 +86,3 @@ const serverTermination = async (signal: NodeJS.Signals) => {
 // Handle termination signals
 process.on("SIGINT", () => serverTermination("SIGINT"));
 process.on("SIGTERM", () => serverTermination("SIGTERM"));
-
-

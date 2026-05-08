@@ -10,7 +10,9 @@
       "@models/*": ["src/models/*"],
       "@routes/*": ["src/routes/*"],
       "@lib/*": ["src/lib/*"],
-      "@utils/*": ["src/utils/*"]
+      "@utils/*": ["src/utils/*"],
+      "@services/*": ["src/services/*"],
+      "@workers/*": ["src/workers/*"]
     }
   },
   "include": ["src/**/*"]
