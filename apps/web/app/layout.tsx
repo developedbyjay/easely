@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 export const metadata: Metadata = {
-  title: "Autostore - create your own store in seconds by prompting",
+  title: "AUTOSTORE - create your own store in seconds by prompting",
   description:
     "Autostore is a tool that allows you to create your own store in seconds by prompting. With Autostore, you can easily set up your online store and start selling your products without any hassle.",
 };

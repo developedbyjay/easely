@@ -8,9 +8,11 @@ import {
   loginMerchant,
   logoutMerchant,
   registerMerchant,
+  updateStoreStatus,
 } from "./mutations";
 import { queryKeys } from "./query-keys";
 import { useStoreBuilder } from "@/store/store-builder";
+import { StoreStatus } from "@autostore/shared-types";
 
 export function useRegister() {
   const setSession = useAuthStore((state) => state.setSession);
@@ -67,16 +69,31 @@ export function useLogout() {
 
 export function useGenerateStore() {
   const token = useAuthStore((state) => state.token);
-  const setActiveStoreId = useStoreBuilder((state) => state.setActiveStoreId);
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (prompt: string) => {
       return await generateStore(token!, prompt);
     },
-    onSuccess: async ({ data }) => {
-      toast.success("Store generated successfully");
-      setActiveStoreId(data._id);
+    onSuccess: async () => {
+      toast.success("Store generation started.. This may take a few seconds.");
       queryClient.invalidateQueries({ queryKey: queryKeys.stores });
+    },
+  });
+}
+
+
+export function useStoreStatus() {
+  const activeStoreId = useStoreBuilder((s) => s.activeStoreId);
+  const token = useAuthStore((state) => state.token);
+  if (!token) {
+    throw new Error("Token is required to update store status");
+  }
+  return useMutation({
+    mutationFn: async (status: StoreStatus) => {
+      if (!activeStoreId) {
+        throw new Error("Store ID is required to update store status");
+      }
+      return await updateStoreStatus(token, activeStoreId, status);
     },
   });
 }

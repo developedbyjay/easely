@@ -1,11 +1,15 @@
+/* eslint-disable no-console */
+
 import { Worker, Job } from "bullmq";
-import { GenerationJobModel } from "@models/generation.model";
+import { GenerationJobModel } from "@models/generation-job.model";
 import { StoreModel } from "@models/store.model";
 import { ProductModel } from "@models/product.model";
 import { MerchantModel } from "@models/merchant.model";
 import { generateStoreBlueprint } from "@services/store.blueprint";
 import { generateProductsFromPrompt } from "@services/product.blueprint";
+import { Types } from "mongoose";
 import { getRedisConnection } from "@utils/queue-config";
+
 
 interface StoreGenerationJob {
   merchantId: string;
@@ -18,7 +22,7 @@ export const createStoreGenerationWorker = () => {
     "store-generation",
     async (job: Job<StoreGenerationJob>) => {
       const { merchantId, prompt, jobId } = job.data;
-
+ 
       try {
         // Update job status to running
         const generationJob = await GenerationJobModel.findById(jobId);
@@ -51,7 +55,7 @@ export const createStoreGenerationWorker = () => {
 
         // Create the store
         const store = await StoreModel.create({
-          merchantId,
+          merchantId: new Types.ObjectId(merchantId),
           businessName: blueprint.businessName,
           slug: uniqueSlug,
           category: blueprint.category,
@@ -68,8 +72,8 @@ export const createStoreGenerationWorker = () => {
 
         // Update merchant with new store reference
         await MerchantModel.findOneAndUpdate(
-          { _id: merchantId },
-          { $push: { stores: store._id } },
+          { _id: new Types.ObjectId(merchantId) },
+          { $push: { stores: new Types.ObjectId(store._id.toString()) } },
         );
 
         // Create all products associated with the store
@@ -77,7 +81,7 @@ export const createStoreGenerationWorker = () => {
           products.map((product) => {
             return ProductModel.create({
               ...product,
-              storeId: store._id,
+              storeId: new Types.ObjectId(store._id.toString()),
             });
           }),
         );
@@ -85,7 +89,7 @@ export const createStoreGenerationWorker = () => {
         await job.updateProgress(90);
 
         // Update generation job with store reference and completed status
-        generationJob.storeId = store._id;
+        generationJob.storeId = new Types.ObjectId(store._id.toString());
         generationJob.parsedBlueprint = blueprint;
         generationJob.status = "completed";
         await generationJob.save();
@@ -134,15 +138,10 @@ export const createStoreGenerationWorker = () => {
     console.error("Worker error:", err);
   });
 
+  // worker.on("progress", (job, progress) => {
+  //   console.log(`Job ${job.id} progress: ${progress}%`);
+  // });
+
   return worker;
 };
 
-// Helper function to get Redis connection config
-function getRedisConnection() {
-  return {
-    host: process.env.REDIS_HOST || "localhost",
-    port: parseInt(process.env.REDIS_PORT || "6379", 10),
-    password: process.env.REDIS_PASSWORD,
-    db: parseInt(process.env.REDIS_DB || "0", 10),
-  };
-}

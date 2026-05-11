@@ -3,18 +3,14 @@
 import Link from "next/link";
 import { Store, Globe2 } from "lucide-react";
 import { useStoreBuilder } from "@/store/store-builder";
-import { Badge, Card } from "../ui";
 import { useStoreList } from "@/hooks/use-queries";
-import { useEffect } from "react";
+import { Badge, Card } from "../ui";
 
 export function StoreList() {
   const { data, isPending } = useStoreList();
   const activeStoreId = useStoreBuilder((s) => s.activeStoreId);
   const setActiveStoreId = useStoreBuilder((s) => s.setActiveStoreId);
 
-  useEffect(() => {
-    console.log("Store list data:", data);
-  }, []);
 
   return (
     <Card className="p-6">
@@ -27,14 +23,14 @@ export function StoreList() {
           </p>
         </div>
       </div>
-      <div className="space-y-3">
+      <div className="space-y-3 max-h-100 overflow-y-auto">
         {isPending ? (
           <p className="text-sm text-slate-500">Loading stores...</p>
         ) : null}
         {data?.data?.map((store) => (
           <button
             key={store._id}
-            onClick={() => setActiveStoreId(store._id)}
+            onClick={() => setActiveStoreId(store._id as string)}
             className={`w-full rounded-3xl border p-4 text-left transition ${activeStoreId === store._id ? "border-slate-950 bg-slate-950 text-white" : "border-slate-200 bg-white hover:border-slate-300"}`}
           >
             <div className="flex items-start justify-between gap-4">

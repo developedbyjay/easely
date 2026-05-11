@@ -1,11 +1,14 @@
-import { Queue, Worker, QueueEvents } from "bullmq";
-import { createClient } from "redis";
+/* eslint-disable no-console */
+
+import { Queue, QueueEvents } from "bullmq";
+import { createClient, type RedisClientType } from "redis";
 
 // Redis connection configuration
-const getRedisConnection = () => {
+export const getRedisConnection = () => {
   const redisUrl = process.env.REDIS_URL || "redis://localhost:6379";
 
   return {
+    url: redisUrl,
     host: process.env.REDIS_HOST || "localhost",
     port: parseInt(process.env.REDIS_PORT || "6379", 10),
     password: process.env.REDIS_PASSWORD,
@@ -14,12 +17,13 @@ const getRedisConnection = () => {
 };
 
 // Initialize Redis client for generic use
-export const redisClient = createClient({
+export const redisClient: RedisClientType = createClient({
   socket: getRedisConnection(),
 });
 
 // Store generation queue configuration
 const queueName = "store-generation";
+
 const queueConfig = {
   connection: getRedisConnection(),
   defaultJobOptions: {
@@ -43,7 +47,7 @@ export const queueEvents = new QueueEvents(queueName, {
 // Queue event listeners
 export const setupQueueEventListeners = () => {
   queueEvents.on("progress", (args) => {
-    console.log(`Job ${args.jobId} progress: ${args.progress}%`);
+    console.log(`Job ${args.jobId} progress: ${args.data}%`);
   });
 
   queueEvents.on("failed", (args) => {
@@ -64,4 +68,4 @@ export const closeQueueConnections = async () => {
   }
 };
 
-export default storeGenerationQueue;
+

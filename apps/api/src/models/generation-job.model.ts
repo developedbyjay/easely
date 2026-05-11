@@ -4,7 +4,7 @@ import { Schema, Document, model, Types } from "mongoose";
 export interface IGenerationJob extends Document {
   merchantId: Types.ObjectId;
   prompt: string;
-  storeId?: Types.ObjectId;
+  storeId: Types.ObjectId;
   parsedBlueprint?: Omit<StoreBlueprint, "id" | "status" | "analytics">;
   status: "pending" | "running" | "completed" | "failed";
   errorMessage?: string;

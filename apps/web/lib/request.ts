@@ -10,7 +10,7 @@ export interface ApiErrorResponse {
 }
 
 const API_CONFIG = {
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/v1",
+  baseURL: process.env.NEXT_PUBLIC_API_URL || " ",
   timeout: parseInt(process.env.API_TIMEOUT || "10000"),
   headers: {
     "Content-Type": "application/json",

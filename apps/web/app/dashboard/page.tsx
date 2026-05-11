@@ -2,21 +2,25 @@
 
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/auth-store";
-import { useEffect } from "react";
 import { Button } from "@/components/ui";
 import { useLogout } from "@/hooks/use-mutation";
 import { StoreList } from "@/components/dashboard/store-list";
 import { GenerateStoreForm } from "@/components/dashboard/generate-store-form";
+import { PublishControls } from "@/components/dashboard/publish-controls";
+import { AnalyticsPanel } from "@/components/dashboard/analytics-panel";
+
+function transformName(name: string) {
+  if (!name) return "";
+  const parts = name.trim().split(" ");
+  return parts
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join(" ");
+}
 
 export default function DashboardPage() {
   const logout = useLogout();
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
-  const token = useAuthStore((s) => s.token);
-
-  useEffect(() => {
-    if (!token) router.push("/login");
-  }, [token, router]);
 
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top,#dbeafe,transparent_24%),linear-gradient(180deg,#f8fafc,#eef2ff)] px-6 py-8">
@@ -27,7 +31,7 @@ export default function DashboardPage() {
               Merchant dashboard
             </div>
             <h1 className="mt-2 text-4xl font-semibold tracking-tight text-slate-950">
-              Welcome back{user ? `, ${user.name}` : ""}
+              Welcome back{user ? `, ${transformName(user.name)}.` : ""}
             </h1>
             <p className="mt-2 text-sm text-slate-600">
               Generate, customize, and publish storefronts with a structured AI
@@ -50,13 +54,13 @@ export default function DashboardPage() {
             <GenerateStoreForm />
             <StoreList />
           </div>
-          {/* <div className="space-y-6">
+          <div className="space-y-6">
             <PublishControls />
             <AnalyticsPanel />
-            <TemplateLibrary />
+            {/* <TemplateLibrary />
             <ThemeEditor />
-            <ContentEditor />
-          </div> */}
+            <ContentEditor /> */}
+          </div>
         </div>
       </div>
     </main>

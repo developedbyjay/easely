@@ -1,7 +1,7 @@
 import { StoreBlueprint } from "@autostore/shared-types";
-import mongoose, { Schema, Document, Types } from "mongoose";
+import mongoose, { Schema, Types } from "mongoose";
 
-export interface IStore extends StoreBlueprint, Document {
+export interface IStore extends StoreBlueprint {
   merchantId: Types.ObjectId;
 }
 
@@ -45,6 +45,5 @@ const StoreSchema = new Schema<IStore>(
 );
 
 StoreSchema.index({ merchantId: 1 });
-StoreSchema.index({ slug: 1 });
 
 export const StoreModel = mongoose.model<IStore>("Store", StoreSchema);

@@ -16,6 +16,7 @@ export async function registerMerchant(payLoad: {
   };
   accessToken: string;
 }> {
+  
   return await executeActions({
     actionFn: async () => {
       return apiClient.post("/auth/register", payLoad);
@@ -46,10 +47,13 @@ export async function logoutMerchant({
   token,
 }: {
   token: string | null;
-}): Promise<void> {
+  }): Promise<void> {
+  if(!token) {
+    throw new Error("Token is required to logout");
+  }
   return await executeActions({
     actionFn: async () => {
-      return apiClient.delete("/auth/logout", token!);
+      return apiClient.delete("/auth/logout", token);
     },
   });
 }
@@ -57,7 +61,10 @@ export async function logoutMerchant({
 export function generateStore(
   token: string,
   prompt: string,
-): Promise<{ data: StoreBlueprint }> {
+): Promise<{ data: { jobId: string } }> {
+  if (!token) {
+    throw new Error("Token is required to generate store");
+  }
   return executeActions({
     actionFn: async () => {
       return apiClient.post(
@@ -69,3 +76,19 @@ export function generateStore(
   });
 }
 
+export function updateStoreStatus(
+  token: string,
+  storeId: string,
+  status: "draft" | "published",
+): Promise<{ data: StoreBlueprint }> {
+  
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.patch(
+        `/store/${storeId}/status`,
+        { status },
+        token
+      );
+    },
+  });
+}

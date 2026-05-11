@@ -1,6 +1,8 @@
+/* eslint-disable no-console */
+
 import { Response, NextFunction, Request, RequestHandler } from "express";
 import { Types } from "mongoose";
-import { GenerationJobModel } from "@models/generation.model";
+import { GenerationJobModel } from "@models/generation-job.model";
 import { catchAsync } from "@utils/async-handler";
 import { storeGenerationQueue } from "@utils/queue-config";
 import { AppError } from "@utils/app.error";
@@ -32,9 +34,11 @@ const generateStoreWithProduct: RequestHandler = catchAsync(
         },
         {
           jobId: generationJob._id.toString(),
-          priority: 10,
+          priority: 10,  
         },
       );
+
+ 
 
       // Respond immediately with job details
       res.status(202).json({

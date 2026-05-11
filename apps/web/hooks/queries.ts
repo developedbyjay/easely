@@ -11,3 +11,13 @@ export function storesList(token: string): Promise<{
     },
   });
 }
+
+export function getStore(token: string, storeId: string): Promise<{
+  data: StoreBlueprint;
+}> {
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.get(`/store/${storeId}/get-by-id`, token);
+    },
+  });
+}

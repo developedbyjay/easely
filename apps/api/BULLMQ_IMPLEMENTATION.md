@@ -19,8 +19,9 @@ The store generation process has been refactored to use **BullMQ** for asynchron
    - Handles blueprint generation
    - Creates store and product records
    - Updates merchant references
+   
    - Tracks job progress (10%, 40%, 60%, 75%, 90%, 100%)
-   - Implements retry logic (3 attempts with exponential backoff)
+   - Implements retry logic (3 attempt[ ]s with exponential backoff)
    - Updates GenerationJobModel with results or errors
 
 3. **Controller** (`src/controllers/v1/store/create-merchant-store.ts`)

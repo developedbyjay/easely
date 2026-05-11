@@ -122,7 +122,7 @@ export type ProductType =
   | "supplements";
 
 export interface StoreBlueprint {
-  _id: string;
+  _id?: string;
   businessName: string;
   slug: string;
   category: string;

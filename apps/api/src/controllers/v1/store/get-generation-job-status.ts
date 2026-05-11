@@ -1,5 +1,5 @@
 import { Response, NextFunction, Request, RequestHandler } from "express";
-import { GenerationJobModel } from "@models/generation.model";
+import { GenerationJobModel } from "@models/generation-job.model";
 import { catchAsync } from "@utils/async-handler";
 import { AppError } from "@utils/app.error";
 
