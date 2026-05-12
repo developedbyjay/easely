@@ -9,7 +9,7 @@ const validationError = (
 ): void => {
   // console.log(req.query)
   const errors = validationResult(req);
-
+  console.log(req.body);
   if (!errors.isEmpty()) {
     return next(
       new AppError(

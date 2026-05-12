@@ -2,6 +2,11 @@ export type StoreStatus = "draft" | "published";
 
 export type BorderRadius = "sm" | "md" | "lg";
 
+export type StoreAnalytics = {
+  views: number;
+  revenue: number;
+  conversions: number;
+};
 export type Hero = {
   title: string;
   subtitle: string;
@@ -139,11 +144,7 @@ export interface StoreBlueprint {
     productCardStyle: string;
   };
 
-  analytics: {
-    views: number;
-    revenue: number;
-    conversions: number;
-  };
+  analytics: StoreAnalytics;
 }
 
 export interface ProductDto {

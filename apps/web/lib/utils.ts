@@ -1,3 +1,5 @@
+import { TemplateKey } from "@autostore/shared-types";
+
 export const examplePrompts = [
   "Create a premium skincare store for women in Lagos with a soft pink and charcoal palette, elegant tone, and curated hero copy.",
   "Generate a trendy streetwear store targeting Gen Z in New York, featuring bold colors, edgy typography, and a vibrant, urban vibe.",
@@ -24,4 +26,80 @@ export const examplePrompts = [
   "Generate a bohemian home textiles store for artistic souls in Austin, with warm terracottas and natural whites, handmade aesthetics, cultural storytelling.",
   "Build a premium denim and sustainable fashion store for conscious consumers in Amsterdam, with classic blues and neutrals, heritage narrative, sustainable sourcing details.",
   "Create a luxury candle and aromatherapy store for relaxation seekers in Copenhagen, with creams and soft golds, spa-like ambiance, wellness messaging.",
+];
+
+export const templates: Array<{
+  key: TemplateKey;
+  title: string;
+  description: string;
+  gradient: string;
+}> = [
+  {
+    key: "luxury-fashion",
+    title: "Luxury Fashion",
+    description:
+      "Dark editorial layout with premium cards and refined contrast.",
+    gradient: "from-zinc-950 via-zinc-800 to-amber-400",
+  },
+  {
+    key: "beauty-modern",
+    title: "Beauty Modern",
+    description:
+      "Soft-glow design with rounded sections and aspirational imagery.",
+    gradient: "from-rose-200 via-fuchsia-100 to-zinc-100",
+  },
+  {
+    key: "minimal-tech",
+    title: "Minimal Tech",
+    description:
+      "Sharp, clean product-first composition for electronics and gadgets.",
+    gradient: "from-slate-950 via-slate-800 to-cyan-400",
+  },
+  {
+    key: "organic-grocery",
+    title: "Organic Grocery",
+    description:
+      "Fresh lifestyle layout with ingredient-led storytelling and wellness cues.",
+    gradient: "from-emerald-700 via-lime-500 to-amber-200",
+  },
+  {
+    key: "home-furniture",
+    title: "Home Furniture",
+    description: "Warm, spacious catalog layout for elevated interior brands.",
+    gradient: "from-amber-950 via-stone-700 to-orange-200",
+  },
+];
+
+export const fontFamilyOptions = [
+  { label: "System UI", value: "system-ui, sans-serif" },
+  { label: "Sans Serif", value: "sans-serif" },
+  { label: "Serif", value: "serif" },
+  { label: "Monospace", value: "monospace" },
+  { label: "Inter", value: "Inter, sans-serif" },
+  { label: "Roboto", value: "Roboto, sans-serif" },
+  { label: "Open Sans", value: "\"Open Sans\", sans-serif" },
+  { label: "Lato", value: "Lato, sans-serif" },
+  { label: "Montserrat", value: "Montserrat, sans-serif" },
+  { label: "Poppins", value: "Poppins, sans-serif" },
+  { label: "DM Sans", value: "\"DM Sans\", sans-serif" },
+  { label: "Nunito", value: "Nunito, sans-serif" },
+  { label: "Raleway", value: "Raleway, sans-serif" },
+  { label: "Work Sans", value: "\"Work Sans\", sans-serif" },
+  { label: "Manrope", value: "Manrope, sans-serif" },
+  { label: "Outfit", value: "Outfit, sans-serif" },
+  { label: "Sora", value: "Sora, sans-serif" },
+  { label: "Space Grotesk", value: "\"Space Grotesk\", sans-serif" },
+  { label: "Plus Jakarta Sans", value: "\"Plus Jakarta Sans\", sans-serif" },
+  { label: "Archivo", value: "Archivo, sans-serif" },
+  { label: "IBM Plex Sans", value: "\"IBM Plex Sans\", sans-serif" },
+  { label: "Noto Sans", value: "\"Noto Sans\", sans-serif" },
+  { label: "Playfair Display", value: "\"Playfair Display\", serif" },
+  { label: "Merriweather", value: "Merriweather, serif" },
+  { label: "Libre Baskerville", value: "\"Libre Baskerville\", serif" },
+  { label: "Cormorant Garamond", value: "\"Cormorant Garamond\", serif" },
+  { label: "Cinzel", value: "Cinzel, serif" },
+  { label: "DM Serif Display", value: "\"DM Serif Display\", serif" },
+  { label: "IBM Plex Serif", value: "\"IBM Plex Serif\", serif" },
+  { label: "JetBrains Mono", value: "\"JetBrains Mono\", monospace" },
+  { label: "Fira Code", value: "\"Fira Code\", monospace" },
 ];

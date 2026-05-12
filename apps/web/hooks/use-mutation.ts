@@ -9,10 +9,12 @@ import {
   logoutMerchant,
   registerMerchant,
   updateStoreStatus,
+  updateStoreTemplate,
+  updateStoreTheme,
 } from "./mutations";
 import { queryKeys } from "./query-keys";
 import { useStoreBuilder } from "@/store/store-builder";
-import { StoreStatus } from "@autostore/shared-types";
+import { StoreStatus, Theme } from "@autostore/shared-types";
 
 export function useRegister() {
   const setSession = useAuthStore((state) => state.setSession);
@@ -81,19 +83,68 @@ export function useGenerateStore() {
   });
 }
 
-
 export function useStoreStatus() {
   const activeStoreId = useStoreBuilder((s) => s.activeStoreId);
+  const queryClient = useQueryClient();
   const token = useAuthStore((state) => state.token);
-  if (!token) {
-    throw new Error("Token is required to update store status");
-  }
+  const accessToken = token ?? "";
   return useMutation({
     mutationFn: async (status: StoreStatus) => {
+      if (!accessToken) {
+        throw new Error("Token is required to update store status");
+      }
       if (!activeStoreId) {
         throw new Error("Store ID is required to update store status");
       }
-      return await updateStoreStatus(token, activeStoreId, status);
+      await updateStoreStatus(accessToken, activeStoreId, status);
+
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.store(activeStoreId),
+      });
+      queryClient.invalidateQueries({ queryKey: queryKeys.stores });
+    },
+  });
+}
+
+export function useUpdateTemplate(storeId: string) {
+  const queryClient = useQueryClient();
+  const token = useAuthStore((state) => state.token);
+  const accessToken = token ?? "";
+  return useMutation({
+    mutationFn: async (templateKey: string) => {
+      if (!accessToken) {
+        throw new Error("Token is required to update store template");
+      }
+      if (!storeId) {
+        throw new Error("Store ID is required to update store template");
+      }
+      await updateStoreTemplate(accessToken, storeId, templateKey);
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.store(storeId),
+      });
+      queryClient.invalidateQueries({ queryKey: queryKeys.stores });
+    },
+  });
+}
+
+export function useUpdateTheme(storeId: string) {
+  const queryClient = useQueryClient();
+  const token = useAuthStore((state) => state.token);
+  const accessToken = token ?? "";
+  return useMutation({
+    mutationFn: async (theme: Theme) => {
+      if (!accessToken) {
+        throw new Error("Token is required to update store theme");
+      }
+      if (!storeId) {
+        throw new Error("Store ID is required to update store theme");
+      }
+
+      await updateStoreTheme(accessToken, storeId, theme);
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.store(storeId),
+      });
+      queryClient.invalidateQueries({ queryKey: queryKeys.stores });
     },
   });
 }

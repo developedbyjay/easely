@@ -8,6 +8,8 @@ import { StoreList } from "@/components/dashboard/store-list";
 import { GenerateStoreForm } from "@/components/dashboard/generate-store-form";
 import { PublishControls } from "@/components/dashboard/publish-controls";
 import { AnalyticsPanel } from "@/components/dashboard/analytics-panel";
+import { TemplateLibrary } from "@/components/dashboard/template-library";
+import { ThemeEditor } from "@/components/dashboard/theme-editor";
 
 function transformName(name: string) {
   if (!name) return "";
@@ -57,9 +59,9 @@ export default function DashboardPage() {
           <div className="space-y-6">
             <PublishControls />
             <AnalyticsPanel />
-            {/* <TemplateLibrary />
+            <TemplateLibrary />
             <ThemeEditor />
-            <ContentEditor /> */}
+            {/* <ContentEditor /> */}
           </div>
         </div>
       </div>

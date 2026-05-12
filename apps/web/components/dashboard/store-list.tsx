@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { Store, Globe2 } from "lucide-react";
+import { useAuthStore } from "@/store/auth-store";
 import { useStoreBuilder } from "@/store/store-builder";
 import { useStoreList } from "@/hooks/use-queries";
 import { Badge, Card } from "../ui";
 
 export function StoreList() {
+  const token = useAuthStore((s) => s.token);
   const { data, isPending } = useStoreList();
   const activeStoreId = useStoreBuilder((s) => s.activeStoreId);
   const setActiveStoreId = useStoreBuilder((s) => s.setActiveStoreId);
-
 
   return (
     <Card className="p-6">
@@ -24,7 +25,9 @@ export function StoreList() {
         </div>
       </div>
       <div className="space-y-3 max-h-100 overflow-y-auto">
-        {isPending ? (
+        {!token ? (
+          <p className="text-sm text-slate-500">Sign in to load your stores.</p>
+        ) : isPending ? (
           <p className="text-sm text-slate-500">Loading stores...</p>
         ) : null}
         {data?.data?.map((store) => (

@@ -1,9 +1,10 @@
 "use client";
 
 import { BarChart3, Eye, ShoppingCart, Wallet } from "lucide-react";
-import { useAnalytics } from "@/hooks/use-store-data";
-import { useStoreBuilderStore } from "@/store/store-builder-store";
-import { Card } from "./ui";
+
+import { useStoreAnalytics } from "@/hooks/use-queries";
+import { useStoreBuilder } from "@/store/store-builder";
+import { Card } from "../ui";
 
 const items = [
   { label: "Views", icon: Eye, key: "views" },
@@ -12,8 +13,8 @@ const items = [
 ] as const;
 
 export function AnalyticsPanel() {
-  const activeStoreId = useStoreBuilderStore((s) => s.activeStoreId);
-  const { data } = useAnalytics(activeStoreId || undefined);
+  const activeStoreId = useStoreBuilder((s) => s.activeStoreId);
+  const { data: { data } = {} } = useStoreAnalytics(activeStoreId || "");
   if (!activeStoreId) return null;
 
   return (

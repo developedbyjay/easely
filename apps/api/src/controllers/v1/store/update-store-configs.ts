@@ -1,3 +1,4 @@
+// eslint-disable no-console
 import { RequestHandler } from "express";
 import { StoreModel } from "@models/store.model";
 import { AppError } from "@utils/app.error";
@@ -15,6 +16,8 @@ const updateStoreTheme: RequestHandler = catchAsync(async (req, res, next) => {
     borderRadius,
   } = req.body as Theme;
 
+
+
   const updated = await StoreModel.findOneAndUpdate(
     { _id: storeId, merchantId },
     {
@@ -26,7 +29,7 @@ const updateStoreTheme: RequestHandler = catchAsync(async (req, res, next) => {
         borderRadius,
       },
     },
-    { new: true },
+    { returnDocument: "after" },
   );
 
   if (!updated) {
@@ -47,7 +50,7 @@ const updateStoreHero: RequestHandler = catchAsync(async (req, res, next) => {
   const updated = await StoreModel.findOneAndUpdate(
     { _id: storeId, merchantId },
     { hero: { title, subtitle, ctaText } },
-    { new: true },
+    { returnDocument: "after" },
   );
 
   if (!updated) {
@@ -69,7 +72,7 @@ const updateStoreTemplate: RequestHandler = catchAsync(
     const updated = await StoreModel.findOneAndUpdate(
       { _id: storeId, merchantId },
       { templateKey },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     if (!updated) {

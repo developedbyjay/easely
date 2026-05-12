@@ -1,6 +1,6 @@
 import { executeActions } from "@/lib/execute-action";
 import { apiClient } from "@/lib/request";
-import { StoreBlueprint } from "@autostore/shared-types/index";
+import { StoreBlueprint, Theme } from "@autostore/shared-types/index";
 
 export async function registerMerchant(payLoad: {
   email: string;
@@ -16,7 +16,6 @@ export async function registerMerchant(payLoad: {
   };
   accessToken: string;
 }> {
-  
   return await executeActions({
     actionFn: async () => {
       return apiClient.post("/auth/register", payLoad);
@@ -47,8 +46,8 @@ export async function logoutMerchant({
   token,
 }: {
   token: string | null;
-  }): Promise<void> {
-  if(!token) {
+}): Promise<void> {
+  if (!token) {
     throw new Error("Token is required to logout");
   }
   return await executeActions({
@@ -81,14 +80,37 @@ export function updateStoreStatus(
   storeId: string,
   status: "draft" | "published",
 ): Promise<{ data: StoreBlueprint }> {
-  
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.patch(`/store/${storeId}/status`, { status }, token);
+    },
+  });
+}
+
+export function updateStoreTemplate(
+  token: string,
+  storeId: string,
+  templateKey: string,
+): Promise<{ data: StoreBlueprint }> {
   return executeActions({
     actionFn: async () => {
       return apiClient.patch(
-        `/store/${storeId}/status`,
-        { status },
-        token
+        `/store/${storeId}/template`,
+        { templateKey },
+        token,
       );
+    },
+  });
+}
+
+export function updateStoreTheme(
+  token: string,
+  storeId: string,
+  theme: Theme,
+): Promise<{ data: StoreBlueprint }> {  
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.patch(`/store/${storeId}/theme`, { ...theme }, token);
     },
   });
 }

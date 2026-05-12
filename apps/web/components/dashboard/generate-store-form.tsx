@@ -9,7 +9,7 @@ import { useStoreBuilder } from "@/store/store-builder";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/hooks/query-keys";
 import { toast } from "sonner";
-import { examplePrompts } from "@/lib/example-prompt";
+import { examplePrompts } from "@/lib/utils";
 
 export function GenerateStoreForm() {
   const [prompt, setPrompt] = useState("");

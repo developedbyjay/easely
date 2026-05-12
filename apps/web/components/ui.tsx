@@ -86,3 +86,21 @@ export function Badge({
     </span>
   );
 }
+
+export function Select({
+  children,
+  className = "",
+  ...props
+}: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select
+      {...props}
+      className={clsx(
+        "w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none ring-0 transition focus:border-slate-400",
+        className,
+      )}
+    >
+      {children}
+    </select>
+  );
+}

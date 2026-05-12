@@ -16,6 +16,7 @@ import {
   getGenerationJobStatus,
   listGenerationJobs,
 } from "@controllers/v1/store/get-generation-job-status";
+import { getStoreAnalytics } from "@controllers/v1/store/get-store-analytics";
 
 const router: Router = Router();
 
@@ -165,5 +166,14 @@ router.get(
 
 // List all generation jobs for a merchant
 router.get("/generation/list/all", authenticate, listGenerationJobs);
+
+// Get Store Analytics
+router.get(
+  "/:storeId/analytics",
+  authenticate,
+  param("storeId").isMongoId().withMessage("Invalid store ID"),
+  validationError,
+  getStoreAnalytics
+);
 
 export default router;
