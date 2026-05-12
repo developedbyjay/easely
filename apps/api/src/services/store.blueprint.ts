@@ -276,9 +276,9 @@ export async function generateStoreBlueprint(
 
 
   try {
-    // 2. Use Groq's chat completions API with JSON mode
+    
     const completion = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile", // Recommended Groq model for fast JSON parsing
+      model: "llama-3.3-70b-versatile",
       messages: [
         {
           role: "system",
@@ -299,7 +299,7 @@ export async function generateStoreBlueprint(
           content: `Merchant prompt: ${prompt}`,
         },
       ],
-      response_format: { type: "json_object" }, // Enforces JSON output
+      response_format: { type: "json_object" }, 
       temperature: 0.7,
     });
 

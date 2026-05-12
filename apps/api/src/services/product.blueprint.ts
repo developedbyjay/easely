@@ -394,9 +394,9 @@ export async function generateProductsFromPrompt(
   let products = fallbackProducts;
 
   try {
-    // 2. Use Groq's chat completions API with JSON mode
+   
     const completion = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile", // Recommended Groq model for fast, accurate JSON generation
+      model: "llama-3.3-70b-versatile", 
       messages: [
         {
           role: "system",
