@@ -29,7 +29,7 @@ const getMerchantStore: RequestHandler = catchAsync(
       store.set("analytics.views", (store.analytics?.views ?? 0) + 1);
       await store.save();
     }
-
+    console.log(store)
     res.status(200).json({
       status: "success",
       data: store,

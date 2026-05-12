@@ -3,7 +3,7 @@ import { param } from "express-validator";
 import { authenticate } from "@middlewares/authentication";
 import { validationError } from "@middlewares/validate";
 import { getStoreProducts } from "@controllers/v1/product/get-store-products";
-import { getStoreProduct } from "@controllers/v1/product/get-product";
+import { getStoreProduct } from "@controllers/v1/product/get-store-product";
 import { deleteStoreProduct } from "@controllers/v1/product/delete-store-product";
 
 const router: Router = Router();

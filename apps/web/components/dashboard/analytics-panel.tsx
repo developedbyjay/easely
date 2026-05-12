@@ -15,7 +15,8 @@ const items = [
 export function AnalyticsPanel() {
   const activeStoreId = useStoreBuilder((s) => s.activeStoreId);
   const { data: { data } = {} } = useStoreAnalytics(activeStoreId || "");
-  if (!activeStoreId) return null;
+
+  if (!activeStoreId || !data) return null;
 
   return (
     <Card className="p-6">

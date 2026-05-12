@@ -1,0 +1,18 @@
+import { notFound } from "next/navigation";
+import { templateRegistry } from "@/templates";
+import { getStoreBySlug, getStoreProducts } from "@/hooks/queries";
+
+export default async function StorefrontPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const { data: StoreData } = await getStoreBySlug(slug);
+  if (!StoreData) return notFound();
+  const { data: StoreProducts } = await getStoreProducts(StoreData?._id!);
+  if (!StoreProducts) return notFound();
+
+  const Template = templateRegistry[StoreData.templateKey];
+  return <Template store={StoreData} products={StoreProducts} />;
+}

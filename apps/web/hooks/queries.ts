@@ -1,6 +1,10 @@
 import { executeActions } from "@/lib/execute-action";
 import { apiClient } from "@/lib/request";
-import { StoreAnalytics, StoreBlueprint } from "@autostore/shared-types";
+import {
+  ProductDto,
+  StoreAnalytics,
+  StoreBlueprint,
+} from "@autostore/shared-types";
 
 export function storesList(token: string): Promise<{
   data: Omit<StoreBlueprint, "hero" | "theme" | "layout" | "analytics">[];
@@ -12,7 +16,10 @@ export function storesList(token: string): Promise<{
   });
 }
 
-export function getStore(token: string, storeId: string): Promise<{
+export function getStoreByID(
+  token: string,
+  storeId: string,
+): Promise<{
   data: StoreBlueprint;
 }> {
   return executeActions({
@@ -22,7 +29,34 @@ export function getStore(token: string, storeId: string): Promise<{
   });
 }
 
-export function getStoreAnalytics(token: string, storeId: string): Promise<{
+export function getStoreBySlug(
+  slug: string,
+): Promise<{
+  data: StoreBlueprint;
+}> {
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.get(`/store/${slug}/get-by-slug`);
+    },
+  });
+}
+
+export function getStoreProducts(
+  storeId: string,
+): Promise<{
+  data: ProductDto[];
+}> {
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.get(`/product/${storeId}/get-all`);
+    },
+  });
+}
+
+export function getStoreAnalytics(
+  token: string,
+  storeId: string,
+): Promise<{
   data: StoreAnalytics;
 }> {
   return executeActions({

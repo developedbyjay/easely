@@ -1,7 +1,13 @@
 import { useAuthStore } from "@/store/auth-store";
 import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "./query-keys";
-import { getStore, getStoreAnalytics, storesList } from "./queries";
+import {
+  getStoreAnalytics,
+  getStoreByID,
+  getStoreBySlug,
+  getStoreProducts,
+  storesList,
+} from "./queries";
 
 export function useStoreList() {
   const token = useAuthStore((state) => state.token);
@@ -18,8 +24,24 @@ export function useStore(storeId: string) {
   const accessToken = token ?? "";
   return useQuery({
     queryKey: queryKeys.store(storeId),
-    queryFn: () => getStore(accessToken, storeId),
+    queryFn: () => getStoreByID(accessToken, storeId),
     enabled: !!token && !!storeId,
+  });
+}
+
+export function useStoreBySlug(slug: string) {
+  return useQuery({
+    queryKey: queryKeys.storeBySlug(slug),
+    queryFn: () => getStoreBySlug(slug),
+    enabled: !!slug,
+  });
+}
+
+export function useStoreProducts(storeId: string) {
+  return useQuery({
+    queryKey: queryKeys.products(storeId),
+    queryFn: () => getStoreProducts(storeId),
+    enabled: !!storeId,
   });
 }
 
