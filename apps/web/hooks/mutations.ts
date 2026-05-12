@@ -1,6 +1,6 @@
 import { executeActions } from "@/lib/execute-action";
 import { apiClient } from "@/lib/request";
-import { StoreBlueprint, Theme } from "@autostore/shared-types/index";
+import { Hero, StoreBlueprint, Theme } from "@autostore/shared-types/index";
 
 export async function registerMerchant(payLoad: {
   email: string;
@@ -111,6 +111,18 @@ export function updateStoreTheme(
   return executeActions({
     actionFn: async () => {
       return apiClient.patch(`/store/${storeId}/theme`, { ...theme }, token);
+    },
+  });
+}
+
+export function updateStoreHero(
+  token: string,
+  storeId: string,
+  hero: Hero,
+): Promise<{ data: StoreBlueprint }> {
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.patch(`/store/${storeId}/hero`, { ...hero }, token);
     },
   });
 }

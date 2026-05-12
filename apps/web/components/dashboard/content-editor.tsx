@@ -2,16 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { Type } from "lucide-react";
-import type { HeroDto } from "@ai-storefront/shared";
-import { useStoreBuilderStore } from "@/store/store-builder-store";
-import { useStore, useUpdateHero } from "@/hooks/use-store-data";
-import { Button, Card, Input, Textarea } from "./ui";
+import { Button, Card, Input, Textarea } from "../ui";
+import { useStoreBuilder } from "@/store/store-builder";
+import { useStore } from "@/hooks/use-queries";
+import { Hero } from "@autostore/shared-types";
+import { useUpdateHero } from "@/hooks/use-mutation";
 
 export function ContentEditor() {
-  const activeStoreId = useStoreBuilderStore((s) => s.activeStoreId);
-  const { data } = useStore(activeStoreId || undefined);
+  const activeStoreId = useStoreBuilder((s) => s.activeStoreId);
+  const { data: { data } = {} } = useStore(activeStoreId || "");
   const updateHero = useUpdateHero(activeStoreId || "");
-  const [hero, setHero] = useState<HeroDto | null>(null);
+  const [hero, setHero] = useState<Hero | null>(null);
 
   useEffect(() => {
     if (data?.hero) setHero(data.hero);
@@ -33,15 +34,24 @@ export function ContentEditor() {
         </div>
       </div>
       <div className="space-y-4">
+        <label className="mb-1 block text-sm font-medium text-slate-700">
+          Hero title
+        </label>
         <Input
           value={hero.title}
           onChange={(e) => setHero({ ...hero, title: e.target.value })}
         />
+        <label className="mb-1 block text-sm font-medium text-slate-700">
+          Hero subtitle
+        </label>
         <Textarea
           rows={4}
           value={hero.subtitle}
           onChange={(e) => setHero({ ...hero, subtitle: e.target.value })}
         />
+        <label className="mb-1 block text-sm font-medium text-slate-700">
+          CTA text
+        </label>
         <Input
           value={hero.ctaText}
           onChange={(e) => setHero({ ...hero, ctaText: e.target.value })}

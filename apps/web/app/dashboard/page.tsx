@@ -10,6 +10,7 @@ import { PublishControls } from "@/components/dashboard/publish-controls";
 import { AnalyticsPanel } from "@/components/dashboard/analytics-panel";
 import { TemplateLibrary } from "@/components/dashboard/template-library";
 import { ThemeEditor } from "@/components/dashboard/theme-editor";
+import { ContentEditor } from "@/components/dashboard/content-editor";
 
 function transformName(name: string) {
   if (!name) return "";
@@ -61,7 +62,7 @@ export default function DashboardPage() {
             <AnalyticsPanel />
             <TemplateLibrary />
             <ThemeEditor />
-            {/* <ContentEditor /> */}
+            <ContentEditor />
           </div>
         </div>
       </div>

@@ -8,13 +8,14 @@ import {
   loginMerchant,
   logoutMerchant,
   registerMerchant,
+  updateStoreHero,
   updateStoreStatus,
   updateStoreTemplate,
   updateStoreTheme,
 } from "./mutations";
 import { queryKeys } from "./query-keys";
 import { useStoreBuilder } from "@/store/store-builder";
-import { StoreStatus, Theme } from "@autostore/shared-types";
+import { Hero, StoreStatus, Theme } from "@autostore/shared-types";
 
 export function useRegister() {
   const setSession = useAuthStore((state) => state.setSession);
@@ -141,6 +142,27 @@ export function useUpdateTheme(storeId: string) {
       }
 
       await updateStoreTheme(accessToken, storeId, theme);
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.store(storeId),
+      });
+      queryClient.invalidateQueries({ queryKey: queryKeys.stores });
+    },
+  });
+}
+
+export function useUpdateHero(storeId: string) {
+  const queryClient = useQueryClient();
+  const token = useAuthStore((state) => state.token);
+  const accessToken = token ?? "";
+  return useMutation({
+    mutationFn: async (hero: Hero) => {
+      if (!accessToken) {
+        throw new Error("Token is required to update store hero");
+      }
+      if (!storeId) {
+        throw new Error("Store ID is required to update store hero");
+      }
+      await updateStoreHero(accessToken, storeId, hero);
       queryClient.invalidateQueries({
         queryKey: queryKeys.store(storeId),
       });

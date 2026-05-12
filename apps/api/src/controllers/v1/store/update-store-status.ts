@@ -17,7 +17,7 @@ const changeStoreStatus: RequestHandler = catchAsync(async (req, res, next) => {
   const updated = await StoreModel.findOneAndUpdate(
     { _id: storeId, merchantId },
     { status },
-    { new: true },
+    { returnDocument: "after" },
   );
 
   if (!updated) {

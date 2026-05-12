@@ -16,8 +16,6 @@ const updateStoreTheme: RequestHandler = catchAsync(async (req, res, next) => {
     borderRadius,
   } = req.body as Theme;
 
-
-
   const updated = await StoreModel.findOneAndUpdate(
     { _id: storeId, merchantId },
     {
