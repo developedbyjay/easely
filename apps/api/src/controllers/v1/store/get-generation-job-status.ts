@@ -1,7 +1,8 @@
 import { Response, NextFunction, Request, RequestHandler } from "express";
-import { GenerationJobModel } from "@models/generation-job.model";
+
 import { catchAsync } from "@utils/async-handler";
 import { AppError } from "@utils/app.error";
+import { GenerationJobModel } from "@models/generation-job.model";
 
 const getGenerationJobStatus: RequestHandler = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
