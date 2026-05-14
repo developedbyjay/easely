@@ -126,3 +126,14 @@ export function updateStoreHero(
     },
   });
 }
+export function deleteStoreProduct(
+  token: string,
+  productId: string,
+  storeId: string,
+): Promise<void> {
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.delete(`/product/${productId}/${storeId}/delete`, token);
+    },
+  });
+}

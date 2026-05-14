@@ -26,9 +26,10 @@ router.get(
 
 // Delete a specific product by ID
 router.delete(
-  "/:productId/delete",
+  "/:productId/:storeId/delete",
   authenticate,
   param("productId").isMongoId().withMessage("Invalid product ID"),
+  param("storeId").isMongoId().withMessage("Invalid store ID"),
   validationError,
   deleteStoreProduct,
 );

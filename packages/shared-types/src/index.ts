@@ -148,6 +148,7 @@ export interface StoreBlueprint {
 }
 
 export interface ProductDto {
+  _id?: string;
   name: string;
   description: string;
   price: number;

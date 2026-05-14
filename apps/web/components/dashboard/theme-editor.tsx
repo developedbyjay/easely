@@ -10,7 +10,6 @@ import { useUpdateTheme } from "@/hooks/use-mutation";
 import { fontFamilyOptions } from "@/lib/utils";
 
 export function ThemeEditor() {
-  const isPalette = useRef(false);
   const activeStoreId = useStoreBuilder((s) => s.activeStoreId);
   const { data: { data } = {} } = useStore(activeStoreId || "");
   const updateTheme = useUpdateTheme(activeStoreId || "");

@@ -4,6 +4,7 @@ import { useAuthStore } from "@/store/auth-store";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
+  deleteStoreProduct,
   generateStore,
   loginMerchant,
   logoutMerchant,
@@ -167,6 +168,29 @@ export function useUpdateHero(storeId: string) {
         queryKey: queryKeys.store(storeId),
       });
       queryClient.invalidateQueries({ queryKey: queryKeys.stores });
+    },
+  });
+}
+
+export function useDeleteProduct(productId: string, storeId: string) {
+  const queryClient = useQueryClient();
+  const token = useAuthStore((state) => state.token);
+  const accessToken = token ?? "";
+  return useMutation({
+    mutationFn: async () => {
+      if (!accessToken) {
+        throw new Error("Token is required to delete product");
+      }
+      if (!storeId) {
+        throw new Error("Store ID is required to delete product");
+      }
+      if (!productId) {
+        throw new Error("Product ID is required to delete product");
+      }
+      await deleteStoreProduct(accessToken, productId, storeId);
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.products(storeId),
+      });
     },
   });
 }
