@@ -6,6 +6,7 @@ import { NextFunction, Request, RequestHandler, Response } from "express";
 const deleteStoreProduct: RequestHandler = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const { productId, storeId } = req.params;
+    console.log("Deleting product with ID:", productId, "from store ID:", storeId);
     const product = await ProductModel.findOneAndDelete({
       _id: productId,
       storeId,

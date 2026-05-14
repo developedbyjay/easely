@@ -1,17 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { Store, Globe2 } from "lucide-react";
+import { Store, Globe2, Trash2 } from "lucide-react";
 import { useAuthStore } from "@/store/auth-store";
 import { useStoreBuilder } from "@/store/store-builder";
 import { useStoreList } from "@/hooks/use-queries";
-import { Badge, Card } from "../ui";
+import { Badge, Button, Card } from "../ui";
+import { useDeleteStore } from "@/hooks/use-mutation";
+import { alert } from "@/lib/use-alert-store";
 
 export function StoreList() {
   const token = useAuthStore((s) => s.token);
   const { data, isPending } = useStoreList();
   const activeStoreId = useStoreBuilder((s) => s.activeStoreId);
   const setActiveStoreId = useStoreBuilder((s) => s.setActiveStoreId);
+  const { mutate: deleteStore, isPending: isDeletingStore } = useDeleteStore();
 
   return (
     <Card className="p-6">
@@ -31,10 +34,10 @@ export function StoreList() {
           <p className="text-sm text-slate-500">Loading stores...</p>
         ) : null}
         {data?.data?.map((store) => (
-          <button
+          <div
             key={store._id}
             onClick={() => setActiveStoreId(store._id as string)}
-            className={`w-full rounded-3xl border p-4 text-left transition ${activeStoreId === store._id ? "border-slate-950 bg-slate-950 text-white" : "border-slate-200 bg-white hover:border-slate-300"}`}
+            className={`w-full rounded-3xl border p-4 text-left transition cursor-pointer ${activeStoreId === store._id ? "border-slate-950 bg-slate-950 text-white" : "border-slate-200 bg-white hover:border-slate-300"}`}
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3">
@@ -62,7 +65,7 @@ export function StoreList() {
                 {store.status}
               </Badge>
             </div>
-            <div className="mt-4 flex flex-wrap items-center gap-3 text-xs">
+            <div className="mt-4 w-full flex-wrap flex items-center gap-3 text-xs">
               <Badge
                 className={
                   activeStoreId === store._id
@@ -87,8 +90,30 @@ export function StoreList() {
               >
                 <Globe2 className="h-3.5 w-3.5" /> View storefront
               </Link>
+              <div className="ml-auto">
+                <Button
+                  disabled={isDeletingStore}
+                  className="h-7 gap-1.5 px-3 py-1.5 text-sm font-medium bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 hover:border-red-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    alert({
+                      title: "Delete store",
+                      description: `Are you sure you want to delete ${store.businessName}? This action cannot be undone.`,
+                      cancelLabel: "Cancel",
+                      confirmLabel: "Delete",
+                      onConfirm: async () => {
+                        deleteStore(store._id as string);
+                        setActiveStoreId(null);
+                      },
+                    });
+                  }}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  {isDeletingStore ? "Deleting..." : "Delete"}
+                </Button>
+              </div>
             </div>
-          </button>
+          </div>
         ))}
         {!isPending && !data?.data?.length ? (
           <p className="text-sm text-slate-500">

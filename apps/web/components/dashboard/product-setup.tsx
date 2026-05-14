@@ -5,7 +5,6 @@ import { Package, ArrowRight, Trash2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { alert } from "@/lib/use-alert-store";
 import { useDeleteProduct } from "@/hooks/use-mutation";
-import { toast } from "sonner";
 
 export function ProductSetup() {
   const activeStoreId = useStoreBuilder((s) => s.activeStoreId);
@@ -13,29 +12,9 @@ export function ProductSetup() {
     activeStoreId || "",
   );
 
-  const [productPane, setProductPane] = useState(true);
-  const [productId, setProductId] = useState("");
+  const [productPane, setProductPane] = useState(false);
 
-
-  const { mutate: deleteProduct, isPending: isDeleting } = useDeleteProduct(
-    activeStoreId || "",
-    productId,
-  );
-
-  useEffect(() => {
-    if (productId) {
-      deleteProduct(undefined, {
-        onSuccess: () => {
-          toast.success("Product deleted successfully");
-          setProductId("");
-        },
-        onError: () => {
-          toast.error("Failed to delete product");
-          setProductId("");
-        },
-      });
-    }
-  }, [productId]);
+  const { mutate: deleteProduct, isPending: isDeleting } = useDeleteProduct();
 
   if (!activeStoreId || !data) return null;
 
@@ -146,8 +125,11 @@ export function ProductSetup() {
                             description: `Are you sure you want to delete ${product.name}? This action cannot be undone.`,
                             cancelLabel: "Cancel",
                             confirmLabel: "Delete",
-                            onConfirm: () => {
-                              setProductId(product._id as string);
+                            onConfirm: async () => {
+                              deleteProduct({
+                                productId: product._id as string,
+                                storeId: activeStoreId as string,
+                              });
                             },
                           });
                         }}

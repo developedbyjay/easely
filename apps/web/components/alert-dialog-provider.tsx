@@ -14,7 +14,7 @@ export const AlertDialogProvider = () => {
   if (!alertConfig || !alertOpen) return null;
 
   return (
-    <div className="flex items-center justify-center bg-black/50 fixed inset-0 z-50 p-14 sm:p-6 md:p-8">
+    <div className="flex items-center justify-center bg-black/50 fixed inset-0 z-[999] p-14 sm:p-6 md:p-8">
       <div className="bg-white rounded-lg shadow-lg max-w-xl w-full p-6">
         <h2 className="text-base font-semibold mb-3">
           {alertConfig.title || "Alert"}

@@ -137,3 +137,14 @@ export function deleteStoreProduct(
     },
   });
 }
+
+export function deleteStore(
+  token: string,
+  storeId: string,
+): Promise<void> {
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.delete(`/store/${storeId}/delete`, token);
+    },
+  });
+}

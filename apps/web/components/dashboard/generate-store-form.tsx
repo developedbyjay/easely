@@ -16,7 +16,7 @@ export function GenerateStoreForm() {
   const [lastPromptIndex, setLastPromptIndex] = useState(-1);
   const [jobId, setJobId] = useState<string | null>(null);
   const setActiveStoreId = useStoreBuilder((s) => s.setActiveStoreId);
-  const [buttonClicked, setButtonClicked] = useState(true);
+  const [buttonClicked, setButtonClicked] = useState(false);
 
   const generate = useGenerateStore();
   const queryClient = useQueryClient();
