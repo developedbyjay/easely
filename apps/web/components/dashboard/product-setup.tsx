@@ -10,7 +10,7 @@ import {
   useUpdateProduct,
 } from "@/hooks/use-mutation";
 import { ProductManagementPane } from "./products/product-management-pane";
-import { ProductEditModal } from "./products/product-edit-modal";
+
 import {
   ProductCreateModal,
   CreateFormState,
@@ -20,6 +20,7 @@ import type {
   ProductDto,
   ProductType,
 } from "@autostore/shared-types";
+import { ProductEditModal } from "./products/product-edit-modal";
 
 export function ProductSetup() {
   const activeStoreId = useStoreBuilder((s) => s.activeStoreId);
@@ -154,7 +155,7 @@ export function ProductSetup() {
         currency: createForm.currency.trim() || "USD",
         images: imageUrl ? [imageUrl] : [],
         badge: badge.length ? badge : [],
-        isCustomProduct: createForm.isCustomProduct,
+        isCustomProduct: true,
       },
     });
 

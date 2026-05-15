@@ -1,6 +1,7 @@
 import { Button, Card, Input, Textarea } from "../../ui";
 import type React from "react";
 import type { ProductCategory, ProductType } from "@autostore/shared-types";
+import { CurrencySelect } from "./currency-select";
 
 type EditFormState = {
   name: string;
@@ -154,15 +155,14 @@ export function ProductEditModal({
             <label className="text-xs font-semibold text-slate-600">
               Currency
             </label>
-            <Input
+            <CurrencySelect
               value={editForm.currency}
-              onChange={(e) =>
+              onChange={(value) =>
                 setEditForm((prev) => ({
                   ...prev,
-                  currency: e.target.value,
+                  currency: value,
                 }))
               }
-              placeholder="USD"
             />
           </div>
 

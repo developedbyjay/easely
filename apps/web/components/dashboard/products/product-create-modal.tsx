@@ -2,6 +2,7 @@ import { Button, Card, Input, Textarea } from "../../ui";
 import { useMemo, useState } from "react";
 import type React from "react";
 import type { ProductCategory, ProductType } from "@autostore/shared-types";
+import { CurrencySelect } from "./currency-select";
 
 type CreateFormState = {
   name: string;
@@ -218,15 +219,14 @@ export function ProductCreateModal({
             <label className="text-xs font-semibold text-slate-600">
               Currency
             </label>
-            <Input
+            <CurrencySelect
               value={createForm.currency}
-              onChange={(e) =>
+              onChange={(value) =>
                 setCreateForm((prev) => ({
                   ...prev,
-                  currency: e.target.value,
+                  currency: value,
                 }))
               }
-              placeholder="USD"
             />
           </div>
 
@@ -265,22 +265,6 @@ export function ProductCreateModal({
               }
               placeholder="Best Seller, Limited"
             />
-          </div>
-
-          <div className="col-span-2">
-            <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
-              <input
-                type="checkbox"
-                checked={createForm.isCustomProduct}
-                onChange={(e) =>
-                  setCreateForm((prev) => ({
-                    ...prev,
-                    isCustomProduct: e.target.checked,
-                  }))
-                }
-              />
-              Custom product
-            </label>
           </div>
         </div>
 

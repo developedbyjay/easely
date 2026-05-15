@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { templateRegistry } from "@/templates";
 import { getStoreBySlug, getStoreProducts } from "@/hooks/queries";
+import { TemplateKey } from "@autostore/shared-types";
 
 export default async function StorefrontPage({
   params,
@@ -13,6 +14,7 @@ export default async function StorefrontPage({
   const { data: StoreProducts } = await getStoreProducts(StoreData?._id!);
   if (!StoreProducts) return notFound();
 
-  const Template = templateRegistry[StoreData.templateKey];
+  const templateKey = StoreData.templateKey as TemplateKey;
+  const Template = templateRegistry[templateKey];
   return <Template store={StoreData} products={StoreProducts} />;
 }

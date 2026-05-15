@@ -1,6 +1,6 @@
-import type { ProductDto, StoreDto } from "@ai-storefront/shared";
+import type { ProductDto, StoreBlueprint } from "@autostore/shared-types";
 
 export type StorefrontProps = {
-  store: StoreDto;
+  store: StoreBlueprint;
   products: ProductDto[];
 };

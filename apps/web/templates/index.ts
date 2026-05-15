@@ -1,4 +1,4 @@
-import type { TemplateKey } from "@ai-storefront/shared";
+import type { TemplateKey } from "@autostore/shared-types";
 import { BeautyModernTemplate } from "./beauty-modern";
 import { HomeFurnitureTemplate } from "./home-furniture";
 import { LuxuryFashionTemplate } from "./luxury-fashion";
@@ -10,5 +10,5 @@ export const templateRegistry: Record<TemplateKey, React.ComponentType<any>> = {
   "beauty-modern": BeautyModernTemplate,
   "minimal-tech": MinimalTechTemplate,
   "organic-grocery": OrganicGroceryTemplate,
-  "home-furniture": HomeFurnitureTemplate
+  "home-furniture": HomeFurnitureTemplate,
 };
