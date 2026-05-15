@@ -43,7 +43,12 @@ export function ProductManagementPane({
               key={product._id}
               className="overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all duration-200 hover:border-slate-300 hover:shadow-md"
             >
-              <div className="flex h-48 w-full items-center justify-center overflow-hidden bg-slate-100">
+              <div className="relative flex h-48 w-full items-center justify-center overflow-hidden bg-slate-100">
+                <div className="absolute right-0 top-0 m-2">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-gradient-to-r from-emerald-50 via-white to-emerald-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-emerald-700 shadow-sm">
+                    {product.isCustomProduct ? "Custom product" : "AI product"}
+                  </span>
+                </div>
                 {product.images ? (
                   <img
                     src={product.images[0]}
@@ -96,7 +101,7 @@ export function ProductManagementPane({
           ))}
         </div>
         <div className="mt-4 rounded-full bg-slate-50 p-3">
-          <Button className="w-full" onClick={onAddNew}>
+          <Button className="w-full" onClick={() => onAddNew?.()}>
             Add New Product
           </Button>
         </div>

@@ -4,9 +4,17 @@ import { useStoreProducts } from "@/hooks/use-queries";
 import { Package, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { alert } from "@/lib/use-alert-store";
-import { useDeleteProduct, useUpdateProduct } from "@/hooks/use-mutation";
+import {
+  useCreateProduct,
+  useDeleteProduct,
+  useUpdateProduct,
+} from "@/hooks/use-mutation";
 import { ProductManagementPane } from "./products/product-management-pane";
 import { ProductEditModal } from "./products/product-edit-modal";
+import {
+  ProductCreateModal,
+  CreateFormState,
+} from "./products/product-create-modal";
 import type {
   ProductCategory,
   ProductDto,
@@ -21,6 +29,7 @@ export function ProductSetup() {
 
   const [productPane, setProductPane] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProductDto | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
   const [editForm, setEditForm] = useState<{
     name: string;
     description: string;
@@ -30,6 +39,7 @@ export function ProductSetup() {
     productType: ProductType | "";
     currency: string;
     imageUrl: string;
+    badgeInput: string;
     isCustomProduct: boolean;
   }>({
     name: "",
@@ -40,6 +50,19 @@ export function ProductSetup() {
     productType: "",
     currency: "USD",
     imageUrl: "",
+    badgeInput: "",
+    isCustomProduct: false,
+  });
+  const [createForm, setCreateForm] = useState<CreateFormState>({
+    name: "",
+    description: "",
+    price: "",
+    stock: "",
+    category: "",
+    productType: "",
+    currency: "USD",
+    imageUrl: "",
+    badgeInput: "",
     isCustomProduct: false,
   });
 
@@ -50,6 +73,7 @@ export function ProductSetup() {
   } = useDeleteProduct();
 
   const updateProduct = useUpdateProduct(activeStoreId || "");
+  const createProduct = useCreateProduct(activeStoreId || "");
 
   if (!activeStoreId || !data) return null;
 
@@ -64,6 +88,7 @@ export function ProductSetup() {
       productType: product.productType ?? "",
       currency: product.currency ?? "USD",
       imageUrl: product.images?.[0] ?? "",
+      badgeInput: product.badge?.join(", ") ?? "",
       isCustomProduct: product.isCustomProduct ?? false,
     });
   };
@@ -72,12 +97,20 @@ export function ProductSetup() {
     setEditingProduct(null);
   };
 
+  const closeCreateForm = () => {
+    setCreateOpen(false);
+  };
+
   const handleEditSave = async () => {
     if (!editingProduct || !activeStoreId) return;
 
     const price = Number(editForm.price);
     const stock = Number(editForm.stock);
     const imageUrl = editForm.imageUrl.trim();
+    const badge = editForm.badgeInput
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
 
     await updateProduct.mutateAsync({
       productId: editingProduct._id as string,
@@ -90,12 +123,60 @@ export function ProductSetup() {
         productType: editForm.productType || undefined,
         currency: editForm.currency.trim() || "USD",
         images: imageUrl ? [imageUrl] : (editingProduct.images ?? []),
+        badge: badge.length ? badge : undefined,
         isCustomProduct: editForm.isCustomProduct,
       },
     });
 
     closeEditForm();
   };
+
+  const handleCreateSave = async () => {
+    if (!activeStoreId) return;
+
+    const price = Number(createForm.price);
+    const stock = Number(createForm.stock);
+    const imageUrl = createForm.imageUrl.trim();
+    const badge = createForm.badgeInput
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+
+    await createProduct.mutateAsync({
+      storeId: activeStoreId,
+      payload: {
+        name: createForm.name.trim(),
+        description: createForm.description.trim(),
+        price: Number.isNaN(price) ? 0 : price,
+        stock: Number.isNaN(stock) ? 0 : stock,
+        category: createForm.category || "fashion",
+        productType: createForm.productType || "physical",
+        currency: createForm.currency.trim() || "USD",
+        images: imageUrl ? [imageUrl] : [],
+        badge: badge.length ? badge : [],
+        isCustomProduct: createForm.isCustomProduct,
+      },
+    });
+
+    setCreateForm({
+      name: "",
+      description: "",
+      price: "",
+      stock: "",
+      category: "",
+      productType: "",
+      currency: "USD",
+      imageUrl: "",
+      badgeInput: "",
+      isCustomProduct: false,
+    });
+    closeCreateForm();
+  };
+
+  const isCreateDisabled =
+    !createForm.name.trim() ||
+    !createForm.description.trim() ||
+    !createForm.imageUrl.trim();
 
   return (
     <>
@@ -159,6 +240,7 @@ export function ProductSetup() {
               },
             });
           }}
+          onAddNew={() => setCreateOpen(true)}
         />
       )}
       {editingProduct && (
@@ -168,6 +250,16 @@ export function ProductSetup() {
           isSaving={updateProduct.isPending}
           onClose={closeEditForm}
           onSave={() => void handleEditSave()}
+        />
+      )}
+      {createOpen && (
+        <ProductCreateModal
+          createForm={createForm}
+          setCreateForm={setCreateForm}
+          isSaving={createProduct.isPending}
+          isSubmitDisabled={isCreateDisabled}
+          onClose={closeCreateForm}
+          onSave={() => void handleCreateSave()}
         />
       )}
     </>

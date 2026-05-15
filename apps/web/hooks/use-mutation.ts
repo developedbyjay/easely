@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import {
   deleteStore,
   deleteStoreProduct,
+  createStoreProduct,
   generateStore,
   loginMerchant,
   logoutMerchant,
@@ -270,6 +271,36 @@ export function useUpdateProduct(storeId: string) {
       toast.success("Product updated successfully");
       await queryClient.invalidateQueries({
         queryKey: queryKeys.products(storeId),
+      });
+    },
+  });
+}
+
+export function useCreateProduct(storeId: string) {
+  const queryClient = useQueryClient();
+  const token = useAuthStore((state) => state.token);
+  const accessToken = token ?? "";
+  return useMutation({
+    mutationFn: async ({
+      storeId: payloadStoreId,
+      payload,
+    }: {
+      storeId: string;
+      payload: ProductDto;
+    }) => {
+      if (!accessToken) {
+        throw new Error("Token is required to create product");
+      }
+      if (!payloadStoreId || !storeId) {
+        throw new Error("Store ID is required to create product");
+      }
+
+      await createStoreProduct(accessToken, payloadStoreId, payload);
+    },
+    onSuccess: async (_, variables) => {
+      toast.success("Product created successfully");
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.products(variables.storeId),
       });
     },
   });

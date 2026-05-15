@@ -11,6 +11,7 @@ type EditFormState = {
   productType: ProductType | "";
   currency: string;
   imageUrl: string;
+  badgeInput: string;
   isCustomProduct: boolean;
 };
 
@@ -45,8 +46,8 @@ export function ProductEditModal({
           Update the product details and save your changes.
         </p>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <div className="sm:col-span-2">
+        <div className="mt-6 grid gap-4 grid-cols-2">
+          <div className="col-span-2">
             <label className="text-xs font-semibold text-slate-600">
               Product name
             </label>
@@ -62,7 +63,7 @@ export function ProductEditModal({
             />
           </div>
 
-          <div className="sm:col-span-2">
+          <div className="col-span-2">
             <label className="text-xs font-semibold text-slate-600">
               Description
             </label>
@@ -181,7 +182,23 @@ export function ProductEditModal({
             />
           </div>
 
-          <div className="sm:col-span-2">
+          <div className="col-span-2">
+            <label className="text-xs font-semibold text-slate-600">
+              Badge
+            </label>
+            <Input
+              value={editForm.badgeInput}
+              onChange={(e) =>
+                setEditForm((prev) => ({
+                  ...prev,
+                  badgeInput: e.target.value,
+                }))
+              }
+              placeholder="Best Seller, Limited"
+            />
+          </div>
+
+          <div className="col-span-2">
             <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
               <input
                 type="checkbox"

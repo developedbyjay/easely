@@ -134,7 +134,10 @@ export function deleteStoreProduct(
 ): Promise<void> {
   return executeActions({
     actionFn: async () => {
-      return apiClient.delete(`/product/${productId}/${storeId}/delete`, token);
+      return apiClient.delete(
+        `/product/${productId}/store/${storeId}/delete`,
+        token,
+      );
     },
   });
 }
@@ -148,10 +151,22 @@ export function updateStoreProduct(
   return executeActions({
     actionFn: async () => {
       return apiClient.patch(
-        `/product/${productId}/${storeId}/update`,
+        `/product/${productId}/store/${storeId}/update`,
         updates,
         token,
       );
+    },
+  });
+}
+
+export function createStoreProduct(
+  token: string,
+  storeId: string,
+  payload: ProductDto,
+): Promise<{ data: { product: ProductDto } }> {
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.post(`/product/${storeId}/create`, payload, token);
     },
   });
 }
