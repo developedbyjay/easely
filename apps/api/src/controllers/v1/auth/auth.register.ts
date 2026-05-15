@@ -1,8 +1,9 @@
 import { Request, RequestHandler, Response } from "express";
 import { MerchantDto } from "@autostore/shared-types";
 import { MerchantModel } from "@models/merchant.model";
-import { catchAsync } from "@utils/async-handler";
+
 import { generateTokens } from "@utils/jwt";
+import { catchAsync } from "@utils/app.error";
 
 const register: RequestHandler = catchAsync(
   async (req: Request, res: Response): Promise<void> => {
