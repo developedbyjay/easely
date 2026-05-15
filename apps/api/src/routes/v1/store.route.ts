@@ -1,22 +1,20 @@
 import { Router } from "express";
 import { authenticate } from "@middlewares/authentication";
-import { getMerchantStores } from "@controllers/v1/store/get-merchant-stores";
-import { getMerchantStore } from "@controllers/v1/store/get-merchant-store";
-import { body, param } from "express-validator";
-import { validationError } from "@middlewares/validate";
-import { changeStoreStatus } from "@controllers/v1/store/update-store-status";
-import { generateStoreWithProduct } from "@controllers/v1/store/create-merchant-store";
 import {
+  getMerchantStores,
+  getMerchantStore,
+  changeStoreStatus,
+  generateStoreWithProduct,
   updateStoreHero,
   updateStoreTemplate,
   updateStoreTheme,
-} from "@controllers/v1/store/update-store-configs";
-import { deleteMerchantStore } from "@controllers/v1/store/delete-merchant-store";
-import {
+  deleteMerchantStore,
   getGenerationJobStatus,
   listGenerationJobs,
-} from "@controllers/v1/store/get-generation-job-status";
-import { getStoreAnalytics } from "@controllers/v1/store/get-store-analytics";
+  getStoreAnalytics,
+} from "@controllers/v1/store";
+import { body, param } from "express-validator";
+import { validationError } from "@middlewares/validate";
 
 const router: Router = Router();
 
@@ -173,7 +171,7 @@ router.get(
   authenticate,
   param("storeId").isMongoId().withMessage("Invalid store ID"),
   validationError,
-  getStoreAnalytics
+  getStoreAnalytics,
 );
 
 export default router;

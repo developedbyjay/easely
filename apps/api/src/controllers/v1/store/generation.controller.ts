@@ -1,8 +1,62 @@
+import { Types } from "mongoose";
 import { Response, NextFunction, Request, RequestHandler } from "express";
-
 import { catchAsync } from "@utils/async-handler";
+import { storeGenerationQueue } from "@utils/queue-config";
 import { AppError } from "@utils/app.error";
 import { GenerationJobModel } from "@models/generation-job.model";
+
+const generateStoreWithProduct: RequestHandler = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const prompt = req.body.prompt as string;
+    const merchantId = req.merchantId as Types.ObjectId;
+
+    if (!merchantId) {
+      return next(new AppError("Merchant ID not found in request", 401));
+    }
+
+    try {
+      const generationJob = await GenerationJobModel.create({
+        merchantId,
+        prompt,
+        status: "pending",
+      });
+
+      const queuedJob = await storeGenerationQueue.add(
+        "store-generation",
+        {
+          merchantId: merchantId.toString(),
+          prompt,
+          jobId: generationJob._id.toString(),
+        },
+        {
+          jobId: generationJob._id.toString(),
+          priority: 10,
+        },
+      );
+
+      res.status(202).json({
+        status: "accepted",
+        message: "Store generation job has been queued",
+        data: {
+          jobId: generationJob._id,
+          queueId: queuedJob.id,
+          status: "pending",
+        },
+      });
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.error("Failed to queue store generation:", error);
+      next(
+        new AppError(
+          error instanceof Error
+            ? error.message
+            : "Failed to queue store generation",
+          500,
+        ),
+      );
+    }
+  },
+);
 
 const getGenerationJobStatus: RequestHandler = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
@@ -91,4 +145,4 @@ const listGenerationJobs: RequestHandler = catchAsync(
   },
 );
 
-export { getGenerationJobStatus, listGenerationJobs };
+export { generateStoreWithProduct, getGenerationJobStatus, listGenerationJobs };

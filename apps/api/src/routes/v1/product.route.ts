@@ -2,11 +2,13 @@ import { Router } from "express";
 import { param, body } from "express-validator";
 import { authenticate } from "@middlewares/authentication";
 import { validationError } from "@middlewares/validate";
-import { getStoreProducts } from "@controllers/v1/product/get-store-products";
-import { getStoreProduct } from "@controllers/v1/product/get-store-product";
-import { deleteStoreProduct } from "@controllers/v1/product/delete-store-product";
-import { updateStoreProduct } from "@controllers/v1/product/update-store-product";
-import { createStoreProduct } from "@controllers/v1/product/create-store-product";
+import {
+  getStoreProducts,
+  getStoreProduct,
+  deleteStoreProduct,
+  updateStoreProduct,
+  createStoreProduct,
+} from "@controllers/v1/product";
 
 const router: Router = Router();
 
