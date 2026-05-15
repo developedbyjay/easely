@@ -17,11 +17,13 @@ export function TemplateLibrary() {
   return (
     <Card className="p-6">
       <div className="mb-5 flex items-center gap-3">
-        <div className="rounded-2xl bg-violet-100 p-3 text-violet-700">
+        <div className="rounded-2xl bg-slate-100 p-3 text-slate-700">
           <LayoutTemplate className="h-5 w-5" />
         </div>
         <div>
-          <h3 className="text-lg font-semibold">Template library</h3>
+          <h3 className="text-lg font-semibold text-slate-950">
+            Template library
+          </h3>
           <p className="text-sm text-slate-500">
             Switch the presentation layer without changing your products or
             store settings.

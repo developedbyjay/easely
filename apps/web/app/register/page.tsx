@@ -35,7 +35,7 @@ export default function RegisterPage() {
   return (
     <Shell>
       <main className="mx-auto flex min-h-[70vh] max-w-xl items-center px-6 py-12">
-        <Card className="w-full p-8">
+        <Card className="w-full p-8 sm:p-10">
           <h1 className="text-3xl font-semibold text-slate-950">
             Create account
           </h1>
@@ -56,10 +56,10 @@ export default function RegisterPage() {
               onChange={(e) => setEmail(e.target.value)}
             />
 
-            <div className="flex items-center space-between border rounded-2xl border-slate-200">
+            <div className="flex items-center gap-2 rounded-2xl border border-[color:var(--panel-border)] bg-white/90 px-3">
               <Input
                 placeholder="Password"
-                className="border-0"
+                className="border-0 bg-transparent px-0 focus:border-transparent focus:ring-0"
                 type={visible ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -67,19 +67,19 @@ export default function RegisterPage() {
               {visible ? (
                 <Eye
                   onClick={() => setVisible(false)}
-                  className="mr-3 h-5 w-5 cursor-pointer text-slate-400 "
+                  className="h-5 w-5 cursor-pointer text-slate-400"
                 />
               ) : (
                 <EyeClosed
                   onClick={() => setVisible(true)}
-                  className="mr-3 h-5 w-5 cursor-pointer text-slate-400 "
+                  className="h-5 w-5 cursor-pointer text-slate-400"
                 />
               )}
             </div>
-            <div className="flex items-center space-between border rounded-2xl border-slate-200">
+            <div className="flex items-center gap-2 rounded-2xl border border-[color:var(--panel-border)] bg-white/90 px-3">
               <Input
                 placeholder="Confirm Password"
-                className="border-0"
+                className="border-0 bg-transparent px-0 focus:border-transparent focus:ring-0"
                 type={visible ? "text" : "password"}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -87,17 +87,17 @@ export default function RegisterPage() {
               {visible ? (
                 <Eye
                   onClick={() => setVisible(false)}
-                  className="mr-3 h-5 w-5 cursor-pointer text-slate-400 "
+                  className="h-5 w-5 cursor-pointer text-slate-400"
                 />
               ) : (
                 <EyeClosed
                   onClick={() => setVisible(true)}
-                  className="mr-3 h-5 w-5 cursor-pointer text-slate-400 "
+                  className="h-5 w-5 cursor-pointer text-slate-400"
                 />
               )}
             </div>
             <Button
-              className={`w-full ${error ? "cursor-not-allowed bg-gray-300" : ""}`}
+              className={`w-full ${error ? "bg-slate-200 text-slate-500 shadow-none" : ""}`}
               disabled={!!error}
               type="submit"
             >

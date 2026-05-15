@@ -23,11 +23,13 @@ export function ContentEditor() {
   return (
     <Card className="p-6">
       <div className="mb-5 flex items-center gap-3">
-        <div className="rounded-2xl bg-sky-100 p-3 text-sky-700">
+        <div className="rounded-2xl bg-slate-100 p-3 text-slate-700">
           <Type className="h-5 w-5" />
         </div>
         <div>
-          <h3 className="text-lg font-semibold">Content editor</h3>
+          <h3 className="text-lg font-semibold text-slate-950">
+            Content editor
+          </h3>
           <p className="text-sm text-slate-500">
             Refine the hero headline, supporting line, and CTA.
           </p>

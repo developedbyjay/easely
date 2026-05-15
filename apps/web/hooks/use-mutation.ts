@@ -10,6 +10,7 @@ import {
   loginMerchant,
   logoutMerchant,
   registerMerchant,
+  updateStoreProduct,
   updateStoreHero,
   updateStoreStatus,
   updateStoreTemplate,
@@ -17,7 +18,7 @@ import {
 } from "./mutations";
 import { queryKeys } from "./query-keys";
 import { useStoreBuilder } from "@/store/store-builder";
-import { Hero, StoreStatus, Theme } from "@autostore/shared-types";
+import { Hero, ProductDto, StoreStatus, Theme } from "@autostore/shared-types";
 
 export function useRegister() {
   const setSession = useAuthStore((state) => state.setSession);
@@ -102,6 +103,7 @@ export function useStoreStatus() {
       await updateStoreStatus(accessToken, activeStoreId, status);
     },
     onSuccess: async () => {
+      toast.success("Store status updated successfully");
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: queryKeys.store(activeStoreId!),
@@ -127,6 +129,7 @@ export function useUpdateTemplate(storeId: string) {
       await updateStoreTemplate(accessToken, storeId, templateKey);
     },
     onSuccess: async () => {
+      toast.success("Store template updated successfully");
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: queryKeys.store(storeId),
@@ -153,6 +156,7 @@ export function useUpdateTheme(storeId: string) {
       await updateStoreTheme(accessToken, storeId, theme);
     },
     onSuccess: async () => {
+      toast.success("Store theme updated successfully");
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: queryKeys.store(storeId),
@@ -178,6 +182,7 @@ export function useUpdateHero(storeId: string) {
       await updateStoreHero(accessToken, storeId, hero);
     },
     onSuccess: async () => {
+      toast.success("Store hero updated successfully");
       await queryClient.invalidateQueries({ queryKey: queryKeys.stores });
     },
   });
@@ -207,10 +212,42 @@ export function useDeleteProduct() {
       await deleteStoreProduct(accessToken, productId, storeId);
     },
     onSuccess: async (data, variables) => {
+      toast.success("Product deleted successfully");
       await queryClient.invalidateQueries({
         queryKey: queryKeys.products(variables.storeId),
       });
-      toast.success("Product deleted successfully");
+    },
+  });
+}
+
+export function useUpdateProduct(storeId: string) {
+  const queryClient = useQueryClient();
+  const token = useAuthStore((state) => state.token);
+  const accessToken = token ?? "";
+  return useMutation({
+    mutationFn: async ({
+      productId,
+      payload,
+    }: {
+      productId: string;
+      payload: Partial<ProductDto>;
+    }) => {
+      if (!accessToken) {
+        throw new Error("Token is required to update product");
+      }
+      if (!storeId) {
+        throw new Error("Store ID is required to update product");
+      }
+      if (!productId) {
+        throw new Error("Product ID is required to update product");
+      }
+      await updateStoreProduct(accessToken, productId, storeId, payload);
+    },
+    onSuccess: async () => {
+      toast.success("Product updated successfully");
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.products(storeId),
+      });
     },
   });
 }

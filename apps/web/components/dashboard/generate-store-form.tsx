@@ -42,12 +42,11 @@ export function GenerateStoreForm() {
     }
   }
 
-
   return (
     <>
       <Card className="p-6">
         <div className="mb-5 flex items-center gap-3">
-          <div className="rounded-2xl bg-indigo-100 p-3 text-indigo-700">
+          <div className="rounded-2xl bg-slate-100 p-3 text-slate-700">
             <Sparkles className="h-5 w-5" />
           </div>
           <div>
@@ -59,7 +58,7 @@ export function GenerateStoreForm() {
               create the store blueprint and seed products.
             </p>
             <button
-              className="mt-2 text-sm text-indigo-600 hover:underline"
+              className="mt-2 text-sm font-medium text-emerald-700 hover:underline"
               onClick={() => setExamplePrompt()}
             >
               Try example prompt
@@ -78,7 +77,7 @@ export function GenerateStoreForm() {
             blueprints.
           </p>
           <Button
-            onClick={() => void handleGenerate()}
+            onClick={() => handleGenerate()}
             disabled={generate.isPending || prompt.length < 10}
           >
             {generate.isPending ? "Generating...." : "Generate Store"}
@@ -98,14 +97,16 @@ export function GenerateStoreForm() {
       {/* Conditionally render the modal OVER the existing UI */}
       {buttonClicked && (
         <StoreGenerationModal
+          isOpen={buttonClicked}
           jobId={jobId}
-          onComplete={(storeId) => {
+          onComplete={async (storeId) => {
             setJobId(null);
             setButtonClicked(false);
             if (storeId) {
               setActiveStoreId(storeId);
             }
-            queryClient.invalidateQueries({ queryKey: queryKeys.stores });
+            setPrompt("");
+            await queryClient.invalidateQueries({ queryKey: queryKeys.stores });
           }}
         />
       )}

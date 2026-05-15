@@ -1,6 +1,11 @@
 import { executeActions } from "@/lib/execute-action";
 import { apiClient } from "@/lib/request";
-import { Hero, StoreBlueprint, Theme } from "@autostore/shared-types/index";
+import {
+  Hero,
+  ProductDto,
+  StoreBlueprint,
+  Theme,
+} from "@autostore/shared-types/index";
 
 export async function registerMerchant(payLoad: {
   email: string;
@@ -107,7 +112,7 @@ export function updateStoreTheme(
   token: string,
   storeId: string,
   theme: Theme,
-): Promise<{ data: StoreBlueprint }> {  
+): Promise<{ data: StoreBlueprint }> {
   return executeActions({
     actionFn: async () => {
       return apiClient.patch(`/store/${storeId}/theme`, { ...theme }, token);
@@ -138,13 +143,27 @@ export function deleteStoreProduct(
   });
 }
 
-export function deleteStore(
-  token: string,
-  storeId: string,
-): Promise<void> {
+export function deleteStore(token: string, storeId: string): Promise<void> {
   return executeActions({
     actionFn: async () => {
       return apiClient.delete(`/store/${storeId}/delete`, token);
+    },
+  });
+}
+
+export function updateStoreProduct(
+  token: string,
+  productId: string,
+  storeId: string,
+  payload: Partial<ProductDto>,
+): Promise<{ data: ProductDto }> {
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.patch(
+        `/product/${productId}/${storeId}/update`,
+        payload,
+        token,
+      );
     },
   });
 }

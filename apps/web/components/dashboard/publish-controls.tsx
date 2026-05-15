@@ -27,7 +27,7 @@ export function PublishControls() {
 
   return (
     <Card className="overflow-hidden">
-      <div className="border-b border-white/60 bg-[linear-gradient(135deg,rgba(16,185,129,0.08),rgba(255,255,255,0.92)_45%,rgba(15,23,42,0.03))] p-6">
+      <div className="border-b border-slate-200/70 bg-white/70 p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
@@ -38,11 +38,14 @@ export function PublishControls() {
               Control pane for {data.businessName || "Your Store"}
             </h2>
             <p className="max-w-2xl text-sm leading-6 text-slate-600">
-              Review the store status, open the public route, and switch between draft and live when you are ready.
+              Review the store status, open the public route, and switch between
+              draft and live when you are ready.
             </p>
           </div>
 
-          <span className={`inline-flex items-center rounded-full border px-3 py-1.5 text-sm font-medium ${statusTone}`}>
+          <span
+            className={`inline-flex items-center rounded-full border px-3 py-1.5 text-sm font-medium ${statusTone}`}
+          >
             {statusLabel}
           </span>
         </div>
@@ -52,7 +55,9 @@ export function PublishControls() {
         <div className="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-slate-50 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2">
             <p className="text-sm font-semibold text-slate-950">
-              {isPublished ? "Your storefront is live" : "Your storefront is in draft"}
+              {isPublished
+                ? "Your storefront is live"
+                : "Your storefront is in draft"}
             </p>
             <p className="text-sm leading-6 text-slate-500">
               Published stores are available at the public route below.

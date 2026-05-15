@@ -18,9 +18,11 @@ const loadingSteps = [
 ];
 
 export function StoreGenerationModal({
+  isOpen,
   jobId,
   onComplete,
 }: {
+  isOpen: boolean;
   jobId?: string | null;
   onComplete?: (storeId?: string | null) => void;
 }) {
@@ -113,7 +115,7 @@ export function StoreGenerationModal({
     const duration = 1200;
     const end = Date.now() + duration;
 
-    const colors = ["#2563eb", "#60a5fa", "#93c5fd"]; // blue theme
+    const colors = ["#0f766e", "#14b8a6", "#5eead4"]; // emerald theme
 
     (function frame() {
       confetti({
@@ -143,12 +145,14 @@ export function StoreGenerationModal({
     loadingSteps.length - 1,
   );
 
-  const currentText = loadingSteps[stepIndex].text;
+  const currentText = jobId
+    ? loadingSteps[stepIndex].text
+    : "Starting generation...";
   const CurrentIcon = loadingSteps[stepIndex].icon;
 
   return (
     <AnimatePresence>
-      {jobId && (
+      {isOpen && (
         <div className="fixed min-h-full inset-0 z-50 flex items-center justify-center px-4">
           <motion.div
             initial={{ opacity: 0 }}
@@ -165,7 +169,7 @@ export function StoreGenerationModal({
             className="relative w-full max-w-md overflow-hidden rounded-2xl bg-white p-8 shadow-2xl"
           >
             <div className="flex flex-col items-center text-center">
-              <div className="relative mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-blue-50">
+              <div className="relative mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-emerald-50">
                 <motion.div
                   animate={{ scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
                   transition={{
@@ -173,14 +177,14 @@ export function StoreGenerationModal({
                     repeat: Infinity,
                     ease: "easeInOut",
                   }}
-                  className="absolute inset-0 rounded-full bg-blue-100/50"
+                  className="absolute inset-0 rounded-full bg-emerald-100/60"
                 />
                 <motion.div
                   initial={{ opacity: 0, scale: 0.5 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.3 }}
                 >
-                  <CurrentIcon className="h-10 w-10 text-blue-600" />
+                  <CurrentIcon className="h-10 w-10 text-emerald-600" />
                 </motion.div>
               </div>
 
@@ -199,9 +203,9 @@ export function StoreGenerationModal({
                 </motion.div>
               </div>
 
-              <div className="mt-8 h-2 w-full overflow-hidden rounded-full bg-gray-100">
+              <div className="mt-8 h-2 w-full overflow-hidden rounded-full bg-slate-100">
                 <motion.div
-                  className="h-full bg-blue-600 rounded-full"
+                  className="h-full rounded-full bg-emerald-600"
                   animate={{ width: `${progress}%` }}
                   transition={{ ease: "linear" }}
                 />

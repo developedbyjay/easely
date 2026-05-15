@@ -1,9 +1,14 @@
 import { Shell } from "@/components/shell";
 import Link from "next/link";
-import { ArrowRight, LayoutTemplate, Palette, Sparkles, Store } from "lucide-react";
+import {
+  ArrowRight,
+  LayoutTemplate,
+  Palette,
+  Sparkles,
+  Store,
+} from "lucide-react";
 import { JSX } from "react/jsx-dev-runtime";
 import { Card } from "@/components/ui";
-
 
 const features = [
   {
@@ -29,7 +34,7 @@ export default function Home(): JSX.Element {
       <main className="mx-auto max-w-7xl px-6 pb-20 pt-8">
         <section className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div>
-            <div className="mb-5 inline-flex rounded-full border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-indigo-600">
+            <div className="mb-5 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-emerald-700">
               AI COMMERCE BUILDER
             </div>
             <h1 className="max-w-4xl text-5xl font-semibold tracking-tight text-slate-950 md:text-7xl">
@@ -45,20 +50,20 @@ export default function Home(): JSX.Element {
             <div className="mt-10 flex flex-wrap gap-4">
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-6 py-3 text-sm font-semibold text-white shadow-lg"
+                className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-slate-950/20"
               >
                 Start now <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/login"
-                className="rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-800"
+                className="rounded-full border border-slate-200/70 bg-white/90 px-6 py-3 text-sm font-semibold text-slate-800"
               >
                 Open dashboard
               </Link>
             </div>
           </div>
           <Card className="overflow-hidden p-0">
-            <div className=" h-full bg-[linear-gradient(135deg,#111827,#1e293b,#6366f1)] p-8 text-white">
+            <div className="h-full bg-[linear-gradient(135deg,#0f172a,#1e293b,#0f766e)] p-8 text-white">
               <div className="rounded-4xl border border-white/10 bg-white/10 p-6 backdrop-blur">
                 <div className="mb-4 inline-flex rounded-full bg-white/10 px-3 py-1 text-xs uppercase tracking-[0.24em] text-white/70">
                   Prompt example

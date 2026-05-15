@@ -1,8 +1,8 @@
 import { useStoreBuilder } from "@/store/store-builder";
 import { Button, Card } from "../ui";
 import { useStoreProducts } from "@/hooks/use-queries";
-import { Package, ArrowRight, Trash2 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Package, ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
 import { alert } from "@/lib/use-alert-store";
 import { useDeleteProduct } from "@/hooks/use-mutation";
 
@@ -14,17 +14,27 @@ export function ProductSetup() {
 
   const [productPane, setProductPane] = useState(false);
 
-  const { mutate: deleteProduct, isPending: isDeleting } = useDeleteProduct();
+  const {
+    mutate: deleteProduct,
+    isPending: isDeleting,
+    variables: { productId } = {},
+  } = useDeleteProduct();
+
+  // useEffect(() => {
+  //   if (!activeStoreId || !data) {
+  //     setProductPane(false);
+  //   }
+  // }, [activeStoreId, data]);
 
   if (!activeStoreId || !data) return null;
 
   return (
     <>
-      <Card className="group relative overflow-hidden border-0 to-blue-50 p-6">
+      <Card className="p-6">
         <div className="relative flex flex-col gap-4">
           <div className="flex items-start justify-between">
             <div className="flex items-start gap-4">
-              <div className="rounded-xl bg-indigo-100 p-3 text-indigo-700 shadow-md">
+              <div className="rounded-2xl bg-slate-100 p-3 text-slate-700">
                 <Package className="h-6 w-6" />
               </div>
               <div className="flex-1">
@@ -38,9 +48,9 @@ export function ProductSetup() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 rounded-lg bg-white/60 px-3 py-2 backdrop-blur-sm">
-            <div className="flex w-full p-2 rounded items-baseline gap-1 bg-linear-to-br from-indigo-50">
-              <span className="text-2xl font-bold text-indigo-600">
+          <div className="rounded-2xl border border-slate-200/70 bg-white/80 p-4">
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-bold text-slate-950">
                 {isLoading ? "..." : data?.length || 0}
               </span>
               <span className="text-sm font-medium text-slate-600">
@@ -50,7 +60,7 @@ export function ProductSetup() {
           </div>
 
           <Button
-            className="mt-1 w-full gap-2 bg-indigo-600 font-semibold text-white shadow-md transition-all duration-200 hover:bg-indigo-700 hover:shadow-lg hover:gap-3 disabled:opacity-50"
+            className="mt-1 w-full gap-2"
             disabled={isLoading || !data}
             onClick={() => setProductPane(true)}
           >
@@ -60,11 +70,11 @@ export function ProductSetup() {
         </div>
       </Card>
       {productPane && (
-        <div className="fixed min-h-full bg-black/30 inset-0 z-50 flex items-center justify-center px-4">
-          <div className="relative rounded-2xl w-full max-w-6xl overflow-hidden bg-white p-8 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex min-h-full items-center justify-center bg-black/40 px-4 backdrop-blur-sm">
+          <Card className="relative w-full max-w-6xl overflow-hidden p-8">
             <div className="absolute top-4 right-4">
               <Button
-                className="bg-indigo-600 font-semibold text-white shadow-md transition-all duration-200 hover:bg-indigo-700 hover:shadow-lg"
+                className="bg-white/90 text-slate-700 ring-1 ring-slate-200 hover:bg-white"
                 onClick={() => setProductPane(false)}
               >
                 Close
@@ -75,14 +85,14 @@ export function ProductSetup() {
               Here you can manage your products, update inventory, and configure
               settings.
             </p>
-            <div className="grid gap-4 max-h-[500] md:max-h-[600] overflow-y-scroll  md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid max-h-[500px] gap-4 overflow-y-auto md:max-h-[600px] md:grid-cols-2 lg:grid-cols-3">
               {data?.map((product) => (
                 <div
                   key={product._id}
-                  className="rounded-lg border border-slate-200 bg-white overflow-hidden transition-all duration-200 hover:border-indigo-300 hover:shadow-md"
+                  className="overflow-hidden rounded-2xl border border-slate-200 bg-white transition-all duration-200 hover:border-slate-300 hover:shadow-md"
                 >
                   {/* Product Image */}
-                  <div className="h-48 w-full bg-linear-to-br from-slate-100 to-slate-200 flex items-center justify-center overflow-hidden">
+                  <div className="flex h-48 w-full items-center justify-center overflow-hidden bg-slate-100">
                     {product.images ? (
                       <img
                         src={product.images[0]}
@@ -105,7 +115,7 @@ export function ProductSetup() {
                       {product.description || "No description"}
                     </p>
                     <div className="mb-4 space-y-1">
-                      <p className="text-sm font-semibold text-indigo-600">
+                      <p className="text-sm font-semibold text-emerald-700">
                         ${product.price || 0}
                       </p>
                       <p className="text-xs text-slate-500">
@@ -113,11 +123,11 @@ export function ProductSetup() {
                       </p>
                     </div>
                     <div className="flex justify-end gap-3">
-                      <Button className="h-8 bg-indigo-600 text-sm font-semibold text-white hover:bg-indigo-700">
+                      <Button className="h-8 bg-slate-950 px-3 text-sm font-semibold text-white">
                         Edit
                       </Button>
                       <Button
-                        className="h-8 bg-red-100 p-0 text-red-600 hover:bg-red-200 disabled:opacity-50"
+                        className="h-8 border border-rose-200 bg-rose-50 p-2 text-rose-700 hover:bg-rose-100"
                         disabled={isDeleting}
                         onClick={() => {
                           alert({
@@ -134,19 +144,19 @@ export function ProductSetup() {
                           });
                         }}
                       >
-                        {isDeleting ? "Deleting..." : "Delete"}
+                        {isDeleting && productId === product._id
+                          ? "Deleting..."
+                          : "Delete"}
                       </Button>
                     </div>
                   </div>
                 </div>
               ))}
             </div>
-            <div className="p-4 bg-gray-50 mt-2 rounded-full flex justify-center">
-              <Button className="w-full bg-green-600 text-white font-semibold hover:bg-green-700">
-                Add New Product
-              </Button>
+            <div className="mt-4 rounded-full bg-slate-50 p-3">
+              <Button className="w-full">Add New Product</Button>
             </div>
-          </div>
+          </Card>
         </div>
       )}
     </>

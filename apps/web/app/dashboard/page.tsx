@@ -27,11 +27,11 @@ export default function DashboardPage() {
   const user = useAuthStore((s) => s.user);
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top,#dbeafe,transparent_24%),linear-gradient(180deg,#f8fafc,#eef2ff)] px-6 py-8">
+    <main className="min-h-screen bg-[radial-gradient(circle_at_top_right,rgba(15,118,110,0.1),transparent_35%)] px-6 py-8">
       <div className="mx-auto max-w-7xl">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="text-sm font-medium text-indigo-600">
+            <div className="text-sm font-medium text-emerald-700">
               Merchant dashboard
             </div>
             <h1 className="mt-2 text-4xl font-semibold tracking-tight text-slate-950">
@@ -43,7 +43,7 @@ export default function DashboardPage() {
             </p>
           </div>
           <Button
-            className="text-slate-400 ring-1 ring-slate-200 hover:bg-slate-100"
+            className="bg-white/80 text-slate-700 ring-1 ring-slate-200 hover:bg-white"
             onClick={async () => {
               await logout.mutateAsync();
               router.push("/");

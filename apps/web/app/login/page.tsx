@@ -13,12 +13,11 @@ export default function LoginPage() {
   const [password, setPassword] = React.useState("");
 
   // Prefill credentials for easier testing during development
-  useEffect(() => { 
-    setEmail("okegbemijoshua7@gmail.com")
-    setPassword("Developed@1")
-  },[])
-  
-  
+  useEffect(() => {
+    setEmail("okegbemijoshua7@gmail.com");
+    setPassword("Developed@1");
+  }, []);
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     await login.mutateAsync({ email, password });
@@ -28,7 +27,7 @@ export default function LoginPage() {
   return (
     <Shell>
       <main className="mx-auto flex min-h-[70vh] max-w-xl items-center px-6 py-12">
-        <Card className="w-full p-8">
+        <Card className="w-full p-8 sm:p-10">
           <h1 className="text-3xl font-semibold text-slate-950">Login</h1>
           <p className="mt-2 text-sm text-slate-500">
             Access your merchant dashboard.

@@ -24,11 +24,11 @@ export function ThemeEditor() {
   return (
     <Card className="p-6">
       <div className="mb-5 flex items-center gap-3">
-        <div className="rounded-2xl bg-amber-100 p-3 text-amber-700">
+        <div className="rounded-2xl bg-slate-100 p-3 text-slate-700">
           <Palette className="h-5 w-5" />
         </div>
         <div>
-          <h3 className="text-lg font-semibold">Theme editor</h3>
+          <h3 className="text-lg font-semibold text-slate-950">Theme editor</h3>
           <p className="text-sm text-slate-500">
             Fine-tune the palette and styling tokens used by the storefront
             template.
@@ -42,7 +42,7 @@ export function ThemeEditor() {
           </label>
           <Input
             type="color"
-            className="h-10 rounded-full p-0 border-0"
+            className="h-10 rounded-full border-0 bg-transparent p-0"
             value={theme.primaryColor}
             onChange={(e) => {
               setTheme({ ...theme, primaryColor: e.target.value });
@@ -56,7 +56,7 @@ export function ThemeEditor() {
           </label>
           <Input
             type="color"
-            className="h-10 rounded-full p-0 border-0"
+            className="h-10 rounded-full border-0 bg-transparent p-0"
             value={theme.secondaryColor}
             onChange={(e) =>
               setTheme({ ...theme, secondaryColor: e.target.value })
@@ -70,7 +70,7 @@ export function ThemeEditor() {
           </label>
           <Input
             type="color"
-            className="h-10 rounded-full p-0 border-0"
+            className="h-10 rounded-full border-0 bg-transparent p-0"
             value={theme.accentColor}
             onChange={(e) =>
               setTheme({ ...theme, accentColor: e.target.value })
@@ -94,14 +94,14 @@ export function ThemeEditor() {
           </Select>
         </div>
       </div>
-      <div className="flex flex-col gap-1 mt-4">
-        <p>Button radius</p>
-        <div className="mt-4 flex gap-3">
+      <div className="mt-4 flex flex-col gap-2">
+        <p className="text-sm font-medium text-slate-700">Button radius</p>
+        <div className="flex flex-wrap gap-3">
           {(["sm", "md", "lg"] as const).map((radius) => (
             <button
               key={radius}
               onClick={() => setTheme({ ...theme, borderRadius: radius })}
-              className={`rounded-full px-4 py-2 text-sm font-medium ${theme.borderRadius === radius ? "bg-slate-950 text-white" : "bg-slate-100 text-slate-700"}`}
+              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${theme.borderRadius === radius ? "bg-slate-950 text-white" : "bg-white/80 text-slate-700 ring-1 ring-slate-200"}`}
             >
               {radius.toUpperCase()}
             </button>

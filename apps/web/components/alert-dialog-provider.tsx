@@ -1,6 +1,6 @@
 import { useGlobalStore } from "@/lib/use-alert-store";
 import { useShallow } from "zustand/shallow";
-import { Button } from "./ui";
+import { Button, Card } from "./ui";
 
 export const AlertDialogProvider = () => {
   const { alertOpen, alertConfig, updateAlertOpen } = useGlobalStore(
@@ -14,8 +14,8 @@ export const AlertDialogProvider = () => {
   if (!alertConfig || !alertOpen) return null;
 
   return (
-    <div className="flex items-center justify-center bg-black/50 fixed inset-0 z-[999] p-14 sm:p-6 md:p-8">
-      <div className="bg-white rounded-lg shadow-lg max-w-xl w-full p-6">
+    <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/50 p-14 sm:p-6 md:p-8">
+      <Card className="w-full max-w-xl p-6">
         <h2 className="text-base font-semibold mb-3">
           {alertConfig.title || "Alert"}
         </h2>
@@ -25,7 +25,7 @@ export const AlertDialogProvider = () => {
         <div className="flex justify-end gap-3">
           {alertConfig.cancelLabel && (
             <Button
-              className="px-5 py-2 cursor-pointer text-gray-500 rounded-sm transition"
+              className="bg-white/80 px-5 py-2 text-slate-600 ring-1 ring-slate-200 hover:bg-white"
               onClick={() => {
                 updateAlertOpen(false);
                 alertConfig.onCancel?.();
@@ -36,7 +36,7 @@ export const AlertDialogProvider = () => {
           )}
           {alertConfig.confirmLabel && (
             <Button
-              className="px-5 py-2  cursor-pointer text-white rounded-sm transition"
+              className="px-5 py-2"
               onClick={() => {
                 updateAlertOpen(false);
                 alertConfig.onConfirm?.();
@@ -46,7 +46,7 @@ export const AlertDialogProvider = () => {
             </Button>
           )}
         </div>
-      </div>
+      </Card>
     </div>
   );
 };

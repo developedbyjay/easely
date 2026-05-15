@@ -14,7 +14,11 @@ export function StoreList() {
   const { data, isPending } = useStoreList();
   const activeStoreId = useStoreBuilder((s) => s.activeStoreId);
   const setActiveStoreId = useStoreBuilder((s) => s.setActiveStoreId);
-  const { mutate: deleteStore, isPending: isDeletingStore } = useDeleteStore();
+  const {
+    mutate: deleteStore,
+    isPending: isDeletingStore,
+    variables: storeId,
+  } = useDeleteStore();
 
   return (
     <Card className="p-6">
@@ -27,7 +31,7 @@ export function StoreList() {
           </p>
         </div>
       </div>
-      <div className="space-y-3 max-h-100 overflow-y-auto">
+      <div className="max-h-[420px] space-y-3 overflow-y-auto">
         {!token ? (
           <p className="text-sm text-slate-500">Sign in to load your stores.</p>
         ) : isPending ? (
@@ -93,7 +97,7 @@ export function StoreList() {
               <div className="ml-auto">
                 <Button
                   disabled={isDeletingStore}
-                  className="h-7 gap-1.5 px-3 py-1.5 text-sm font-medium bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 hover:border-red-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-7 gap-1.5 border border-rose-200 bg-rose-50 px-3 py-1.5 text-sm font-medium text-rose-700 hover:bg-rose-100 hover:border-rose-300"
                   onClick={(e) => {
                     e.stopPropagation();
                     alert({
@@ -109,7 +113,9 @@ export function StoreList() {
                   }}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  {isDeletingStore ? "Deleting..." : "Delete"}
+                  {isDeletingStore && storeId === store._id
+                    ? "Deleting..."
+                    : "Delete"}
                 </Button>
               </div>
             </div>

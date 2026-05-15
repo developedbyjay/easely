@@ -1,4 +1,4 @@
-import { clsx } from "clsx";
+import { cn } from "@/lib/utils";
 import type {
   ReactNode,
   ButtonHTMLAttributes,
@@ -15,8 +15,8 @@ export function Card({
 }) {
   return (
     <div
-      className={clsx(
-        "rounded-3xl border border-white/60 bg-white/80 shadow-[0_20px_60px_-20px_rgba(15,23,42,0.3)] backdrop-blur",
+      className={cn(
+        "rounded-[28px] border border-[color:var(--panel-border)] bg-[var(--panel-bg)] shadow-[0_18px_45px_-24px_rgba(15,23,42,0.25)] backdrop-blur",
         className,
       )}
     >
@@ -32,9 +32,11 @@ export function Button({
 }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
-      className={clsx(
-        "inline-flex items-center justify-center rounded-2xl px-4 py-2.5 text-sm font-semibold transition hover:-translate-y-px disabled:opacity-60",
-        "bg-slate-950 text-white shadow-lg shadow-slate-950/20 hover:bg-slate-800",
+      className={cn(
+        "inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition hover:-translate-y-px",
+        "bg-slate-950 text-white shadow-sm shadow-slate-950/20 hover:bg-slate-900",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent",
+        "disabled:pointer-events-none disabled:opacity-60",
         className,
       )}
       {...props}
@@ -48,8 +50,9 @@ export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className={clsx(
-        "w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none ring-0 transition focus:border-slate-400",
+      className={cn(
+        "w-full rounded-2xl border border-[color:var(--panel-border)] bg-white/90 px-4 py-3 text-sm text-slate-900 outline-none ring-0 transition",
+        "placeholder:text-slate-400 focus:border-emerald-300 focus:ring-2 focus:ring-[var(--focus)]",
         props.className,
       )}
     />
@@ -60,8 +63,9 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea
       {...props}
-      className={clsx(
-        "w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-slate-400",
+      className={cn(
+        "w-full rounded-2xl border border-[color:var(--panel-border)] bg-white/90 px-4 py-3 text-sm text-slate-900 outline-none transition",
+        "placeholder:text-slate-400 focus:border-emerald-300 focus:ring-2 focus:ring-[var(--focus)]",
         props.className,
       )}
     />
@@ -77,8 +81,8 @@ export function Badge({
 }) {
   return (
     <span
-      className={clsx(
-        "inline-flex rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700",
+      className={cn(
+        "inline-flex rounded-full border border-slate-200/70 bg-white/80 px-3 py-1 text-xs font-medium text-slate-600",
         className,
       )}
     >
@@ -95,8 +99,9 @@ export function Select({
   return (
     <select
       {...props}
-      className={clsx(
-        "w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none ring-0 transition focus:border-slate-400",
+      className={cn(
+        "w-full rounded-2xl border border-[color:var(--panel-border)] bg-white/90 px-4 py-3 text-sm text-slate-900 outline-none ring-0 transition",
+        "focus:border-emerald-300 focus:ring-2 focus:ring-[var(--focus)]",
         className,
       )}
     >

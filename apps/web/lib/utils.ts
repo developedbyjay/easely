@@ -1,3 +1,5 @@
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 import { TemplateKey } from "@autostore/shared-types";
 
 export const examplePrompts = [
@@ -103,3 +105,8 @@ export const fontFamilyOptions = [
   { label: "JetBrains Mono", value: "\"JetBrains Mono\", monospace" },
   { label: "Fira Code", value: "\"Fira Code\", monospace" },
 ];
+
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
