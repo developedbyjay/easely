@@ -1,11 +1,7 @@
 import { executeActions } from "@/lib/execute-action";
 import { apiClient } from "@/lib/request";
-import {
-  Hero,
-  ProductDto,
-  StoreBlueprint,
-  Theme,
-} from "@autostore/shared-types/index";
+import { Hero, StoreBlueprint, Theme } from "@autostore/shared-types/index";
+import type { ProductDto } from "@autostore/shared-types";
 
 export async function registerMerchant(payLoad: {
   email: string;
@@ -143,27 +139,27 @@ export function deleteStoreProduct(
   });
 }
 
-export function deleteStore(token: string, storeId: string): Promise<void> {
-  return executeActions({
-    actionFn: async () => {
-      return apiClient.delete(`/store/${storeId}/delete`, token);
-    },
-  });
-}
-
 export function updateStoreProduct(
   token: string,
   productId: string,
   storeId: string,
-  payload: Partial<ProductDto>,
-): Promise<{ data: ProductDto }> {
+  updates: Partial<ProductDto>,
+): Promise<{ data: { product: ProductDto } }> {
   return executeActions({
     actionFn: async () => {
       return apiClient.patch(
         `/product/${productId}/${storeId}/update`,
-        payload,
+        updates,
         token,
       );
+    },
+  });
+}
+
+export function deleteStore(token: string, storeId: string): Promise<void> {
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.delete(`/store/${storeId}/delete`, token);
     },
   });
 }

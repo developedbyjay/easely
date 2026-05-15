@@ -220,38 +220,6 @@ export function useDeleteProduct() {
   });
 }
 
-export function useUpdateProduct(storeId: string) {
-  const queryClient = useQueryClient();
-  const token = useAuthStore((state) => state.token);
-  const accessToken = token ?? "";
-  return useMutation({
-    mutationFn: async ({
-      productId,
-      payload,
-    }: {
-      productId: string;
-      payload: Partial<ProductDto>;
-    }) => {
-      if (!accessToken) {
-        throw new Error("Token is required to update product");
-      }
-      if (!storeId) {
-        throw new Error("Store ID is required to update product");
-      }
-      if (!productId) {
-        throw new Error("Product ID is required to update product");
-      }
-      await updateStoreProduct(accessToken, productId, storeId, payload);
-    },
-    onSuccess: async () => {
-      toast.success("Product updated successfully");
-      await queryClient.invalidateQueries({
-        queryKey: queryKeys.products(storeId),
-      });
-    },
-  });
-}
-
 export function useDeleteStore() {
   const queryClient = useQueryClient();
   const token = useAuthStore((state) => state.token);
@@ -269,6 +237,40 @@ export function useDeleteStore() {
     onSuccess: async (data, storeId) => {
       toast.success("Store deleted successfully");
       await queryClient.invalidateQueries({ queryKey: queryKeys.stores });
+      window.location.reload();
+    },
+  });
+}
+
+export function useUpdateProduct(storeId: string) {
+  const queryClient = useQueryClient();
+  const token = useAuthStore((state) => state.token);
+  const accessToken = token ?? "";
+  return useMutation({
+    mutationFn: async ({
+      productId,
+      updates,
+    }: {
+      productId: string;
+      updates: Partial<ProductDto>;
+    }) => {
+      if (!accessToken) {
+        throw new Error("Token is required to update product");
+      }
+      if (!storeId) {
+        throw new Error("Store ID is required to update product");
+      }
+      if (!productId) {
+        throw new Error("Product ID is required to update product");
+      }
+
+      await updateStoreProduct(accessToken, productId, storeId, updates);
+    },
+    onSuccess: async () => {
+      toast.success("Product updated successfully");
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.products(storeId),
+      });
     },
   });
 }
