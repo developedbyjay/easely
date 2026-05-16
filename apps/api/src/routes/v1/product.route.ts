@@ -9,6 +9,7 @@ import {
   updateStoreProduct,
   createStoreProduct,
 } from "@controllers/v1/product";
+import { array, resizeMultipleImages } from "@utils/file-service";
 
 const router: Router = Router();
 
@@ -42,6 +43,8 @@ router.delete(
 router.patch(
   "/:productId/store/:storeId/update",
   authenticate,
+  array("images", 2),
+  resizeMultipleImages,
   param("productId").isMongoId().withMessage("Invalid product ID"),
   param("storeId").isMongoId().withMessage("Invalid store ID"),
   body("name").optional().isString().withMessage("Name must be a string"),
@@ -58,10 +61,6 @@ router.patch(
     .optional()
     .isString()
     .withMessage("Product type must be a string"),
-  body("images")
-    .optional()
-    .isArray()
-    .withMessage("Images must be an array of strings"),
   body("stock").optional().isNumeric().withMessage("Stock must be a number"),
   body("badge")
     .optional()
@@ -83,15 +82,14 @@ router.patch(
 router.post(
   "/:storeId/create",
   authenticate,
+  array("images", 2),
+  resizeMultipleImages,
   param("storeId").isMongoId().withMessage("Invalid store ID"),
   body("name").isString().withMessage("Name is required"),
   body("description").isString().withMessage("Description is required"),
   body("price").isNumeric().withMessage("Price must be a number"),
   body("category").isString().withMessage("Category is required"),
   body("productType").isString().withMessage("Product type is required"),
-  body("images")
-    .isArray({ min: 1 })
-    .withMessage("Images must be an array of strings"),
   body("stock").isNumeric().withMessage("Stock must be a number"),
   body("badge")
     .optional()

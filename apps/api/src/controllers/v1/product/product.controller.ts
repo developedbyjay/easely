@@ -3,6 +3,13 @@ import { RequestHandler, Request, Response, NextFunction } from "express";
 import { ProductModel } from "@models/product.model";
 import { AppError } from "@utils/app.error";
 import { catchAsync } from "@utils/async-handler";
+import {
+  uploadToS3,
+  deleteFromS3,
+  invalidateCloudFrontCache,
+  getPreSignedUrl,
+} from "@utils/file-service";
+import { cryptoRandomString } from "@utils/helpers";
 
 const allowedFields = new Set([
   "name",
@@ -26,6 +33,23 @@ const getStoreProducts: RequestHandler = catchAsync(
       return next(new AppError("Products not found for this store", 404));
     }
 
+    await Promise.all(
+      products.map(async (product) => {
+        if (product.images && product.images.length > 0) {
+          const signedImageUrls = await Promise.all(
+            product.images.map(async (imageUrl) => {
+              const fileKey = imageUrl.replace(
+                `${process.env.AWS_CLOUDFRONT_URL}/`,
+                "",
+              );
+              return await getPreSignedUrl(fileKey);
+            }),
+          );
+          product.set("images", signedImageUrls);
+        }
+      }),
+    );
+
     res.status(200).json({
       status: "success",
       data: products,
@@ -40,6 +64,19 @@ const getStoreProduct: RequestHandler = catchAsync(
     const product = await ProductModel.findById(productId);
     if (!product) {
       return next(new AppError("Product not found", 404));
+    }
+
+    if (product.images && product.images.length > 0) {
+      const signedImageUrls = await Promise.all(
+        product.images.map(async (imageUrl) => {
+          const fileKey = imageUrl.replace(
+            `${process.env.AWS_CLOUDFRONT_URL}/`,
+            "",
+          );
+          return await getPreSignedUrl(fileKey);
+        }),
+      );
+      product.set("images", signedImageUrls);
     }
 
     res.status(200).json({
@@ -60,7 +97,6 @@ const createStoreProduct: RequestHandler = catchAsync(
       price,
       category,
       productType,
-      images,
       stock,
       badge,
       currency,
@@ -71,6 +107,37 @@ const createStoreProduct: RequestHandler = catchAsync(
       return next(new AppError("Store ID is required", 400));
     }
 
+    // Handle file uploads to S3
+    const imageUrls: string[] = [];
+    const files = req.files as Express.Multer.File[] | undefined;
+
+    if (files && files.length > 0) {
+      const productImageNames: string[] = files.map((file) => {
+        return (
+          file.originalname.replace(/\s+/g, "_") + "_" + cryptoRandomString(8)
+        );
+      });
+
+      try {
+        await Promise.all([
+          ...files.map((file, index) => {
+            const fileKey = `products/${storeId}/${productImageNames[index]}`;
+            return uploadToS3(fileKey, file.buffer, file.mimetype);
+          }),
+        ]);
+
+        imageUrls.push(
+          ...productImageNames.map(
+            (name) =>
+              `${process.env.AWS_CLOUDFRONT_URL}/products/${storeId}/${name}`,
+          ),
+        );
+      } catch (error) {
+        console.error("Error uploading files to S3:", error);
+        return next(new AppError("Failed to upload product images", 500));
+      }
+    }
+
     const product = await ProductModel.create({
       storeId,
       name,
@@ -78,7 +145,7 @@ const createStoreProduct: RequestHandler = catchAsync(
       price,
       category,
       productType,
-      images,
+      images: imageUrls,
       stock,
       badge,
       currency,
@@ -103,6 +170,60 @@ const updateStoreProduct: RequestHandler = catchAsync(
     for (const [key, value] of Object.entries(updates)) {
       if (allowedFields.has(key)) {
         filteredUpdates[key] = value;
+      }
+    }
+
+    // Handle file uploads if new files are provided
+    const files = req.files as Express.Multer.File[] | undefined;
+    if (files && files.length > 0) {
+      const product = await ProductModel.findById(req.params.productId)
+        .select("images")
+        .lean();
+
+      if (!product) {
+        return next(new AppError("Product not found", 404));
+      }
+
+      try {
+        const productImageNames: string[] = files.map((file) => {
+          return (
+            file.originalname.replace(/\s+/g, "_") + "_" + cryptoRandomString(8)
+          );
+        });
+
+        await Promise.all([
+          ...files.map((file, index) => {
+            const fileKey = `products/${storeId}/${productImageNames[index]}`;
+            return uploadToS3(fileKey, file.buffer, file.mimetype);
+          }),
+        ]);
+
+        if (product.images && product.images.length > 0) {
+          const deletePromises = product.images.map((imageUrl) => {
+            const fileKey = imageUrl.replace(
+              `${process.env.AWS_CLOUDFRONT_URL}/`,
+              "",
+            );
+            return deleteFromS3(fileKey);
+          });
+
+          const invalidatePromises = product.images.map((imageUrl) => {
+            const fileKey = imageUrl.replace(
+              `${process.env.AWS_CLOUDFRONT_URL}/`,
+              "",
+            );
+            return invalidateCloudFrontCache([fileKey]);
+          });
+          await Promise.all([...deletePromises, ...invalidatePromises]);
+        }
+
+        filteredUpdates.images = productImageNames.map(
+          (name) =>
+            `${process.env.AWS_CLOUDFRONT_URL}/products/${storeId}/${name}`,
+        );
+      } catch (error) {
+        console.error("Error uploading files to S3:", error);
+        return next(new AppError("Failed to upload product images", 500));
       }
     }
 
@@ -137,8 +258,35 @@ const deleteStoreProduct: RequestHandler = catchAsync(
       _id: productId,
       storeId,
     });
+
     if (!product) {
       return next(new AppError("Product not found", 404));
+    }
+
+    // Delete associated images from S3 if they exist
+    if (product.images && product.images.length > 0) {
+      try {
+        const deletePromises = product.images.map((imageUrl) => {
+          const fileKey = imageUrl.replace(
+            `${process.env.AWS_CLOUDFRONT_URL}/`,
+            "",
+          );
+          return deleteFromS3(fileKey);
+        });
+
+        const invalidatePromises = product.images.map((imageUrl) => {
+          const fileKey = imageUrl.replace(
+            `${process.env.AWS_CLOUDFRONT_URL}/`,
+            "",
+          );
+          return invalidateCloudFrontCache([fileKey]);
+        });
+
+        await Promise.all([...deletePromises, ...invalidatePromises]);
+      } catch (error) {
+        console.error("Error deleting files from S3:", error);
+        return next(new AppError("Failed to delete product images", 500));
+      }
     }
 
     res.status(200).json({
