@@ -1,7 +1,7 @@
 import { MerchantDto } from "@autostore/shared-types";
 import { MerchantModel } from "@models/merchant.model";
-import { AppError } from "@utils/app.error";
-import { catchAsync } from "@utils/async-handler";
+import { AppError, catchAsync } from "@utils/helpers";
+
 import { generateTokens } from "@utils/jwt";
 import { RequestHandler, Response, Request, NextFunction } from "express";
 

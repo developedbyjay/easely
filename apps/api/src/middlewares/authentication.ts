@@ -1,6 +1,5 @@
 import { Types } from "mongoose";
-import { catchAsync } from "@utils/async-handler";
-import { AppError } from "@utils/app.error";
+import { AppError, catchAsync } from "@utils/helpers";
 import { verifyAccessToken } from "@utils/jwt";
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 

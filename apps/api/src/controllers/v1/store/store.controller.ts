@@ -3,8 +3,7 @@ import { NextFunction, RequestHandler, Request, Response } from "express";
 
 import { StoreModel } from "@models/store.model";
 import { ProductModel } from "@models/product.model";
-import { AppError } from "@utils/app.error";
-import { catchAsync } from "@utils/async-handler";
+import { AppError, catchAsync } from "@utils/helpers";
 
 const getMerchantStore: RequestHandler = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {

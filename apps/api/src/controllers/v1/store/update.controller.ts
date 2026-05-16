@@ -1,8 +1,7 @@
 // eslint-disable no-console
 import { RequestHandler } from "express";
 import { StoreModel } from "@models/store.model";
-import { AppError } from "@utils/app.error";
-import { catchAsync } from "@utils/async-handler";
+import { AppError, catchAsync } from "@utils/helpers";
 import { Hero, TemplateKey, Theme } from "@autostore/shared-types";
 
 const updateStoreTheme: RequestHandler = catchAsync(async (req, res, next) => {

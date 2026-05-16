@@ -4,7 +4,7 @@ import cookieParser from "cookie-parser";
 import compression from "compression";
 import express, { NextFunction, Request, Response } from "express";
 import { corsOption } from "./utils/cors";
-import { AppError } from "./utils/app.error";
+import { AppError } from "./utils/helpers";
 import { globalErrorHandler } from "@controllers/error.controller";
 import { connectToDatabase, disconnectFromDatabase } from "@utils/database";
 import { router as v1Router } from "@routes/v1/index";

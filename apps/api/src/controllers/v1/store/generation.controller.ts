@@ -1,8 +1,8 @@
 import { Types } from "mongoose";
 import { Response, NextFunction, Request, RequestHandler } from "express";
-import { catchAsync } from "@utils/async-handler";
+
 import { storeGenerationQueue } from "@utils/queue-config";
-import { AppError } from "@utils/app.error";
+import { AppError, catchAsync } from "@utils/helpers";
 import { GenerationJobModel } from "@models/generation-job.model";
 
 const generateStoreWithProduct: RequestHandler = catchAsync(

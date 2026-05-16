@@ -1,4 +1,4 @@
-import { AppError } from "@utils/app.error";
+import { AppError } from "@utils/helpers";
 import { validationResult } from "express-validator";
 import type { Request, Response, NextFunction } from "express";
 

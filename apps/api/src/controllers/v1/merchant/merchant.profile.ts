@@ -1,6 +1,5 @@
 import { MerchantModel } from "@models/merchant.model";
-import { AppError } from "@utils/app.error";
-import { catchAsync } from "@utils/async-handler";
+import { AppError, catchAsync } from "@utils/helpers";
 import { RequestHandler, Request, Response, NextFunction } from "express";
 
 const merchantProfile: RequestHandler = catchAsync(

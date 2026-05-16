@@ -1,5 +1,5 @@
 // import multer from "multer";
-import { AppError } from "@utils/app.error";
+import { AppError } from "@utils/helpers";
 import {  Response } from "express";
 
 const ENVIRONMENT = process.env.NODE_ENV || "development";
