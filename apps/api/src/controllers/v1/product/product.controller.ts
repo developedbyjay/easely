@@ -37,6 +37,9 @@ const getStoreProducts: RequestHandler = catchAsync(
         if (product.images && product.images.length > 0) {
           const signedImageUrls = await Promise.all(
             product.images.map(async (imageUrl) => {
+              if (imageUrl.includes("images.unsplash.com")) {
+                return imageUrl;
+              }
               const fileKey = imageUrl.replace(
                 `${process.env.AWS_CLOUDFRONT_URL}/`,
                 "",
@@ -49,6 +52,7 @@ const getStoreProducts: RequestHandler = catchAsync(
       }),
     );
 
+    console.log(products)
     res.status(200).json({
       status: "success",
       data: products,
@@ -68,6 +72,9 @@ const getStoreProduct: RequestHandler = catchAsync(
     if (product.images && product.images.length > 0) {
       const signedImageUrls = await Promise.all(
         product.images.map(async (imageUrl) => {
+          if (imageUrl.includes("images.unsplash.com")) {
+            return imageUrl;
+          }
           const fileKey = imageUrl.replace(
             `${process.env.AWS_CLOUDFRONT_URL}/`,
             "",
@@ -90,6 +97,7 @@ const getStoreProduct: RequestHandler = catchAsync(
 const createStoreProduct: RequestHandler = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const { storeId } = req.params;
+
     const {
       name,
       description,
@@ -106,9 +114,10 @@ const createStoreProduct: RequestHandler = catchAsync(
       return next(new AppError("Store ID is required", 400));
     }
 
-    // Handle file uploads to S3
     const imageUrls: string[] = [];
-    const files = req.files as Express.Multer.File[] | undefined;
+    const files = Object.values(
+      req.files as { [fieldname: string]: Express.Multer.File[] },
+    ).flat();
 
     if (files && files.length > 0) {
       const productImageNames: string[] = files.map((file) => {
@@ -131,8 +140,10 @@ const createStoreProduct: RequestHandler = catchAsync(
               `${process.env.AWS_CLOUDFRONT_URL}/products/${storeId}/${name}`,
           ),
         );
+
+
       } catch (error) {
-        console.error("Error uploading files to S3:", error);
+        console.log("Error uploading images to S3:", error);
         return next(new AppError("Failed to upload product images", 500));
       }
     }
@@ -172,7 +183,6 @@ const updateStoreProduct: RequestHandler = catchAsync(
       }
     }
 
-    // Handle file uploads if new files are provided
     const files = req.files as Express.Multer.File[] | undefined;
     if (files && files.length > 0) {
       const product = await ProductModel.findById(req.params.productId)
@@ -221,9 +231,12 @@ const updateStoreProduct: RequestHandler = catchAsync(
             `${process.env.AWS_CLOUDFRONT_URL}/products/${storeId}/${name}`,
         );
       } catch (error) {
-        console.error("Error uploading files to S3:", error);
         return next(new AppError("Failed to upload product images", 500));
       }
+    }
+
+    if (Array.isArray(updates.images)) {
+      filteredUpdates.images = updates.images;
     }
 
     if (Object.keys(filteredUpdates).length === 0) {
@@ -283,7 +296,6 @@ const deleteStoreProduct: RequestHandler = catchAsync(
 
         await Promise.all([...deletePromises, ...invalidatePromises]);
       } catch (error) {
-        console.error("Error deleting files from S3:", error);
         return next(new AppError("Failed to delete product images", 500));
       }
     }

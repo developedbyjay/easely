@@ -9,7 +9,19 @@ import {
   updateStoreProduct,
   createStoreProduct,
 } from "@controllers/v1/product";
-import { array, resizeMultipleImages } from "@utils/file-service";
+import { array, fields, resizeMultipleImages } from "@utils/file-service";
+
+const normalizeBadgeField = (value: unknown) => {
+  if (Array.isArray(value)) {
+    return value.map((badge) => String(badge).trim()).filter(Boolean);
+  }
+
+  if (typeof value === "string") {
+    return [value.trim()].filter(Boolean);
+  }
+
+  return value;
+};
 
 const router: Router = Router();
 
@@ -64,6 +76,7 @@ router.patch(
   body("stock").optional().isNumeric().withMessage("Stock must be a number"),
   body("badge")
     .optional()
+    .customSanitizer(normalizeBadgeField)
     .isArray()
     .withMessage("Badge must be an array of strings"),
   body("currency")
@@ -82,7 +95,7 @@ router.patch(
 router.post(
   "/:storeId/create",
   authenticate,
-  array("images", 2),
+  fields([{ name: "images", maxCount: 2 }]),
   resizeMultipleImages,
   param("storeId").isMongoId().withMessage("Invalid store ID"),
   body("name").isString().withMessage("Name is required"),
@@ -93,6 +106,7 @@ router.post(
   body("stock").isNumeric().withMessage("Stock must be a number"),
   body("badge")
     .optional()
+    .customSanitizer(normalizeBadgeField)
     .isArray()
     .withMessage("Badge must be an array of strings"),
   body("currency")

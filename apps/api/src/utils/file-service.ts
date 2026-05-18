@@ -10,9 +10,9 @@ import {
   PutObjectCommand,
   DeleteObjectCommand,
 } from "@aws-sdk/client-s3";
+// import { getSignedUrl as getS3SignedUrl } from "@aws-sdk/s3-request-presigner";
 import { getSignedUrl } from "@aws-sdk/cloudfront-signer";
 import { AppError, catchAsync } from "./helpers";
-
 
 // ============================================================================
 // File Upload Configuration
@@ -117,8 +117,33 @@ export const uploadToS3 = async (
     ContentType: contentType,
   });
 
-  return await s3Client.send(command);
+  try {
+    return await s3Client.send(command);
+  } catch (error) {
+    console.log("Error uploading to S3:", error);
+    throw new AppError("Failed to upload file to S3", 500);
+  }
 };
+
+// export const getPreSignedUploadUrl = async (
+//   key: string,
+//   contentType: string,
+//   expiresIn = 900,
+// ) => {
+//   const command = new PutObjectCommand({
+//     Bucket: process.env.AWS_S3_BUCKET_NAME || "",
+//     Key: key,
+//     ContentType: contentType,
+//   });
+
+//   const uploadUrl = await getS3SignedUrl(s3Client, command, { expiresIn });
+
+//   return {
+//     uploadUrl,
+//     publicUrl: `${process.env.AWS_CLOUDFRONT_URL}/${key}`,
+//     key,
+//   };
+// };
 
 export const getPreSignedUrl = async (key: string, expiresIn = 3600) => {
   return getSignedUrl({
