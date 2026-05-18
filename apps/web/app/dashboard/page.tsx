@@ -4,14 +4,17 @@ import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/auth-store";
 import { Button } from "@/components/ui";
 import { useLogout } from "@/hooks/use-mutation";
-import { StoreList } from "@/components/dashboard/store-list";
-import { GenerateStoreForm } from "@/components/dashboard/generate-store-form";
-import { PublishControls } from "@/components/dashboard/publish-controls";
-import { AnalyticsPanel } from "@/components/dashboard/analytics-panel";
-import { TemplateLibrary } from "@/components/dashboard/template-library";
-import { ThemeEditor } from "@/components/dashboard/theme-editor";
-import { ContentEditor } from "@/components/dashboard/content-editor";
-import { ProductSetup } from "@/components/dashboard/product-setup";
+import {
+  AnalyticsPanel,
+  ContentEditor,
+  ProductManagement,
+  PublishControls,
+  StoreGenerationForm,
+  StoreList,
+  TemplateLibrary,
+  ThemeEditor,
+} from "@/components/dashboard";
+import { useStoreBuilder } from "@/store/store-builder";
 
 function transformName(name: string) {
   if (!name) return "";
@@ -25,6 +28,7 @@ export default function DashboardPage() {
   const logout = useLogout();
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
+  const storeId = useStoreBuilder((s) => s.activeStoreId);
 
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top_right,rgba(15,118,110,0.1),transparent_35%)] px-6 py-8">
@@ -55,16 +59,21 @@ export default function DashboardPage() {
 
         <div className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
           <div className="space-y-6">
-            <GenerateStoreForm />
+            <StoreGenerationForm />
             <StoreList />
           </div>
+
           <div className="space-y-6">
-            <PublishControls />
-            <ProductSetup />
-            <AnalyticsPanel />
-            <TemplateLibrary />
-            <ThemeEditor />
-            <ContentEditor />
+            {storeId && (
+              <>
+                <PublishControls />
+                <ProductManagement />
+                <AnalyticsPanel />
+                <TemplateLibrary />
+                <ThemeEditor />
+                <ContentEditor />
+              </>
+            )}
           </div>
         </div>
       </div>

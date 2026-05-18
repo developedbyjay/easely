@@ -10,4 +10,6 @@ type BuilderState = {
 export const useStoreBuilder = createStore<BuilderState>((set) => ({
   activeStoreId: null,
   setActiveStoreId: (id) => set({ activeStoreId: id }),
-}));
+}), {
+  skipPersist: true,
+});

@@ -4,14 +4,14 @@ import { useState } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Button, Card, Textarea } from "../ui";
 import { useGenerateStore } from "@/hooks/use-mutation";
-import { StoreGenerationModal } from "./generation-modal";
+import { StoreGenerationModal } from "./store-generation-modal";
 import { useStoreBuilder } from "@/store/store-builder";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/hooks/query-keys";
 import { toast } from "sonner";
 import { examplePrompts } from "@/lib/utils";
 
-export function GenerateStoreForm() {
+export function StoreGenerationForm() {
   const [prompt, setPrompt] = useState("");
   const [lastPromptIndex, setLastPromptIndex] = useState(-1);
   const [jobId, setJobId] = useState<string | null>(null);

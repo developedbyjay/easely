@@ -4,15 +4,16 @@ import { useAuthStore } from "@/store/auth-store";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
+  createStoreProductWithFiles,
   deleteStore,
   deleteStoreProduct,
-  createStoreProduct,
   generateStore,
   loginMerchant,
   logoutMerchant,
   registerMerchant,
-  updateStoreProduct,
   updateStoreHero,
+  updateStoreProduct,
+  updateStoreProductWithFiles,
   updateStoreStatus,
   updateStoreTemplate,
   updateStoreTheme,
@@ -70,6 +71,7 @@ export function useLogout() {
       toast.success("Merchant logged out successfully");
       clearSession();
       await queryClient.invalidateQueries();
+      window.location.href = "/login";
     },
   });
 }
@@ -212,7 +214,7 @@ export function useDeleteProduct() {
       }
       await deleteStoreProduct(accessToken, productId, storeId);
     },
-    onSuccess: async (data, variables) => {
+    onSuccess: async (_data, variables) => {
       toast.success("Product deleted successfully");
       await queryClient.invalidateQueries({
         queryKey: queryKeys.products(variables.storeId),
@@ -235,7 +237,7 @@ export function useDeleteStore() {
       }
       await deleteStore(accessToken, storeId);
     },
-    onSuccess: async (data, storeId) => {
+    onSuccess: async () => {
       toast.success("Store deleted successfully");
       await queryClient.invalidateQueries({ queryKey: queryKeys.stores });
       window.location.reload();
@@ -253,7 +255,7 @@ export function useUpdateProduct(storeId: string) {
       updates,
     }: {
       productId: string;
-      updates: Partial<ProductDto>;
+      updates?: Partial<ProductDto> | FormData;
     }) => {
       if (!accessToken) {
         throw new Error("Token is required to update product");
@@ -265,7 +267,20 @@ export function useUpdateProduct(storeId: string) {
         throw new Error("Product ID is required to update product");
       }
 
-      await updateStoreProduct(accessToken, productId, storeId, updates);
+      if (updates) {
+        if (updates instanceof FormData) {
+          await updateStoreProductWithFiles(
+            accessToken,
+            productId,
+            storeId,
+            updates,
+          );
+        } else {
+          await updateStoreProduct(accessToken, productId, storeId, updates);
+        }
+      } else {
+        throw new Error("Updates are required");
+      }
     },
     onSuccess: async () => {
       toast.success("Product updated successfully");
@@ -286,7 +301,7 @@ export function useCreateProduct(storeId: string) {
       payload,
     }: {
       storeId: string;
-      payload: ProductDto;
+      payload: Omit<ProductDto, "images"> & { images: File[] };
     }) => {
       if (!accessToken) {
         throw new Error("Token is required to create product");
@@ -295,12 +310,25 @@ export function useCreateProduct(storeId: string) {
         throw new Error("Store ID is required to create product");
       }
 
-      await createStoreProduct(accessToken, payloadStoreId, payload);
+      const formData = new FormData();
+      formData.append("name", payload.name);
+      formData.append("description", payload.description);
+      formData.append("price", payload.price.toString());
+      formData.append("category", payload.category);
+      formData.append("productType", payload.productType);
+      formData.append("stock", payload.stock.toString());
+      formData.append("currency", payload.currency);
+      formData.append("isCustomProduct", String(payload.isCustomProduct));
+
+      payload.badge.forEach((badge) => formData.append("badge", badge));
+      payload.images.forEach((image) => formData.append("images", image));
+
+      await createStoreProductWithFiles(accessToken, payloadStoreId, formData);
     },
-    onSuccess: async (_, variables) => {
+    onSuccess: async () => {
       toast.success("Product created successfully");
       await queryClient.invalidateQueries({
-        queryKey: queryKeys.products(variables.storeId),
+        queryKey: queryKeys.products(storeId),
       });
     },
   });

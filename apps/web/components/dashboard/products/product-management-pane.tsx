@@ -49,9 +49,9 @@ export function ProductManagementPane({
                     {product.isCustomProduct ? "Custom product" : "AI product"}
                   </span>
                 </div>
-                {product.images ? (
+                {product.images && product.images.length > 0 ? (
                   <img
-                    src={product.images[0]}
+                    src={product.images[0]} // Display the first image
                     alt={product.name}
                     className="h-full w-full object-cover"
                   />

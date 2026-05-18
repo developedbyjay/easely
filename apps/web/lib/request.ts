@@ -54,12 +54,11 @@ async function handleApiError(
     if (responseText) {
       try {
         errorData = JSON.parse(responseText) as ApiErrorResponse;
-       
+
         // Extract the most relevant message
         if (errorData.message) {
           errorMessage = errorData.message;
-        }
-        else if (errorData.messages && errorData.messages.length > 0) {
+        } else if (errorData.messages && errorData.messages.length > 0) {
           errorMessage = errorData.messages.join(" ");
         } else if (
           errorData.errors &&
@@ -353,6 +352,30 @@ class ApiClient {
       "PATCH request failed",
       options,
     );
+  }
+
+  /**
+   * Convenience method for POST requests with FormData
+   */
+  async postFormData<T>(
+    endpoint: string,
+    formData: FormData,
+    token?: string,
+    options?: { skipRedirect?: boolean },
+  ): Promise<T> {
+    return this.post(endpoint, formData, token, options);
+  }
+
+  /**
+   * Convenience method for PATCH requests with FormData
+   */
+  async patchFormData<T>(
+    endpoint: string,
+    formData: FormData,
+    token?: string,
+    options?: { skipRedirect?: boolean },
+  ): Promise<T> {
+    return this.patch(endpoint, formData, token, options);
   }
 
   /**

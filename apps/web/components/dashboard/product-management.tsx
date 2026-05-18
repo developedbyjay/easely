@@ -8,21 +8,16 @@ import {
   useCreateProduct,
   useDeleteProduct,
   useUpdateProduct,
-} from "@/hooks/use-mutation";
+} from "../../hooks/use-mutation";
 import { ProductManagementPane } from "./products/product-management-pane";
 
+import type { ProductDto } from "@autostore/shared-types";
 import {
-  ProductCreateModal,
-  CreateFormState,
-} from "./products/product-create-modal";
-import type {
-  ProductCategory,
-  ProductDto,
-  ProductType,
-} from "@autostore/shared-types";
-import { ProductEditModal } from "./products/product-edit-modal";
+  ProductFormModal,
+  type ProductFormState,
+} from "./products/product-form-modal";
 
-export function ProductSetup() {
+export function ProductManagement() {
   const activeStoreId = useStoreBuilder((s) => s.activeStoreId);
   const { data: { data } = {}, isLoading } = useStoreProducts(
     activeStoreId || "",
@@ -31,18 +26,7 @@ export function ProductSetup() {
   const [productPane, setProductPane] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProductDto | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
-  const [editForm, setEditForm] = useState<{
-    name: string;
-    description: string;
-    price: string;
-    stock: string;
-    category: ProductCategory | "";
-    productType: ProductType | "";
-    currency: string;
-    imageUrl: string;
-    badgeInput: string;
-    isCustomProduct: boolean;
-  }>({
+  const [editForm, setEditForm] = useState<ProductFormState>({
     name: "",
     description: "",
     price: "",
@@ -50,21 +34,21 @@ export function ProductSetup() {
     category: "",
     productType: "",
     currency: "USD",
-    imageUrl: "",
+    images: [],
     badgeInput: "",
     isCustomProduct: false,
   });
-  const [createForm, setCreateForm] = useState<CreateFormState>({
-    name: "",
-    description: "",
-    price: "",
-    stock: "",
-    category: "",
-    productType: "",
+  const [createForm, setCreateForm] = useState<ProductFormState>({
+    name: "fashion product",
+    description: "for the lovers of fashion",
+    price: "234",
+    stock: "324",
+    category: "fashion",
+    productType: "physical",
     currency: "USD",
-    imageUrl: "",
-    badgeInput: "",
-    isCustomProduct: false,
+    images: [],
+    badgeInput: "limitless",
+    isCustomProduct: true,
   });
 
   const {
@@ -76,8 +60,6 @@ export function ProductSetup() {
   const updateProduct = useUpdateProduct(activeStoreId || "");
   const createProduct = useCreateProduct(activeStoreId || "");
 
-  if (!activeStoreId || !data) return null;
-
   const openEditForm = (product: ProductDto) => {
     setEditingProduct(product);
     setEditForm({
@@ -88,7 +70,7 @@ export function ProductSetup() {
       category: product.category ?? "",
       productType: product.productType ?? "",
       currency: product.currency ?? "USD",
-      imageUrl: product.images?.[0] ?? "",
+      images: [],
       badgeInput: product.badge?.join(", ") ?? "",
       isCustomProduct: product.isCustomProduct ?? false,
     });
@@ -107,27 +89,52 @@ export function ProductSetup() {
 
     const price = Number(editForm.price);
     const stock = Number(editForm.stock);
-    const imageUrl = editForm.imageUrl.trim();
     const badge = editForm.badgeInput
       .split(",")
       .map((item) => item.trim())
       .filter(Boolean);
 
-    await updateProduct.mutateAsync({
-      productId: editingProduct._id as string,
-      updates: {
-        name: editForm.name.trim(),
-        description: editForm.description.trim(),
-        price: Number.isNaN(price) ? 0 : price,
-        stock: Number.isNaN(stock) ? 0 : stock,
-        category: editForm.category || undefined,
-        productType: editForm.productType || undefined,
-        currency: editForm.currency.trim() || "USD",
-        images: imageUrl ? [imageUrl] : (editingProduct.images ?? []),
-        badge: badge.length ? badge : undefined,
-        isCustomProduct: editForm.isCustomProduct,
-      },
-    });
+    if (editForm.images.length > 0) {
+      const formData = new FormData();
+      formData.append("name", editForm.name.trim());
+      formData.append("description", editForm.description.trim());
+      formData.append("price", Number.isNaN(price) ? "0" : String(price));
+      formData.append("stock", Number.isNaN(stock) ? "0" : String(stock));
+
+      if (editForm.category) formData.append("category", editForm.category);
+      if (editForm.productType)
+        formData.append("productType", editForm.productType);
+
+      formData.append("currency", editForm.currency.trim() || "USD");
+      badge.forEach((item) => formData.append("badge", item));
+      formData.append(
+        "isCustomProduct",
+        editForm.isCustomProduct ? "true" : "false",
+      );
+      editForm.images.forEach((file) => {
+        formData.append("images", file);
+      });
+
+      await updateProduct.mutateAsync({
+        productId: editingProduct._id as string,
+        updates: formData,
+      });
+    } else {
+      await updateProduct.mutateAsync({
+        productId: editingProduct._id as string,
+        updates: {
+          name: editForm.name.trim(),
+          description: editForm.description.trim(),
+          price: Number.isNaN(price) ? 0 : price,
+          stock: Number.isNaN(stock) ? 0 : stock,
+          category: editForm.category || undefined,
+          productType: editForm.productType || undefined,
+          currency: editForm.currency.trim() || "USD",
+          badge: badge.length ? badge : undefined,
+          isCustomProduct: editForm.isCustomProduct,
+        },
+      });
+    }
 
     closeEditForm();
   };
@@ -137,7 +144,7 @@ export function ProductSetup() {
 
     const price = Number(createForm.price);
     const stock = Number(createForm.stock);
-    const imageUrl = createForm.imageUrl.trim();
+    const images = createForm.images;
     const badge = createForm.badgeInput
       .split(",")
       .map((item) => item.trim())
@@ -153,7 +160,7 @@ export function ProductSetup() {
         category: createForm.category || "fashion",
         productType: createForm.productType || "physical",
         currency: createForm.currency.trim() || "USD",
-        images: imageUrl ? [imageUrl] : [],
+        images: images.length > 0 ? images : [],
         badge: badge.length ? badge : [],
         isCustomProduct: true,
       },
@@ -167,7 +174,7 @@ export function ProductSetup() {
       category: "",
       productType: "",
       currency: "USD",
-      imageUrl: "",
+      images: [],
       badgeInput: "",
       isCustomProduct: false,
     });
@@ -177,8 +184,9 @@ export function ProductSetup() {
   const isCreateDisabled =
     !createForm.name.trim() ||
     !createForm.description.trim() ||
-    !createForm.imageUrl.trim();
+    !createForm.images.length;
 
+  if (!activeStoreId) return null;
   return (
     <>
       <Card className="p-6">
@@ -245,18 +253,20 @@ export function ProductSetup() {
         />
       )}
       {editingProduct && (
-        <ProductEditModal
-          editForm={editForm}
-          setEditForm={setEditForm}
+        <ProductFormModal
+          mode="edit"
+          form={editForm}
+          setForm={setEditForm}
           isSaving={updateProduct.isPending}
           onClose={closeEditForm}
           onSave={() => void handleEditSave()}
         />
       )}
       {createOpen && (
-        <ProductCreateModal
-          createForm={createForm}
-          setCreateForm={setCreateForm}
+        <ProductFormModal
+          mode="create"
+          form={createForm}
+          setForm={setCreateForm}
           isSaving={createProduct.isPending}
           isSubmitDisabled={isCreateDisabled}
           onClose={closeCreateForm}

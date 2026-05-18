@@ -159,6 +159,39 @@ export function updateStoreProduct(
   });
 }
 
+export function updateStoreProductWithFiles(
+  token: string,
+  productId: string,
+  storeId: string,
+  payload: FormData,
+): Promise<{ data: { product: ProductDto } }> {
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.patchFormData(
+        `/product/${productId}/store/${storeId}/update`,
+        payload,
+        token,
+      );
+    },
+  });
+}
+
+export function createStoreProductWithFiles(
+  token: string,
+  storeId: string,
+  payload: FormData,
+): Promise<{ data: { product: ProductDto } }> {
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.postFormData(
+        `/product/${storeId}/create`,
+        payload,
+        token,
+      );
+    },
+  });
+}
+
 export function createStoreProduct(
   token: string,
   storeId: string,

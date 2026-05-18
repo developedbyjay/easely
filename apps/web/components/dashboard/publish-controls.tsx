@@ -7,7 +7,6 @@ import { useStoreBuilder } from "@/store/store-builder";
 import { Button, Card } from "../ui";
 import { useStore } from "@/hooks/use-queries";
 import { useStoreStatus } from "@/hooks/use-mutation";
-
 export function PublishControls() {
   const activeStoreId = useStoreBuilder((s) => s.activeStoreId);
   const { data: { data } = {} } = useStore(activeStoreId || "");
