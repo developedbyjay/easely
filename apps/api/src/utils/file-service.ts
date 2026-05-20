@@ -110,6 +110,9 @@ export const uploadToS3 = async (
   body: Buffer,
   contentType: string,
 ) => {
+  if (!key) {
+    throw new AppError("File key is required for upload", 400);
+  }
   const command = new PutObjectCommand({
     Bucket: process.env.AWS_S3_BUCKET_NAME || "",
     Key: key,
@@ -125,27 +128,11 @@ export const uploadToS3 = async (
   }
 };
 
-// export const getPreSignedUploadUrl = async (
-//   key: string,
-//   contentType: string,
-//   expiresIn = 900,
-// ) => {
-//   const command = new PutObjectCommand({
-//     Bucket: process.env.AWS_S3_BUCKET_NAME || "",
-//     Key: key,
-//     ContentType: contentType,
-//   });
-
-//   const uploadUrl = await getS3SignedUrl(s3Client, command, { expiresIn });
-
-//   return {
-//     uploadUrl,
-//     publicUrl: `${process.env.AWS_CLOUDFRONT_URL}/${key}`,
-//     key,
-//   };
-// };
 
 export const getPreSignedUrl = async (key: string, expiresIn = 3600) => {
+  if (!key) {
+    throw new AppError("File key is required for generating pre-signed URL", 400);
+  }
   return getSignedUrl({
     keyPairId: process.env.AWS_CLOUDFRONT_KEY_PAIR_ID || "",
     privateKey: process.env.AWS_CLOUDFRONT_PRIVATE_KEY || "",
@@ -155,6 +142,9 @@ export const getPreSignedUrl = async (key: string, expiresIn = 3600) => {
 };
 
 export const deleteFromS3 = async (key: string) => {
+  if (!key) {
+    throw new AppError("File key is required for deletion", 400);
+  }
   const command = new DeleteObjectCommand({
     Bucket: process.env.AWS_S3_BUCKET_NAME || "",
     Key: key,
@@ -163,6 +153,7 @@ export const deleteFromS3 = async (key: string) => {
 };
 
 export const invalidateCloudFrontCache = async (paths: string[]) => {
+  if (!paths || paths.length === 0) return;
   const invalidationCommand = new CreateInvalidationCommand({
     DistributionId: process.env.AWS_CLOUDFRONT_DISTRIBUTION_ID || "",
     InvalidationBatch: {

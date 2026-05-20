@@ -9,7 +9,7 @@ import {
   updateStoreProduct,
   createStoreProduct,
 } from "@controllers/v1/product";
-import { array, fields, resizeMultipleImages } from "@utils/file-service";
+import { fields, resizeMultipleImages } from "@utils/file-service";
 
 const normalizeBadgeField = (value: unknown) => {
   if (Array.isArray(value)) {
@@ -55,7 +55,7 @@ router.delete(
 router.patch(
   "/:productId/store/:storeId/update",
   authenticate,
-  array("images", 2),
+  fields([{ name: "images", maxCount: 2 }]),
   resizeMultipleImages,
   param("productId").isMongoId().withMessage("Invalid product ID"),
   param("storeId").isMongoId().withMessage("Invalid store ID"),

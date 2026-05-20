@@ -14,6 +14,7 @@ export type ProductFormState = {
   productType: ProductType | "";
   currency: string;
   images: File[];
+  existingImages?: string[];
   badgeInput: string;
   isCustomProduct: boolean;
 };
@@ -253,6 +254,8 @@ export function ProductFormModal({
             <div className="col-span-2">
               <ImageUpload
                 maxFiles={2}
+                headerMsg={content.imageHint}
+                existingImages={form.existingImages}
                 selectedFiles={form.images}
                 onFilesSelected={(files) =>
                   setForm((prev) => ({
@@ -261,7 +264,7 @@ export function ProductFormModal({
                   }))
                 }
               />
-              <p className="mt-1 text-xs text-slate-500">{content.imageHint}</p>
+
               {showValidation && validation.images && (
                 <p className="mt-1 text-xs font-semibold text-rose-600">
                   {validation.images}

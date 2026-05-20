@@ -59,7 +59,7 @@ export function ProductManagement() {
 
   const updateProduct = useUpdateProduct(activeStoreId || "");
   const createProduct = useCreateProduct(activeStoreId || "");
-
+  
   const openEditForm = (product: ProductDto) => {
     setEditingProduct(product);
     setEditForm({
@@ -71,6 +71,7 @@ export function ProductManagement() {
       productType: product.productType ?? "",
       currency: product.currency ?? "USD",
       images: [],
+      existingImages: product.images,
       badgeInput: product.badge?.join(", ") ?? "",
       isCustomProduct: product.isCustomProduct ?? false,
     });
@@ -230,7 +231,7 @@ export function ProductManagement() {
       </Card>
       {productPane && (
         <ProductManagementPane
-          products={data}
+          products={data!}
           isDeleting={isDeleting}
           deletingProductId={productId as string | undefined}
           onClose={() => setProductPane(false)}

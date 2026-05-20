@@ -6,6 +6,8 @@ import { X, Upload } from "lucide-react";
 import { Button } from "@/components/ui";
 
 type ImageUploadProps = {
+  existingImages?: string[];
+  headerMsg?: string;
   maxFiles?: number;
   onFilesSelected: (files: File[]) => void;
   selectedFiles: File[];
@@ -13,7 +15,9 @@ type ImageUploadProps = {
 };
 
 export function ImageUpload({
+  existingImages = [],
   maxFiles = 2,
+  headerMsg,
   onFilesSelected,
   selectedFiles,
   accept = "image/*",
@@ -59,8 +63,11 @@ export function ImageUpload({
   return (
     <div>
       <label className="text-xs font-semibold text-slate-600">
-        Product Images (Max {maxFiles})
+        Product Images (Max {maxFiles}) 
       </label>
+      {headerMsg && (
+        <p className="mt-1 text-xs text-slate-500">{headerMsg}</p>
+      )}
 
       <div className="mt-2 rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 p-6">
         <div className="text-center">
@@ -118,6 +125,27 @@ export function ImageUpload({
             </div>
           ))}
         </div>
+      )}
+      {existingImages && existingImages.length > 0 && (
+        <>
+          <span className="mt-6 block text-sm font-semibold text-slate-600">
+            Existing Images ({existingImages.length})
+          </span>
+          <div className="mt-1 grid gap-3 grid-cols-2">
+            {existingImages.map((url, index) => (
+              <div
+                key={`existing-${index}`}
+                className="relative rounded-lg bg-slate-100 p-3"
+              >
+                <img
+                  src={url}
+                  alt={`Existing Image ${index + 1}`}
+                  className="h-32 w-full rounded object-cover"
+                />
+              </div>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

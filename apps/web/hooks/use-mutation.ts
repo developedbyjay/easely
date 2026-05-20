@@ -266,6 +266,7 @@ export function useUpdateProduct(storeId: string) {
       if (!productId) {
         throw new Error("Product ID is required to update product");
       }
+      console.log('came here with updates:', updates);
 
       if (updates) {
         if (updates instanceof FormData) {

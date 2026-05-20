@@ -52,7 +52,6 @@ const getStoreProducts: RequestHandler = catchAsync(
       }),
     );
 
-    console.log(products)
     res.status(200).json({
       status: "success",
       data: products,
@@ -140,8 +139,6 @@ const createStoreProduct: RequestHandler = catchAsync(
               `${process.env.AWS_CLOUDFRONT_URL}/products/${storeId}/${name}`,
           ),
         );
-
-
       } catch (error) {
         console.log("Error uploading images to S3:", error);
         return next(new AppError("Failed to upload product images", 500));
@@ -183,7 +180,10 @@ const updateStoreProduct: RequestHandler = catchAsync(
       }
     }
 
-    const files = req.files as Express.Multer.File[] | undefined;
+    const files = Object.values(
+      req.files as { [fieldname: string]: Express.Multer.File[] },
+    ).flat();
+
     if (files && files.length > 0) {
       const product = await ProductModel.findById(req.params.productId)
         .select("images")
@@ -207,7 +207,11 @@ const updateStoreProduct: RequestHandler = catchAsync(
           }),
         ]);
 
-        if (product.images && product.images.length > 0) {
+        if (
+          product.images &&
+          product.images.length > 0 &&
+          !product.images.some((url) => url.includes("images.unsplash.com"))
+        ) {
           const deletePromises = product.images.map((imageUrl) => {
             const fileKey = imageUrl.replace(
               `${process.env.AWS_CLOUDFRONT_URL}/`,
@@ -219,8 +223,9 @@ const updateStoreProduct: RequestHandler = catchAsync(
           const invalidatePromises = product.images.map((imageUrl) => {
             const fileKey = imageUrl.replace(
               `${process.env.AWS_CLOUDFRONT_URL}/`,
-              "",
+              "/",
             );
+
             return invalidateCloudFrontCache([fileKey]);
           });
           await Promise.all([...deletePromises, ...invalidatePromises]);
@@ -231,6 +236,7 @@ const updateStoreProduct: RequestHandler = catchAsync(
             `${process.env.AWS_CLOUDFRONT_URL}/products/${storeId}/${name}`,
         );
       } catch (error) {
+        console.log("Error uploading images to S3:", error);
         return next(new AppError("Failed to upload product images", 500));
       }
     }
@@ -246,7 +252,7 @@ const updateStoreProduct: RequestHandler = catchAsync(
     const product = await ProductModel.findOneAndUpdate(
       { _id: productId, storeId },
       filteredUpdates,
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
 
     if (!product) {
@@ -276,7 +282,11 @@ const deleteStoreProduct: RequestHandler = catchAsync(
     }
 
     // Delete associated images from S3 if they exist
-    if (product.images && product.images.length > 0) {
+    if (
+      product.images &&
+      product.images.length > 0 &&
+      !product.images.some((url) => url.includes("images.unsplash.com"))
+    ) {
       try {
         const deletePromises = product.images.map((imageUrl) => {
           const fileKey = imageUrl.replace(
