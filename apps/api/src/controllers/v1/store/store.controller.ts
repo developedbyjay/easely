@@ -4,6 +4,7 @@ import { NextFunction, RequestHandler, Request, Response } from "express";
 import { StoreModel } from "@models/store.model";
 import { ProductModel } from "@models/product.model";
 import { AppError, catchAsync } from "@utils/helpers";
+import { deleteFromS3, invalidateCloudFrontCache } from "@utils/file-service";
 
 const getMerchantStore: RequestHandler = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
@@ -63,7 +64,41 @@ const deleteMerchantStore: RequestHandler = catchAsync(
       return next(new AppError("Store not found", 404));
     }
 
-    await ProductModel.deleteMany({ storeId: store._id });
+    // delete store products images from s3
+    const products = await ProductModel.find({ storeId: store._id }).select(
+      "images",
+    );
+    const allImageUrls = products
+      .map((product) => {
+        return (
+          product.images?.filter(
+            (url) => !url.includes("images.unsplash.com"),
+          ) || []
+        );
+      })
+      .flat();
+
+    try {
+      const deleteImagePromises = allImageUrls.map((imageUrl) => {
+        const fileKey = imageUrl.replace(
+          `${process.env.AWS_CLOUDFRONT_URL}/`,
+          "",
+        );
+        return deleteFromS3(fileKey);
+      });
+
+      const invalidatePromises = allImageUrls.map((imageUrl) => {
+        const fileKey = imageUrl.replace(
+          `${process.env.AWS_CLOUDFRONT_URL}/`,
+          "/",
+        );
+        return invalidateCloudFrontCache([fileKey]);
+      });
+
+      await Promise.all([...deleteImagePromises, ...invalidatePromises]);
+    } catch (error) {
+      return next(new AppError("Failed to delete product images", 500));
+    }
 
     res.status(200).json({
       status: "success",

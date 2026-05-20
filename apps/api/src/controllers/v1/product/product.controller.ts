@@ -288,7 +288,8 @@ const deleteStoreProduct: RequestHandler = catchAsync(
       !product.images.some((url) => url.includes("images.unsplash.com"))
     ) {
       try {
-        const deletePromises = product.images.map((imageUrl) => {
+      
+        const deleteImagePromises = product.images.map((imageUrl) => {
           const fileKey = imageUrl.replace(
             `${process.env.AWS_CLOUDFRONT_URL}/`,
             "",
@@ -299,13 +300,14 @@ const deleteStoreProduct: RequestHandler = catchAsync(
         const invalidatePromises = product.images.map((imageUrl) => {
           const fileKey = imageUrl.replace(
             `${process.env.AWS_CLOUDFRONT_URL}/`,
-            "",
+            "/",
           );
           return invalidateCloudFrontCache([fileKey]);
         });
 
-        await Promise.all([...deletePromises, ...invalidatePromises]);
+        await Promise.all([...deleteImagePromises, ...invalidatePromises]);
       } catch (error) {
+        console.log("Error deleting product images from S3:", error);
         return next(new AppError("Failed to delete product images", 500));
       }
     }
