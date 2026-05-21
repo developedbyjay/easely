@@ -1,6 +1,6 @@
 // import multer from "multer";
 import { AppError } from "@utils/helpers";
-import {  Response } from "express";
+import { Response } from "express";
 
 const ENVIRONMENT = process.env.NODE_ENV || "development";
 
@@ -21,7 +21,7 @@ const handleDuplicateFieldsDB = (err: any) => {
 };
 
 const handleValidationErrorDB = (error: any) => {
-  const errors = Object.values(error.errors).map((el: any) => el.message);
+  const errors = Object.values(error.errors ?? {}).map((el: any) => el.message);
   const message = `Invalid input data. ${errors.join(". ")}`;
   return new AppError(message, 400);
 };
@@ -40,7 +40,7 @@ const sendErrorDev = (
   err: AppError,
   res: Response,
 ): Response<any, Record<string, any>> => {
-
+  console.log("Error:", err);
   return res.status(err.statusCode || 500).json({
     error: err,
     message: err.message,
@@ -52,7 +52,6 @@ const sendErrorProd = (
   err: AppError,
   res: Response,
 ): Response<any, Record<string, any>> => {
-  // console.log("Error Prod Handler:", err);
   if (err.isOperational) {
     console.log("Operational Error:", err);
     return res.status(err.statusCode || 500).json({
@@ -68,11 +67,7 @@ const sendErrorProd = (
   }
 };
 
-export const globalErrorHandler = (
-  error: AppError,
-  res: Response,
-) => {
-
+export const globalErrorHandler = (error: AppError, res: Response) => {
   if (ENVIRONMENT === "development") {
     sendErrorDev(error, res);
   } else {

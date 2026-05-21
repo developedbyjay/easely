@@ -96,7 +96,7 @@ export function ThemeEditor() {
         </div>
       </div>
       <div className="flex flex-col gap-1 mt-4">
-        <p>Button radius</p>
+        <span className="text-sm font-medium text-slate-700">Button radius</span>
         <div className="mt-4 flex gap-3">
           {(["sm", "md", "lg"] as const).map((radius) => (
             <button

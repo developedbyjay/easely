@@ -88,11 +88,18 @@ export function StoreList() {
               >
                 {store.tone}
               </Badge>
-              <Link
+             <Link
+
+      
+
                 href={`/store/${store.slug}`}
+
                 className={`inline-flex items-center gap-1 ${activeStoreId === store._id ? "text-white" : "text-slate-700"}`}
+
               >
+
                 <Globe2 className="h-3.5 w-3.5" /> View storefront
+
               </Link>
               <div className="ml-auto">
                 <Button

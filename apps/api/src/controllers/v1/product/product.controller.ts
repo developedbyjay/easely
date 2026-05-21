@@ -115,8 +115,8 @@ const createStoreProduct: RequestHandler = catchAsync(
 
     const imageUrls: string[] = [];
     const files = Object.values(
-      req.files as { [fieldname: string]: Express.Multer.File[] },
-    ).flat();
+      (req.files as { [fieldname: string]: Express.Multer.File[] }) ?? {},
+    ).flat() as Express.Multer.File[];
 
     if (files && files.length > 0) {
       const productImageNames: string[] = files.map((file) => {
@@ -140,7 +140,6 @@ const createStoreProduct: RequestHandler = catchAsync(
           ),
         );
       } catch (error) {
-        console.log("Error uploading images to S3:", error);
         return next(new AppError("Failed to upload product images", 500));
       }
     }
@@ -181,8 +180,8 @@ const updateStoreProduct: RequestHandler = catchAsync(
     }
 
     const files = Object.values(
-      req.files as { [fieldname: string]: Express.Multer.File[] },
-    ).flat();
+      (req.files as { [fieldname: string]: Express.Multer.File[] }) ?? {},
+    ).flat() as Express.Multer.File[];
 
     if (files && files.length > 0) {
       const product = await ProductModel.findById(req.params.productId)
@@ -236,7 +235,6 @@ const updateStoreProduct: RequestHandler = catchAsync(
             `${process.env.AWS_CLOUDFRONT_URL}/products/${storeId}/${name}`,
         );
       } catch (error) {
-        console.log("Error uploading images to S3:", error);
         return next(new AppError("Failed to upload product images", 500));
       }
     }
@@ -288,7 +286,6 @@ const deleteStoreProduct: RequestHandler = catchAsync(
       !product.images.some((url) => url.includes("images.unsplash.com"))
     ) {
       try {
-      
         const deleteImagePromises = product.images.map((imageUrl) => {
           const fileKey = imageUrl.replace(
             `${process.env.AWS_CLOUDFRONT_URL}/`,
@@ -307,7 +304,6 @@ const deleteStoreProduct: RequestHandler = catchAsync(
 
         await Promise.all([...deleteImagePromises, ...invalidatePromises]);
       } catch (error) {
-        console.log("Error deleting product images from S3:", error);
         return next(new AppError("Failed to delete product images", 500));
       }
     }

@@ -39,15 +39,15 @@ export function ProductManagement() {
     isCustomProduct: false,
   });
   const [createForm, setCreateForm] = useState<ProductFormState>({
-    name: "fashion product",
-    description: "for the lovers of fashion",
-    price: "234",
-    stock: "324",
-    category: "fashion",
-    productType: "physical",
-    currency: "USD",
+    name: "",
+    description: "",
+    price: "",
+    stock: "",
+    category: "",
+    productType: "",
+    currency: "",
     images: [],
-    badgeInput: "limitless",
+    badgeInput: "",
     isCustomProduct: true,
   });
 

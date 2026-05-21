@@ -1,7 +1,7 @@
 import { ProductDto } from "@autostore/shared-types";
 import { model, Schema, Document, Types } from "mongoose";
 
-export interface IProduct extends ProductDto, Document {
+export interface IProduct extends Omit<ProductDto, "_id">, Document {
   storeId: Types.ObjectId;
 }
 

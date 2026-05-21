@@ -34,6 +34,98 @@ const allowedTemplateKeys: TemplateKey[] = [
   "home-furniture",
 ];
 
+const allowedFontFamilies = [
+  "system-ui, sans-serif",
+  "sans-serif",
+  "serif",
+  "monospace",
+  '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+  '"Segoe UI", Tahoma, Geneva, Verdana, sans-serif',
+  "Inter, sans-serif",
+  "Roboto, sans-serif",
+  '"Open Sans", sans-serif',
+  "Lato, sans-serif",
+  "Montserrat, sans-serif",
+  "Poppins, sans-serif",
+  '"DM Sans", sans-serif',
+  "Nunito, sans-serif",
+  "Raleway, sans-serif",
+  '"Work Sans", sans-serif',
+  "Manrope, sans-serif",
+  "Outfit, sans-serif",
+  "Sora, sans-serif",
+  '"Space Grotesk", sans-serif',
+  '"Plus Jakarta Sans", sans-serif',
+  "Archivo, sans-serif",
+  '"IBM Plex Sans", sans-serif',
+  '"Noto Sans", sans-serif',
+  '"Geist Sans", sans-serif',
+  "Rubik, sans-serif",
+  "Urbanist, sans-serif",
+  "Cabin, sans-serif",
+  "Quicksand, sans-serif",
+  "Heebo, sans-serif",
+  "Karla, sans-serif",
+  "Ubuntu, sans-serif",
+  '"Josefin Sans", sans-serif',
+  "Arimo, sans-serif",
+  '"Public Sans", sans-serif',
+  "Asap, sans-serif",
+  '"Playfair Display", serif',
+  "Merriweather, serif",
+  '"Libre Baskerville", serif',
+  '"Cormorant Garamond", serif',
+  "Cinzel, serif",
+  '"DM Serif Display", serif',
+  '"IBM Plex Serif", serif',
+  "Lora, serif",
+  '"PT Serif", serif',
+  '"Crimson Text", serif',
+  '"EB Garamond", serif',
+  "Bitter, serif",
+  "Arvo, serif",
+  "Domine, serif",
+  "Cardo, serif",
+  '"Noto Serif", serif',
+  "Prata, serif",
+  "Fraunces, serif",
+  "Spectral, serif",
+  '"JetBrains Mono", monospace',
+  '"Fira Code", monospace',
+  '"Source Code Pro", monospace',
+  '"Roboto Mono", monospace',
+  "Inconsolata, monospace",
+  '"Space Mono", monospace',
+  '"Ubuntu Mono", monospace',
+  '"Geist Mono", monospace',
+  '"IBM Plex Mono", monospace',
+  '"Share Tech Mono", monospace',
+  '"Courier Prime", monospace',
+  '"Anonymous Pro", monospace',
+  '"Bebas Neue", display',
+  "Oswald, sans-serif",
+  "Syne, sans-serif",
+  '"Clash Display", sans-serif',
+  "Righteous, display",
+  "Lobster, display",
+  "Pacifico, handwriting",
+  '"Abril Fatface", serif',
+  '"Cinzel Decorative", serif',
+  "Comfortaa, display",
+  '"Permanent Marker", handwriting',
+  "Sacramento, handwriting",
+  '"Great Vibes", handwriting',
+  "Monoton, display",
+  "Bungee, display",
+] as const;
+
+const fontFamilyFallbackMap: Record<string, string> = {
+  Inter: "Inter, sans-serif",
+  Poppins: "Poppins, sans-serif",
+  Nunito: "Nunito, sans-serif",
+  Lora: "Lora, serif",
+};
+
 function sanitizeTemplateKey(
   value: string | undefined,
   category: StoreCategory,
@@ -86,6 +178,26 @@ function sanitizeTone(value: string | undefined): StoreTone {
   return allowedTones.includes(value as StoreTone)
     ? (value as StoreTone)
     : "modern";
+}
+
+function normalizeFontFamily(value: string): string {
+  return fontFamilyFallbackMap[value] ?? value;
+}
+
+function sanitizeFontFamily(
+  value: string | undefined,
+  fallback: string,
+): string {
+  if (
+    value &&
+    allowedFontFamilies.includes(value as (typeof allowedFontFamilies)[number])
+  )
+    return value;
+  return allowedFontFamilies.includes(
+    fallback as (typeof allowedFontFamilies)[number],
+  )
+    ? fallback
+    : normalizeFontFamily(fallback);
 }
 
 function sanitizeHexColor(value: string | undefined, fallback: string): string {
@@ -162,7 +274,7 @@ function buildFallbackBlueprint(
       primaryColor: profile.colors[0],
       secondaryColor: profile.colors[1],
       accentColor: profile.colors[2],
-      fontFamily: profile.fontFamily,
+      fontFamily: normalizeFontFamily(profile.fontFamily),
       borderRadius: tone === "luxury" ? "lg" : tone === "minimal" ? "sm" : "md",
     },
     hero: {
@@ -209,7 +321,10 @@ const storeBlueprintSchema = {
           type: "string",
           description: "Must be a valid Hex code",
         },
-        fontFamily: { type: "string" },
+        fontFamily: {
+          type: "string",
+          enum: allowedFontFamilies as unknown as string[],
+        },
         borderRadius: {
           type: "string",
           enum: ["sm", "md", "lg"],
@@ -274,9 +389,7 @@ export async function generateStoreBlueprint(
 ): Promise<Omit<StoreBlueprint, "id" | "status" | "analytics">> {
   const fallback = buildFallbackBlueprint(prompt);
 
-
   try {
-    
     const completion = await groq.chat.completions.create({
       model: "llama-3.3-70b-versatile",
       messages: [
@@ -288,9 +401,16 @@ export async function generateStoreBlueprint(
             "Use only the allowed enums and values implied by the schema.",
             "Pick the best store category from: fashion, beauty, electronics, grocery, furniture.",
             "Pick the best tone from: luxury, playful, minimal, bold, modern.",
+            "Select fontFamily from the exact allowed values in the schema, not bare family names.",
+            "Prioritize premium-feeling fonts for luxury, clean sans-serifs for minimal, and more eclectic fonts for playful.",
             "Pick the best templateKey from: luxury-fashion, beauty-modern, minimal-tech, organic-grocery, home-furniture.",
             "Keep hero copy short, natural, and commercially strong.",
             "You MUST return your response as a valid JSON object matching the following schema:",
+            "Choose theme colors as a cohesive brand palette, not random attractive colors.",
+            "Make primaryColor the dominant brand color, secondaryColor a supporting surface/background color, and accentColor a restrained CTA highlight.",
+            "Prefer category-and-tone-specific palettes: luxury fashion should lean black, ivory, and gold; beauty should lean blush, rose, cream, and charcoal; electronics should lean slate, ice, and blue/cyan; grocery should lean forest, sage, cream, and fresh green; furniture should lean walnut, sand, stone, and brass.",
+            "Avoid neon tones, muddy grays, overly saturated primaries, and generic blue-gray palettes unless they clearly fit electronics or minimal tech.",
+            "Keep contrast strong enough for readable UI, and make the palette feel premium, intentional, and on-brand.",
             JSON.stringify(storeBlueprintSchema, null, 2),
           ].join("\n"),
         },
@@ -299,7 +419,7 @@ export async function generateStoreBlueprint(
           content: `Merchant prompt: ${prompt}`,
         },
       ],
-      response_format: { type: "json_object" }, 
+      response_format: { type: "json_object" },
       temperature: 0.7,
     });
 
@@ -321,7 +441,6 @@ export async function generateStoreBlueprint(
       `store-${Date.now()}`;
 
     return {
-      
       businessName,
       slug,
       category,
@@ -344,9 +463,9 @@ export async function generateStoreBlueprint(
           parsed.theme?.accentColor,
           profile.colors[2],
         ),
-        fontFamily: sanitizeString(
+        fontFamily: sanitizeFontFamily(
           parsed.theme?.fontFamily,
-          profile.fontFamily,
+          normalizeFontFamily(profile.fontFamily),
         ),
         borderRadius:
           parsed.theme?.borderRadius === "sm" ||

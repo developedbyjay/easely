@@ -91,6 +91,7 @@ export function StoreGenerationModal({
         toast.error(
           error instanceof Error ? error.message : "Failed to fetch job status",
         );
+        
       }
     };
 

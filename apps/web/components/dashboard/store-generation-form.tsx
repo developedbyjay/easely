@@ -38,6 +38,7 @@ export function StoreGenerationForm() {
       const jid = response.data.jobId ?? null;
       if (jid) setJobId(jid);
     } catch (err) {
+      setButtonClicked(false);
       toast.error("Failed to generate store. Please try again.");
     }
   }
