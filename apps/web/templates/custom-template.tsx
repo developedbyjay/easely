@@ -8,6 +8,7 @@ import {
   SocialProofStrip,
   TestimonialCards,
 } from "./shared";
+import type { CustomTemplateContent } from "@autostore/shared-types";
 
 const templateStyleMap = {
   editorial: {
@@ -45,10 +46,55 @@ const templateStyleMap = {
   },
 } as const;
 
+const defaultContent: CustomTemplateContent = {
+  featuredProductsEyebrow: "Featured products",
+  featuredProductsTitle: "Shaped around the custom template structure",
+  categoriesEyebrow: "Built by the merchant",
+  categoriesFeatures: [
+    {
+      title: "Built by the merchant",
+      description:
+        "Store owners can shape the template name, palette, and layout to match their brand.",
+    },
+    {
+      title: "Editable sections",
+      description:
+        "Choose which content blocks appear in the storefront before publishing.",
+    },
+    {
+      title: "Saved for reuse",
+      description:
+        "The configuration stays attached to the store record for later edits.",
+    },
+    {
+      title: "Same product catalog",
+      description:
+        "Switching to a custom template does not change the underlying products.",
+    },
+  ],
+  testimonialsEyebrow: "Merchant feedback",
+  testimonialsTitle: "A warmer, more premium feel for storefronts",
+  newsletterTitle: "Keep shoppers coming back with your custom storefront",
+  faqEyebrow: "FAQ",
+  faqTitle: "Answers for shoppers before they buy",
+};
+
 function resolveTemplateStyle(style?: string | null) {
   if (style === "split" || style === "gallery") return style;
 
   return "editorial";
+}
+
+function resolveCustomTemplateContent(
+  content?: CustomTemplateContent,
+): CustomTemplateContent {
+  return {
+    ...defaultContent,
+    ...content,
+    categoriesFeatures: content?.categoriesFeatures?.length
+      ? content.categoriesFeatures
+      : defaultContent.categoriesFeatures,
+  };
 }
 
 export function CustomStoreTemplate({ store, products }: StorefrontProps) {
@@ -57,8 +103,10 @@ export function CustomStoreTemplate({ store, products }: StorefrontProps) {
     description: `A tailored storefront created by ${store.businessName}.`,
     hero: store.hero,
     theme: store.theme,
+    content: defaultContent,
     layout: store.layout,
   };
+  const content = resolveCustomTemplateContent(template.content);
 
   const themeStyle = getThemeStyle(template.theme);
   const sections = template.layout?.sections ?? store.layout?.sections ?? [];
@@ -286,14 +334,14 @@ export function CustomStoreTemplate({ store, products }: StorefrontProps) {
                 className="text-sm uppercase tracking-[0.2em]"
                 style={{ color: "var(--accent)" }}
               >
-                Featured products
+                {content.featuredProductsEyebrow}
               </div>
               <h2 className="mt-2 text-3xl font-semibold">
                 {templateStyle === "split"
                   ? "A sharper split-screen product block"
                   : templateStyle === "gallery"
                     ? "A gallery-style product wall"
-                    : "Shaped around the custom template structure"}
+                    : content.featuredProductsTitle}
               </h2>
             </div>
             <div
@@ -308,47 +356,44 @@ export function CustomStoreTemplate({ store, products }: StorefrontProps) {
 
       {sections.includes("categories") ? (
         <section className="mx-auto max-w-7xl px-6 py-12">
-          <FeaturesGrid
-            features={[
-              {
-                title: "Built by the merchant",
-                description:
-                  "Store owners can shape the template name, palette, and layout to match their brand.",
-              },
-              {
-                title: "Editable sections",
-                description:
-                  "Choose which content blocks appear in the storefront before publishing.",
-              },
-              {
-                title: "Saved for reuse",
-                description:
-                  "The configuration stays attached to the store record for later edits.",
-              },
-              {
-                title: "Same product catalog",
-                description:
-                  "Switching to a custom template does not change the underlying products.",
-              },
-            ]}
-          />
+          <FeaturesGrid features={[...content.categoriesFeatures]} />
         </section>
       ) : null}
 
       {sections.includes("testimonials") ? (
         <section className="mx-auto max-w-7xl px-6 py-12">
+          <div className="mb-8">
+            <div
+              className="text-sm uppercase tracking-[0.2em]"
+              style={{ color: "var(--accent)" }}
+            >
+              {content.testimonialsEyebrow}
+            </div>
+            <h2 className="mt-2 text-3xl font-semibold">
+              {content.testimonialsTitle}
+            </h2>
+          </div>
           <TestimonialCards />
         </section>
       ) : null}
 
       {sections.includes("newsletter") ? (
         <section className="mx-auto max-w-7xl px-6 py-16">
-          <NewsletterBlock title="Keep shoppers coming back with your custom storefront" />
+          <NewsletterBlock title={content.newsletterTitle} />
         </section>
       ) : null}
 
       {sections.includes("faq") ? (
         <section className="mx-auto max-w-7xl px-6 py-12">
+          <div className="mb-8">
+            <div
+              className="text-sm uppercase tracking-[0.2em]"
+              style={{ color: "var(--accent)" }}
+            >
+              {content.faqEyebrow}
+            </div>
+            <h2 className="mt-2 text-3xl font-semibold">{content.faqTitle}</h2>
+          </div>
           <SocialProofStrip />
         </section>
       ) : null}

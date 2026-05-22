@@ -4,6 +4,7 @@ import {
   NewsletterBlock,
   ProductGrid,
   resolveCardStyle,
+  resolveTemplateContent,
   TestimonialCards,
 } from "./shared";
 
@@ -16,6 +17,7 @@ export function BeautyModernTemplate({ store, products }: StorefrontProps) {
   const themeStyle = getThemeStyle(store.theme);
   const sections = store.layout?.sections ?? [];
   const productCardStyle = resolveCardStyle(store.layout?.productCardStyle);
+  const content = resolveTemplateContent(store.content);
 
   return (
     <div
@@ -127,10 +129,10 @@ export function BeautyModernTemplate({ store, products }: StorefrontProps) {
               className="text-sm uppercase tracking-[0.2em]"
               style={{ color: "var(--accent)" }}
             >
-              Best sellers
+              {content.featuredProductsEyebrow}
             </div>
             <h2 className="mt-2 text-3xl font-semibold">
-              Curated essentials for a refined everyday routine
+              {content.featuredProductsTitle}
             </h2>
           </div>
           <ProductGrid products={products} cardStyle={productCardStyle} />
@@ -141,18 +143,14 @@ export function BeautyModernTemplate({ store, products }: StorefrontProps) {
         <section className="mx-auto max-w-7xl px-6 py-12">
           <div className="mb-6">
             <div className="text-sm uppercase tracking-[0.2em] text-pink-500">
-              Treatment zones
+              {content.categoriesEyebrow}
             </div>
             <h2 className="mt-2 text-3xl font-semibold">
               Soft-focus blocks for skin-first storytelling
             </h2>
           </div>
           <div className="grid gap-6 lg:grid-cols-3">
-            {[
-              "Hydration-focused formulas and skin barrier support.",
-              "Soft glam, elevated packaging, and campaign-ready display.",
-              "Merchandising designed to spotlight bundles and hero SKUs.",
-            ].map((text, index) => (
+            {content.categoriesFeatures.slice(0, 3).map((feature, index) => (
               <div
                 key={index}
                 className="rounded-[calc(var(--radius)+0.5rem)] border bg-white p-6 shadow-sm"
@@ -162,9 +160,11 @@ export function BeautyModernTemplate({ store, products }: StorefrontProps) {
                   className="mb-3 text-sm font-semibold uppercase tracking-[0.2em]"
                   style={{ color: "var(--accent)" }}
                 >
-                  Why it works
+                  {feature.title}
                 </div>
-                <p className="text-sm leading-7 text-slate-600">{text}</p>
+                <p className="text-sm leading-7 text-slate-600">
+                  {feature.description}
+                </p>
               </div>
             ))}
           </div>
@@ -178,10 +178,10 @@ export function BeautyModernTemplate({ store, products }: StorefrontProps) {
               className="text-sm uppercase tracking-[0.2em]"
               style={{ color: "var(--accent)" }}
             >
-              Loved by merchants
+              {content.testimonialsEyebrow}
             </div>
             <h2 className="mt-2 text-3xl font-semibold">
-              Beauty storefronts with instant polish
+              {content.testimonialsTitle}
             </h2>
           </div>
           <TestimonialCards />
@@ -190,7 +190,7 @@ export function BeautyModernTemplate({ store, products }: StorefrontProps) {
 
       {sections.includes("newsletter") ? (
         <section className="mx-auto max-w-7xl px-6 py-16">
-          <NewsletterBlock title="Get new launches, rituals, and limited drops" />
+          <NewsletterBlock title={content.newsletterTitle} />
         </section>
       ) : null}
     </div>

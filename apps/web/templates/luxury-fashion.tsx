@@ -1,5 +1,6 @@
 import type { StorefrontProps } from "./types";
 import {
+  resolveTemplateContent,
   getThemeStyle,
   NewsletterBlock,
   ProductGrid,
@@ -16,6 +17,7 @@ export function LuxuryFashionTemplate({ store, products }: StorefrontProps) {
   const themeStyle = getThemeStyle(store.theme);
   const sections = store.layout?.sections ?? [];
   const productCardStyle = resolveCardStyle(store.layout?.productCardStyle);
+  const content = resolveTemplateContent(store.content);
 
   return (
     <div
@@ -143,10 +145,10 @@ export function LuxuryFashionTemplate({ store, products }: StorefrontProps) {
                 className="text-sm uppercase tracking-[0.2em]"
                 style={{ color: "var(--accent)" }}
               >
-                Featured pieces
+                {content.featuredProductsEyebrow}
               </div>
               <h2 className="mt-2 text-3xl font-semibold">
-                Modern silhouettes, premium finish
+                {content.featuredProductsTitle}
               </h2>
             </div>
             <div className="text-sm text-white/60">
@@ -161,26 +163,24 @@ export function LuxuryFashionTemplate({ store, products }: StorefrontProps) {
         <section className="mx-auto max-w-7xl px-6 py-14">
           <div className="mb-6">
             <div className="text-sm uppercase tracking-[0.2em] text-white/45">
-              Collections
+              {content.categoriesEyebrow}
             </div>
             <h2 className="mt-2 text-3xl font-semibold text-white">
               Curated wardrobe chapters
             </h2>
           </div>
           <div className="grid gap-6 lg:grid-cols-3">
-            {["Outerwear", "Essentials", "Statement Footwear"].map((item) => (
+            {content.categoriesFeatures.slice(0, 3).map((item) => (
               <div
-                key={item}
+                key={item.title}
                 className="rounded-[calc(var(--radius)+0.75rem)] border bg-white/5 p-8 backdrop-blur"
                 style={{ borderColor: "var(--secondary)" }}
               >
                 <div className="text-sm uppercase tracking-[0.22em] text-white/50">
-                  Collection
+                  {item.title}
                 </div>
-                <div className="mt-4 text-2xl font-semibold">{item}</div>
                 <p className="mt-3 text-sm leading-7 text-white/65">
-                  Elevated essentials designed to anchor a strong seasonal
-                  storefront presentation.
+                  {item.description}
                 </p>
               </div>
             ))}
@@ -190,7 +190,7 @@ export function LuxuryFashionTemplate({ store, products }: StorefrontProps) {
 
       {sections.includes("newsletter") ? (
         <section className="mx-auto max-w-7xl px-6 py-16">
-          <NewsletterBlock title="Receive exclusive edits and private drops" />
+          <NewsletterBlock title={content.newsletterTitle} />
         </section>
       ) : null}
     </div>

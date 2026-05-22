@@ -6,6 +6,7 @@ import {
   changeStoreStatus,
   generateStoreWithProduct,
   updateStoreHero,
+  updateStoreContent,
   updateStoreCustomTemplate,
   updateStoreTemplate,
   updateStoreTheme,
@@ -136,6 +137,29 @@ router.patch(
 );
 
 router.patch(
+  "/:storeId/content",
+  authenticate,
+  param("storeId").isMongoId().withMessage("Invalid store ID"),
+  body("content").isObject().withMessage("Content is required"),
+  body("content.featuredProductsEyebrow").optional().isString().trim(),
+  body("content.featuredProductsTitle").optional().isString().trim(),
+  body("content.categoriesEyebrow").optional().isString().trim(),
+  body("content.categoriesFeatures")
+    .optional()
+    .isArray({ min: 1 })
+    .withMessage("At least one category feature is required"),
+  body("content.categoriesFeatures.*.title").optional().isString().trim(),
+  body("content.categoriesFeatures.*.description").optional().isString().trim(),
+  body("content.testimonialsEyebrow").optional().isString().trim(),
+  body("content.testimonialsTitle").optional().isString().trim(),
+  body("content.newsletterTitle").optional().isString().trim(),
+  body("content.faqEyebrow").optional().isString().trim(),
+  body("content.faqTitle").optional().isString().trim(),
+  validationError,
+  updateStoreContent,
+);
+
+router.patch(
   "/:storeId/custom-template",
   authenticate,
   param("storeId").isMongoId().withMessage("Invalid store ID"),
@@ -188,6 +212,39 @@ router.patch(
   body("customTemplate.theme.borderRadius")
     .isIn(["sm", "md", "lg"])
     .withMessage("Border radius must be one of: sm, md, lg"),
+  body("customTemplate.content")
+    .optional()
+    .isObject()
+    .withMessage("Custom template content must be an object"),
+  body("customTemplate.content.featuredProductsEyebrow")
+    .optional()
+    .isString()
+    .trim(),
+  body("customTemplate.content.featuredProductsTitle")
+    .optional()
+    .isString()
+    .trim(),
+  body("customTemplate.content.categoriesEyebrow").optional().isString().trim(),
+  body("customTemplate.content.categoriesFeatures")
+    .optional()
+    .isArray({ min: 1 })
+    .withMessage("At least one category feature is required"),
+  body("customTemplate.content.categoriesFeatures.*.title")
+    .optional()
+    .isString()
+    .trim(),
+  body("customTemplate.content.categoriesFeatures.*.description")
+    .optional()
+    .isString()
+    .trim(),
+  body("customTemplate.content.testimonialsEyebrow")
+    .optional()
+    .isString()
+    .trim(),
+  body("customTemplate.content.testimonialsTitle").optional().isString().trim(),
+  body("customTemplate.content.newsletterTitle").optional().isString().trim(),
+  body("customTemplate.content.faqEyebrow").optional().isString().trim(),
+  body("customTemplate.content.faqTitle").optional().isString().trim(),
   body("customTemplate.layout.sections")
     .isArray({ min: 1 })
     .withMessage("At least one section is required"),

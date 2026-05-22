@@ -1,5 +1,6 @@
 import type { StorefrontProps } from "./types";
 import {
+  resolveTemplateContent,
   getThemeStyle,
   NewsletterBlock,
   ProductGrid,
@@ -15,6 +16,7 @@ export function MinimalTechTemplate({ store, products }: StorefrontProps) {
   const themeStyle = getThemeStyle(store.theme);
   const sections = store.layout?.sections ?? [];
   const productCardStyle = resolveCardStyle(store.layout?.productCardStyle);
+  const content = resolveTemplateContent(store.content);
 
   return (
     <div
@@ -43,7 +45,7 @@ export function MinimalTechTemplate({ store, products }: StorefrontProps) {
                     color: "var(--accent)",
                   }}
                 >
-                  Systems-first storefront
+                  {content.featuredProductsEyebrow}
                 </div>
                 <h1 className="max-w-4xl text-5xl font-semibold leading-tight tracking-tight md:text-7xl">
                   {store.hero.title}
@@ -134,10 +136,10 @@ export function MinimalTechTemplate({ store, products }: StorefrontProps) {
                 className="text-sm uppercase tracking-[0.2em]"
                 style={{ color: "var(--accent)" }}
               >
-                Featured tech
+                {content.featuredProductsEyebrow}
               </div>
               <h2 className="mt-2 text-3xl font-semibold">
-                Minimal storefront, maximum product clarity
+                {content.featuredProductsTitle}
               </h2>
             </div>
           </div>
@@ -152,7 +154,7 @@ export function MinimalTechTemplate({ store, products }: StorefrontProps) {
               className="mb-6 text-sm uppercase tracking-[0.2em]"
               style={{ color: "var(--accent)" }}
             >
-              FAQ
+              {content.faqEyebrow}
             </div>
             <div className="grid gap-6 md:grid-cols-3">
               {[
@@ -184,7 +186,7 @@ export function MinimalTechTemplate({ store, products }: StorefrontProps) {
 
       {sections.includes("newsletter") ? (
         <section className="mx-auto max-w-7xl px-6 py-16">
-          <NewsletterBlock title="Get launch alerts for the next generation of devices" />
+          <NewsletterBlock title={content.newsletterTitle} />
         </section>
       ) : null}
     </div>

@@ -1,5 +1,6 @@
 import type { StorefrontProps } from "./types";
 import {
+  resolveTemplateContent,
   getThemeStyle,
   NewsletterBlock,
   ProductGrid,
@@ -17,6 +18,7 @@ export function HomeFurnitureTemplate({ store, products }: StorefrontProps) {
   const themeStyle = getThemeStyle(store.theme);
   const sections = store.layout?.sections ?? [];
   const productCardStyle = resolveCardStyle(store.layout?.productCardStyle);
+  const content = resolveTemplateContent(store.content);
 
   return (
     <div
@@ -122,10 +124,10 @@ export function HomeFurnitureTemplate({ store, products }: StorefrontProps) {
         <section className="mx-auto max-w-7xl px-6 py-12">
           <div className="mb-8">
             <div className="text-sm uppercase tracking-[0.2em] text-stone-500">
-              Featured collection
+              {content.featuredProductsEyebrow}
             </div>
             <h2 className="mt-2 text-3xl font-semibold">
-              Timeless forms for better everyday spaces
+              {content.featuredProductsTitle}
             </h2>
           </div>
           <div className="mb-8">
@@ -133,10 +135,10 @@ export function HomeFurnitureTemplate({ store, products }: StorefrontProps) {
               className="text-sm uppercase tracking-[0.2em]"
               style={{ color: "var(--secondary)" }}
             >
-              Featured collection
+              {content.featuredProductsEyebrow}
             </div>
             <h2 className="mt-2 text-3xl font-semibold">
-              Timeless forms for better everyday spaces
+              {content.featuredProductsTitle}
             </h2>
           </div>
           <ProductGrid products={products} cardStyle={productCardStyle} />
@@ -150,10 +152,10 @@ export function HomeFurnitureTemplate({ store, products }: StorefrontProps) {
               className="text-sm uppercase tracking-[0.2em]"
               style={{ color: "var(--secondary)" }}
             >
-              Why merchants like it
+              {content.testimonialsEyebrow}
             </div>
             <h2 className="mt-2 text-3xl font-semibold">
-              Warm, believable, and high-end without visual clutter
+              {content.testimonialsTitle}
             </h2>
           </div>
           <TestimonialCards />
@@ -162,7 +164,7 @@ export function HomeFurnitureTemplate({ store, products }: StorefrontProps) {
 
       {sections.includes("newsletter") ? (
         <section className="mx-auto max-w-7xl px-6 py-16">
-          <NewsletterBlock title="Get new arrivals for living, dining, and workspace updates" />
+          <NewsletterBlock title={content.newsletterTitle} />
         </section>
       ) : null}
     </div>

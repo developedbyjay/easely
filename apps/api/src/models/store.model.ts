@@ -18,6 +18,22 @@ const StoreSchema = new Schema<IStore>(
     tone: { type: String, required: true },
     targetAudience: { type: String, required: true },
     templateKey: { type: String, required: true },
+    content: {
+      featuredProductsEyebrow: { type: String },
+      featuredProductsTitle: { type: String },
+      categoriesEyebrow: { type: String },
+      categoriesFeatures: [
+        {
+          title: { type: String },
+          description: { type: String },
+        },
+      ],
+      testimonialsEyebrow: { type: String },
+      testimonialsTitle: { type: String },
+      newsletterTitle: { type: String },
+      faqEyebrow: { type: String },
+      faqTitle: { type: String },
+    },
     customTemplate: {
       name: { type: String },
       description: { type: String },
@@ -32,6 +48,22 @@ const StoreSchema = new Schema<IStore>(
         accentColor: { type: String },
         fontFamily: { type: String },
         borderRadius: { type: String },
+      },
+      content: {
+        featuredProductsEyebrow: { type: String },
+        featuredProductsTitle: { type: String },
+        categoriesEyebrow: { type: String },
+        categoriesFeatures: [
+          {
+            title: { type: String },
+            description: { type: String },
+          },
+        ],
+        testimonialsEyebrow: { type: String },
+        testimonialsTitle: { type: String },
+        newsletterTitle: { type: String },
+        faqEyebrow: { type: String },
+        faqTitle: { type: String },
       },
       layout: {
         templateStyle: {

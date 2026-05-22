@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import type { CSSProperties } from "react";
 import type {
+  CustomTemplateContent,
   ProductCardStyle,
   ProductDto,
   Theme,
@@ -20,6 +21,51 @@ const radiusMap = {
   md: "1.25rem",
   lg: "2rem",
 } as const;
+
+export const defaultTemplateContent: CustomTemplateContent = {
+  featuredProductsEyebrow: "Featured products",
+  featuredProductsTitle: "Shaped around the template structure",
+  categoriesEyebrow: "Built by the merchant",
+  categoriesFeatures: [
+    {
+      title: "Built by the merchant",
+      description:
+        "Store owners can shape the template name, palette, and layout to match their brand.",
+    },
+    {
+      title: "Editable sections",
+      description:
+        "Choose which content blocks appear in the storefront before publishing.",
+    },
+    {
+      title: "Saved for reuse",
+      description:
+        "The configuration stays attached to the store record for later edits.",
+    },
+    {
+      title: "Same product catalog",
+      description:
+        "Switching templates does not change the underlying products.",
+    },
+  ],
+  testimonialsEyebrow: "Merchant feedback",
+  testimonialsTitle: "A warmer, more premium feel for storefronts",
+  newsletterTitle: "Keep shoppers coming back with your storefront",
+  faqEyebrow: "FAQ",
+  faqTitle: "Answers for shoppers before they buy",
+};
+
+export function resolveTemplateContent(
+  content?: Partial<CustomTemplateContent> | null,
+): CustomTemplateContent {
+  return {
+    ...defaultTemplateContent,
+    ...content,
+    categoriesFeatures: content?.categoriesFeatures?.length
+      ? content.categoriesFeatures
+      : defaultTemplateContent.categoriesFeatures,
+  };
+}
 
 export function getThemeStyle(theme: Theme): CSSProperties {
   return {

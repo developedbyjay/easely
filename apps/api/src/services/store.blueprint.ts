@@ -1,5 +1,6 @@
 import slugify from "slugify";
 import {
+  CustomTemplateContent,
   StoreBlueprint,
   StoreCategory,
   StoreTone,
@@ -210,6 +211,89 @@ function sanitizeString(value: string | undefined, fallback: string): string {
   return v ? v : fallback;
 }
 
+function buildDefaultContent(): CustomTemplateContent {
+  return {
+    featuredProductsEyebrow: "Featured products",
+    featuredProductsTitle: "Shaped around the template structure",
+    categoriesEyebrow: "Built by the merchant",
+    categoriesFeatures: [
+      {
+        title: "Built by the merchant",
+        description:
+          "Store owners can shape the template name, palette, and layout to match their brand.",
+      },
+      {
+        title: "Editable sections",
+        description:
+          "Choose which content blocks appear in the storefront before publishing.",
+      },
+      {
+        title: "Saved for reuse",
+        description:
+          "The configuration stays attached to the store record for later edits.",
+      },
+      {
+        title: "Same product catalog",
+        description:
+          "Switching templates does not change the underlying products.",
+      },
+    ],
+    testimonialsEyebrow: "Merchant feedback",
+    testimonialsTitle: "A warmer, more premium feel for storefronts",
+    newsletterTitle: "Keep shoppers coming back with your storefront",
+    faqEyebrow: "FAQ",
+    faqTitle: "Answers for shoppers before they buy",
+  };
+}
+
+function sanitizeContent(
+  value: StoreBlueprint["content"] | undefined,
+  fallback: CustomTemplateContent,
+): CustomTemplateContent {
+  return {
+    featuredProductsEyebrow: sanitizeString(
+      value?.featuredProductsEyebrow,
+      fallback.featuredProductsEyebrow,
+    ),
+    featuredProductsTitle: sanitizeString(
+      value?.featuredProductsTitle,
+      fallback.featuredProductsTitle,
+    ),
+    categoriesEyebrow: sanitizeString(
+      value?.categoriesEyebrow,
+      fallback.categoriesEyebrow,
+    ),
+    categoriesFeatures: value?.categoriesFeatures?.length
+      ? value.categoriesFeatures.map((feature, index) => ({
+          title: sanitizeString(
+            feature?.title,
+            fallback.categoriesFeatures[index]?.title ??
+              fallback.categoriesFeatures[0].title,
+          ),
+          description: sanitizeString(
+            feature?.description,
+            fallback.categoriesFeatures[index]?.description ??
+              fallback.categoriesFeatures[0].description,
+          ),
+        }))
+      : fallback.categoriesFeatures,
+    testimonialsEyebrow: sanitizeString(
+      value?.testimonialsEyebrow,
+      fallback.testimonialsEyebrow,
+    ),
+    testimonialsTitle: sanitizeString(
+      value?.testimonialsTitle,
+      fallback.testimonialsTitle,
+    ),
+    newsletterTitle: sanitizeString(
+      value?.newsletterTitle,
+      fallback.newsletterTitle,
+    ),
+    faqEyebrow: sanitizeString(value?.faqEyebrow, fallback.faqEyebrow),
+    faqTitle: sanitizeString(value?.faqTitle, fallback.faqTitle),
+  };
+}
+
 function sanitizeBusinessName(prompt: string, value?: string): string {
   const candidate = sanitizeString(
     value,
@@ -222,6 +306,7 @@ function buildFallbackBlueprint(
   prompt: string,
 ): Omit<StoreBlueprint, "id" | "status" | "analytics"> {
   const lower = prompt.toLowerCase();
+  const content = buildDefaultContent();
 
   let category: StoreCategory = "fashion";
   if (/(skincare|beauty|cosmetic|makeup|fragrance)/.test(lower))
@@ -282,6 +367,7 @@ function buildFallbackBlueprint(
       subtitle: `A ${tone} ${category} store curated for ${targetAudience.toLowerCase()}.`,
       ctaText: "Shop Now",
     },
+    content,
     layout: {
       sections: profile.sections,
       productCardStyle: profile.cardStyle,
@@ -371,6 +457,41 @@ const storeBlueprintSchema = {
       },
       required: ["sections", "productCardStyle"],
     },
+    content: {
+      type: "object",
+      properties: {
+        featuredProductsEyebrow: { type: "string" },
+        featuredProductsTitle: { type: "string" },
+        categoriesEyebrow: { type: "string" },
+        categoriesFeatures: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              title: { type: "string" },
+              description: { type: "string" },
+            },
+            required: ["title", "description"],
+          },
+        },
+        testimonialsEyebrow: { type: "string" },
+        testimonialsTitle: { type: "string" },
+        newsletterTitle: { type: "string" },
+        faqEyebrow: { type: "string" },
+        faqTitle: { type: "string" },
+      },
+      required: [
+        "featuredProductsEyebrow",
+        "featuredProductsTitle",
+        "categoriesEyebrow",
+        "categoriesFeatures",
+        "testimonialsEyebrow",
+        "testimonialsTitle",
+        "newsletterTitle",
+        "faqEyebrow",
+        "faqTitle",
+      ],
+    },
   },
   required: [
     "businessName",
@@ -380,6 +501,7 @@ const storeBlueprintSchema = {
     "templateKey",
     "theme",
     "hero",
+    "content",
     "layout",
   ],
 };
@@ -405,6 +527,9 @@ export async function generateStoreBlueprint(
             "Prioritize premium-feeling fonts for luxury, clean sans-serifs for minimal, and more eclectic fonts for playful.",
             "Pick the best templateKey from: luxury-fashion, beauty-modern, minimal-tech, organic-grocery, home-furniture.",
             "Keep hero copy short, natural, and commercially strong.",
+            "Generate a content block for the storefront sections with fresh, category-aware copy.",
+            "The content block must include featuredProductsEyebrow, featuredProductsTitle, categoriesEyebrow, categoriesFeatures, testimonialsEyebrow, testimonialsTitle, newsletterTitle, faqEyebrow, and faqTitle.",
+            "Make categoriesFeatures an array of 4 short feature objects with title and description fields.",
             "You MUST return your response as a valid JSON object matching the following schema:",
             "Choose theme colors as a cohesive brand palette, not random attractive colors.",
             "Make primaryColor the dominant brand color, secondaryColor a supporting surface/background color, and accentColor a restrained CTA highlight.",
@@ -450,6 +575,7 @@ export async function generateStoreBlueprint(
         fallback.targetAudience,
       ),
       templateKey: sanitizeTemplateKey(parsed.templateKey, category),
+      content: sanitizeContent(parsed.content, buildDefaultContent()),
       theme: {
         primaryColor: sanitizeHexColor(
           parsed.theme?.primaryColor,

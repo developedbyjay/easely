@@ -11,7 +11,7 @@ export default function CustomTemplatePage() {
 
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top_right,rgba(14,165,233,0.12),transparent_35%)] px-6 py-8">
-      <div className="mx-auto max-w-7xl space-y-6">
+      <div className="mx-auto max-w-[1300] space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="text-sm font-medium text-emerald-700">

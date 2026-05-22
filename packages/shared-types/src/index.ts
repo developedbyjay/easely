@@ -47,11 +47,29 @@ export type TemplateKey =
 
 export type TemplateStyle = "editorial" | "split" | "gallery";
 
+export type TemplateFeature = {
+  title: string;
+  description: string;
+};
+
+export type CustomTemplateContent = {
+  featuredProductsEyebrow: string;
+  featuredProductsTitle: string;
+  categoriesEyebrow: string;
+  categoriesFeatures: TemplateFeature[];
+  testimonialsEyebrow: string;
+  testimonialsTitle: string;
+  newsletterTitle: string;
+  faqEyebrow: string;
+  faqTitle: string;
+};
+
 export type CustomTemplateConfig = {
   name: string;
   description: string;
   hero: Hero;
   theme: Theme;
+  content?: CustomTemplateContent;
   layout: {
     templateStyle: TemplateStyle;
     sections: HomeSection[];
@@ -149,6 +167,7 @@ export interface StoreBlueprint {
   tone: string;
   targetAudience: string;
   templateKey: TemplateKey;
+  content?: CustomTemplateContent;
   customTemplate?: CustomTemplateConfig;
   status: StoreStatus;
   hero: Hero;

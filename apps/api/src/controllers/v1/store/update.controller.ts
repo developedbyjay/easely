@@ -4,10 +4,67 @@ import { StoreModel } from "@models/store.model";
 import { AppError, catchAsync } from "@utils/helpers";
 import {
   CustomTemplateConfig,
+  CustomTemplateContent,
   Hero,
   TemplateKey,
   Theme,
 } from "@autostore/shared-types";
+
+function buildDefaultCustomTemplateContent(): CustomTemplateContent {
+  return {
+    featuredProductsEyebrow: "Featured products",
+    featuredProductsTitle: "Shaped around the custom template structure",
+    categoriesEyebrow: "Built by the merchant",
+    categoriesFeatures: [
+      {
+        title: "Built by the merchant",
+        description:
+          "Store owners can shape the template name, palette, and layout to match their brand.",
+      },
+      {
+        title: "Editable sections",
+        description:
+          "Choose which content blocks appear in the storefront before publishing.",
+      },
+      {
+        title: "Saved for reuse",
+        description:
+          "The configuration stays attached to the store record for later edits.",
+      },
+      {
+        title: "Same product catalog",
+        description:
+          "Switching to a custom template does not change the underlying products.",
+      },
+    ],
+    testimonialsEyebrow: "Merchant feedback",
+    testimonialsTitle: "A warmer, more premium feel for storefronts",
+    newsletterTitle: "Keep shoppers coming back with your custom storefront",
+    faqEyebrow: "FAQ",
+    faqTitle: "Answers for shoppers before they buy",
+  };
+}
+
+function normalizeCustomTemplate(
+  customTemplate: CustomTemplateConfig,
+): CustomTemplateConfig {
+  const defaultContent = buildDefaultCustomTemplateContent();
+
+  return {
+    ...customTemplate,
+    content: {
+      ...defaultContent,
+      ...customTemplate.content,
+      categoriesFeatures: customTemplate.content?.categoriesFeatures?.length
+        ? customTemplate.content.categoriesFeatures
+        : defaultContent.categoriesFeatures,
+    },
+    layout: {
+      ...customTemplate.layout,
+      templateStyle: customTemplate.layout.templateStyle ?? "editorial",
+    },
+  };
+}
 
 const updateStoreTheme: RequestHandler = catchAsync(async (req, res, next) => {
   const { storeId } = req.params;
@@ -88,6 +145,39 @@ const updateStoreTemplate: RequestHandler = catchAsync(
   },
 );
 
+const updateStoreContent: RequestHandler = catchAsync(
+  async (req, res, next) => {
+    const { storeId } = req.params;
+    const { merchantId } = req;
+    const { content } = req.body as {
+      content: CustomTemplateContent;
+    };
+
+    const normalizedContent: CustomTemplateContent = {
+      ...buildDefaultCustomTemplateContent(),
+      ...content,
+      categoriesFeatures: content.categoriesFeatures?.length
+        ? content.categoriesFeatures
+        : buildDefaultCustomTemplateContent().categoriesFeatures,
+    };
+
+    const updated = await StoreModel.findOneAndUpdate(
+      { _id: storeId, merchantId },
+      { content: normalizedContent },
+      { returnDocument: "after" },
+    );
+
+    if (!updated) {
+      return next(new AppError("Store not found", 404));
+    }
+
+    res.status(200).json({
+      status: "success",
+      data: updated,
+    });
+  },
+);
+
 const updateStoreCustomTemplate: RequestHandler = catchAsync(
   async (req, res, next) => {
     const { storeId } = req.params;
@@ -96,13 +186,7 @@ const updateStoreCustomTemplate: RequestHandler = catchAsync(
       customTemplate: CustomTemplateConfig;
     };
 
-    const normalizedCustomTemplate: CustomTemplateConfig = {
-      ...customTemplate,
-      layout: {
-        ...customTemplate.layout,
-        templateStyle: customTemplate.layout.templateStyle ?? "editorial",
-      },
-    };
+    const normalizedCustomTemplate = normalizeCustomTemplate(customTemplate);
 
     const updated = await StoreModel.findOneAndUpdate(
       { _id: storeId, merchantId },
@@ -158,6 +242,7 @@ export {
   updateStoreTheme,
   updateStoreHero,
   updateStoreTemplate,
+  updateStoreContent,
   updateStoreCustomTemplate,
   changeStoreStatus,
 };

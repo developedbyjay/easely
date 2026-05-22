@@ -2,6 +2,7 @@ import { executeActions } from "@/lib/execute-action";
 import { apiClient } from "@/lib/request";
 import {
   CustomTemplateConfig,
+  CustomTemplateContent,
   Hero,
   StoreBlueprint,
   Theme,
@@ -148,6 +149,19 @@ export function updateStoreHero(
     },
   });
 }
+
+export function updateStoreContent(
+  token: string,
+  storeId: string,
+  content: CustomTemplateContent,
+): Promise<{ data: StoreBlueprint }> {
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.patch(`/store/${storeId}/content`, { content }, token);
+    },
+  });
+}
+
 export function deleteStoreProduct(
   token: string,
   productId: string,

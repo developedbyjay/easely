@@ -1,5 +1,6 @@
 import type { StorefrontProps } from "./types";
 import {
+  resolveTemplateContent,
   getThemeStyle,
   NewsletterBlock,
   ProductGrid,
@@ -16,6 +17,7 @@ export function OrganicGroceryTemplate({ store, products }: StorefrontProps) {
   const themeStyle = getThemeStyle(store.theme);
   const sections = store.layout?.sections ?? [];
   const productCardStyle = resolveCardStyle(store.layout?.productCardStyle);
+  const content = resolveTemplateContent(store.content);
 
   return (
     <div
@@ -115,25 +117,23 @@ export function OrganicGroceryTemplate({ store, products }: StorefrontProps) {
         <section className="mx-auto max-w-7xl px-6 py-12">
           <div className="mb-6">
             <div className="text-sm uppercase tracking-[0.2em] text-emerald-600">
-              Fresh categories
+              {content.categoriesEyebrow}
             </div>
             <h2 className="mt-2 text-3xl font-semibold">
               A lighter grid built for grocery browsing
             </h2>
           </div>
           <div className="grid gap-4 md:grid-cols-4">
-            {[
-              "Seasonal produce",
-              "Nourishing pantry staples",
-              "Small-batch healthy snacks",
-              "Wellness-led essentials",
-            ].map((item) => (
+            {content.categoriesFeatures.map((item) => (
               <div
-                key={item}
+                key={item.title}
                 className="rounded-[calc(var(--radius)+0.35rem)] border bg-white p-5 text-sm font-medium text-slate-700 shadow-sm"
                 style={{ borderColor: "var(--secondary)" }}
               >
-                {item}
+                <div className="font-semibold text-slate-900">{item.title}</div>
+                <div className="mt-2 text-sm font-normal leading-6 text-slate-600">
+                  {item.description}
+                </div>
               </div>
             ))}
           </div>
@@ -147,10 +147,10 @@ export function OrganicGroceryTemplate({ store, products }: StorefrontProps) {
               className="text-sm uppercase tracking-[0.2em]"
               style={{ color: "var(--primary)" }}
             >
-              Featured selection
+              {content.featuredProductsEyebrow}
             </div>
             <h2 className="mt-2 text-3xl font-semibold">
-              Everyday grocery, merchandised with lifestyle appeal
+              {content.featuredProductsTitle}
             </h2>
           </div>
           <ProductGrid products={products} cardStyle={productCardStyle} />
@@ -164,10 +164,10 @@ export function OrganicGroceryTemplate({ store, products }: StorefrontProps) {
               className="text-sm uppercase tracking-[0.2em]"
               style={{ color: "var(--primary)" }}
             >
-              Merchant feedback
+              {content.testimonialsEyebrow}
             </div>
             <h2 className="mt-2 text-3xl font-semibold">
-              A warmer, more premium feel for grocery storefronts
+              {content.testimonialsTitle}
             </h2>
           </div>
           <TestimonialCards />
@@ -176,7 +176,7 @@ export function OrganicGroceryTemplate({ store, products }: StorefrontProps) {
 
       {sections.includes("newsletter") ? (
         <section className="mx-auto max-w-7xl px-6 py-16">
-          <NewsletterBlock title="Fresh arrivals, pantry drops, and seasonal offers" />
+          <NewsletterBlock title={content.newsletterTitle} />
         </section>
       ) : null}
     </div>

@@ -14,7 +14,9 @@ import { Button, Card, Input, Select, Textarea } from "../ui";
 import { fontFamilyOptions } from "@/lib/utils";
 import type {
   CustomTemplateConfig,
+  CustomTemplateContent,
   HomeSection,
+  TemplateFeature,
 } from "@autostore/shared-types";
 
 const templateStyleOptions: Array<{
@@ -48,12 +50,49 @@ const sectionOptions: Array<{ value: HomeSection; label: string }> = [
   { value: "faq", label: "Social proof" },
 ];
 
+function buildDefaultContent(): CustomTemplateContent {
+  return {
+    featuredProductsEyebrow: "Featured products",
+    featuredProductsTitle: "Shaped around the custom template structure",
+    categoriesEyebrow: "Built by the merchant",
+    categoriesFeatures: [
+      {
+        title: "Built by the merchant",
+        description:
+          "Store owners can shape the template name, palette, and layout to match their brand.",
+      },
+      {
+        title: "Editable sections",
+        description:
+          "Choose which content blocks appear in the storefront before publishing.",
+      },
+      {
+        title: "Saved for reuse",
+        description:
+          "The configuration stays attached to the store record for later edits.",
+      },
+      {
+        title: "Same product catalog",
+        description:
+          "Switching to a custom template does not change the underlying products.",
+      },
+    ],
+    testimonialsEyebrow: "Merchant feedback",
+    testimonialsTitle: "A warmer, more premium feel for storefronts",
+    newsletterTitle: "Keep shoppers coming back with your custom storefront",
+    faqEyebrow: "FAQ",
+    faqTitle: "Answers for shoppers before they buy",
+  };
+}
+
 function buildDefaultTemplate(data?: {
   businessName?: string;
   hero?: CustomTemplateConfig["hero"];
   theme?: CustomTemplateConfig["theme"];
   layout?: CustomTemplateConfig["layout"];
 }): CustomTemplateConfig {
+  const content = buildDefaultContent();
+
   return {
     name: `${data?.businessName ?? "Store"} custom template`,
     description: `A store-specific layout for ${data?.businessName ?? "your storefront"}.`,
@@ -69,6 +108,7 @@ function buildDefaultTemplate(data?: {
       fontFamily: "Inter, sans-serif",
       borderRadius: "md",
     },
+    content,
     layout: {
       templateStyle: data?.layout?.templateStyle || "editorial",
       sections: data?.layout?.sections || [
@@ -89,6 +129,7 @@ function normalizeTemplate(
     hero?: CustomTemplateConfig["hero"];
     theme?: CustomTemplateConfig["theme"];
     layout?: CustomTemplateConfig["layout"];
+    content?: CustomTemplateConfig["content"];
   },
 ): CustomTemplateConfig {
   const base = buildDefaultTemplate({
@@ -97,6 +138,10 @@ function normalizeTemplate(
     theme: fallback?.theme,
     layout: fallback?.layout,
   });
+
+  const fallbackContent =
+    fallback?.content ?? base.content ?? buildDefaultContent();
+  const templateContent = template?.content;
 
   return {
     name: template?.name?.trim() || base.name,
@@ -114,6 +159,32 @@ function normalizeTemplate(
       fontFamily: template?.theme?.fontFamily || base.theme.fontFamily,
       borderRadius: template?.theme?.borderRadius || base.theme.borderRadius,
     },
+    content: {
+      featuredProductsEyebrow:
+        templateContent?.featuredProductsEyebrow?.trim() ||
+        fallbackContent.featuredProductsEyebrow,
+      featuredProductsTitle:
+        templateContent?.featuredProductsTitle?.trim() ||
+        fallbackContent.featuredProductsTitle,
+      categoriesEyebrow:
+        templateContent?.categoriesEyebrow?.trim() ||
+        fallbackContent.categoriesEyebrow,
+      categoriesFeatures: templateContent?.categoriesFeatures?.length
+        ? templateContent.categoriesFeatures
+        : fallbackContent.categoriesFeatures,
+      testimonialsEyebrow:
+        templateContent?.testimonialsEyebrow?.trim() ||
+        fallbackContent.testimonialsEyebrow,
+      testimonialsTitle:
+        templateContent?.testimonialsTitle?.trim() ||
+        fallbackContent.testimonialsTitle,
+      newsletterTitle:
+        templateContent?.newsletterTitle?.trim() ||
+        fallbackContent.newsletterTitle,
+      faqEyebrow:
+        templateContent?.faqEyebrow?.trim() || fallbackContent.faqEyebrow,
+      faqTitle: templateContent?.faqTitle?.trim() || fallbackContent.faqTitle,
+    },
     layout: {
       templateStyle:
         template?.layout?.templateStyle || base.layout.templateStyle,
@@ -128,8 +199,7 @@ function normalizeTemplate(
 
 export function CustomTemplateBuilder() {
   const activeStoreId = useStoreBuilder((state) => state.activeStoreId);
-  const { data: storeResponse } = useStore(activeStoreId || "");
-  const store = storeResponse?.data;
+  const { data: { data: store = {} } = {} } = useStore(activeStoreId || "");
   const saveTemplate = useUpdateCustomTemplate(activeStoreId || "");
   const [template, setTemplate] = useState<CustomTemplateConfig | null>(null);
   const [draggingSection, setDraggingSection] = useState<HomeSection | null>(
@@ -291,6 +361,224 @@ export function CustomTemplateBuilder() {
                   })
                 }
               />
+            </div>
+          </div>
+
+          <div className="space-y-4 rounded-3xl border border-slate-200 bg-slate-50 p-4">
+            <div>
+              <h4 className="text-sm font-semibold text-slate-950">
+                Section copy
+              </h4>
+              <p className="text-xs text-slate-500">
+                Edit the predefined text that appears inside the custom
+                template.
+              </p>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2 md:col-span-2">
+                <label className="block text-sm font-medium text-slate-700">
+                  Featured products eyebrow
+                </label>
+                <Input
+                  value={template.content?.featuredProductsEyebrow ?? ""}
+                  onChange={(event) =>
+                    setTemplate({
+                      ...template,
+                      content: {
+                        ...(template.content ?? buildDefaultContent()),
+                        featuredProductsEyebrow: event.target.value,
+                      },
+                    })
+                  }
+                />
+              </div>
+              <div className="space-y-2 md:col-span-2">
+                <label className="block text-sm font-medium text-slate-700">
+                  Featured products title
+                </label>
+                <Textarea
+                  rows={3}
+                  value={template.content?.featuredProductsTitle ?? ""}
+                  onChange={(event) =>
+                    setTemplate({
+                      ...template,
+                      content: {
+                        ...(template.content ?? buildDefaultContent()),
+                        featuredProductsTitle: event.target.value,
+                      },
+                    })
+                  }
+                />
+              </div>
+              <div className="space-y-2 md:col-span-2">
+                <label className="block text-sm font-medium text-slate-700">
+                  Categories eyebrow
+                </label>
+                <Input
+                  value={template.content?.categoriesEyebrow ?? ""}
+                  onChange={(event) =>
+                    setTemplate({
+                      ...template,
+                      content: {
+                        ...(template.content ?? buildDefaultContent()),
+                        categoriesEyebrow: event.target.value,
+                      },
+                    })
+                  }
+                />
+              </div>
+              {(
+                (
+                  template.content?.categoriesFeatures ??
+                  buildDefaultContent().categoriesFeatures
+                ).slice(0, 4) as TemplateFeature[]
+              ).map((feature, index) => (
+                <div
+                  key={`${feature.title}-${index}`}
+                  className="space-y-2 md:col-span-2 rounded-2xl border border-slate-200 bg-white p-3"
+                >
+                  <div className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+                    Category feature {index + 1}
+                  </div>
+                  <label className="block text-sm font-medium text-slate-700">
+                    Title
+                  </label>
+                  <Input
+                    value={feature.title}
+                    onChange={(event) => {
+                      const categoriesFeatures = [
+                        ...(template.content?.categoriesFeatures ??
+                          buildDefaultContent().categoriesFeatures),
+                      ];
+                      categoriesFeatures[index] = {
+                        ...categoriesFeatures[index],
+                        title: event.target.value,
+                      };
+
+                      setTemplate({
+                        ...template,
+                        content: {
+                          ...(template.content ?? buildDefaultContent()),
+                          categoriesFeatures,
+                        },
+                      });
+                    }}
+                  />
+                  <label className="block text-sm font-medium text-slate-700">
+                    Description
+                  </label>
+                  <Textarea
+                    rows={3}
+                    value={feature.description}
+                    onChange={(event) => {
+                      const categoriesFeatures = [
+                        ...(template.content?.categoriesFeatures ??
+                          buildDefaultContent().categoriesFeatures),
+                      ];
+                      categoriesFeatures[index] = {
+                        ...categoriesFeatures[index],
+                        description: event.target.value,
+                      };
+
+                      setTemplate({
+                        ...template,
+                        content: {
+                          ...(template.content ?? buildDefaultContent()),
+                          categoriesFeatures,
+                        },
+                      });
+                    }}
+                  />
+                </div>
+              ))}
+              <div className="space-y-2 md:col-span-2">
+                <label className="block text-sm font-medium text-slate-700">
+                  Testimonials eyebrow
+                </label>
+                <Input
+                  value={template.content?.testimonialsEyebrow ?? ""}
+                  onChange={(event) =>
+                    setTemplate({
+                      ...template,
+                      content: {
+                        ...(template.content ?? buildDefaultContent()),
+                        testimonialsEyebrow: event.target.value,
+                      },
+                    })
+                  }
+                />
+              </div>
+              <div className="space-y-2 md:col-span-2">
+                <label className="block text-sm font-medium text-slate-700">
+                  Testimonials title
+                </label>
+                <Textarea
+                  rows={2}
+                  value={template.content?.testimonialsTitle ?? ""}
+                  onChange={(event) =>
+                    setTemplate({
+                      ...template,
+                      content: {
+                        ...(template.content ?? buildDefaultContent()),
+                        testimonialsTitle: event.target.value,
+                      },
+                    })
+                  }
+                />
+              </div>
+              <div className="space-y-2 md:col-span-2">
+                <label className="block text-sm font-medium text-slate-700">
+                  Newsletter title
+                </label>
+                <Input
+                  value={template.content?.newsletterTitle ?? ""}
+                  onChange={(event) =>
+                    setTemplate({
+                      ...template,
+                      content: {
+                        ...(template.content ?? buildDefaultContent()),
+                        newsletterTitle: event.target.value,
+                      },
+                    })
+                  }
+                />
+              </div>
+              <div className="space-y-2 md:col-span-2">
+                <label className="block text-sm font-medium text-slate-700">
+                  FAQ eyebrow
+                </label>
+                <Input
+                  value={template.content?.faqEyebrow ?? ""}
+                  onChange={(event) =>
+                    setTemplate({
+                      ...template,
+                      content: {
+                        ...(template.content ?? buildDefaultContent()),
+                        faqEyebrow: event.target.value,
+                      },
+                    })
+                  }
+                />
+              </div>
+              <div className="space-y-2 md:col-span-2">
+                <label className="block text-sm font-medium text-slate-700">
+                  FAQ title
+                </label>
+                <Textarea
+                  rows={2}
+                  value={template.content?.faqTitle ?? ""}
+                  onChange={(event) =>
+                    setTemplate({
+                      ...template,
+                      content: {
+                        ...(template.content ?? buildDefaultContent()),
+                        faqTitle: event.target.value,
+                      },
+                    })
+                  }
+                />
+              </div>
             </div>
           </div>
 

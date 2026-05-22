@@ -11,6 +11,7 @@ import {
   loginMerchant,
   logoutMerchant,
   registerMerchant,
+  updateStoreContent,
   updateStoreCustomTemplate,
   updateStoreHero,
   updateStoreProduct,
@@ -23,6 +24,7 @@ import { queryKeys } from "./query-keys";
 import { useStoreBuilder } from "@/store/store-builder";
 import {
   CustomTemplateConfig,
+  CustomTemplateContent,
   Hero,
   ProductDto,
   StoreStatus,
@@ -92,7 +94,7 @@ export function useGenerateStore() {
     },
     onSuccess: async () => {
       toast.success("Store generation started.. This may take a few seconds.");
-      await queryClient.invalidateQueries({ queryKey: queryKeys.stores });
+      // await queryClient.invalidateQueries({ queryKey: queryKeys.stores });
     },
   });
 }
@@ -166,6 +168,30 @@ export function useUpdateCustomTemplate(storeId: string) {
     },
     onSuccess: async () => {
       toast.success("Custom template saved successfully");
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.store(storeId) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.stores }),
+      ]);
+    },
+  });
+}
+
+export function useUpdateContent(storeId: string) {
+  const queryClient = useQueryClient();
+  const token = useAuthStore((state) => state.token);
+  const accessToken = token ?? "";
+  return useMutation({
+    mutationFn: async (content: CustomTemplateContent) => {
+      if (!accessToken) {
+        throw new Error("Token is required to update store content");
+      }
+      if (!storeId) {
+        throw new Error("Store ID is required to update store content");
+      }
+      await updateStoreContent(accessToken, storeId, content);
+    },
+    onSuccess: async () => {
+      toast.success("Store content updated successfully");
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.store(storeId) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.stores }),

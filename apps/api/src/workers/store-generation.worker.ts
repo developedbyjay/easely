@@ -10,7 +10,6 @@ import { generateProductsFromPrompt } from "@services/product.blueprint";
 import { Types } from "mongoose";
 import { getRedisConnection } from "@utils/queue-config";
 
-
 interface StoreGenerationJob {
   merchantId: string;
   prompt: string;
@@ -22,7 +21,7 @@ export const createStoreGenerationWorker = () => {
     "store-generation",
     async (job: Job<StoreGenerationJob>) => {
       const { merchantId, prompt, jobId } = job.data;
- 
+
       try {
         // Update job status to running
         const generationJob = await GenerationJobModel.findById(jobId);
@@ -62,6 +61,7 @@ export const createStoreGenerationWorker = () => {
           tone: blueprint.tone,
           targetAudience: blueprint.targetAudience,
           templateKey: blueprint.templateKey,
+          content: blueprint.content,
           hero: blueprint.hero,
           theme: blueprint.theme,
           layout: blueprint.layout,
@@ -144,4 +144,3 @@ export const createStoreGenerationWorker = () => {
 
   return worker;
 };
-
