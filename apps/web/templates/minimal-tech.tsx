@@ -6,6 +6,11 @@ import {
   resolveCardStyle,
 } from "./shared";
 
+const techShell = {
+  background:
+    "radial-gradient(circle at top left, color-mix(in srgb, var(--accent) 20%, transparent), transparent 34%), linear-gradient(180deg, color-mix(in srgb, var(--primary) 32%, #020617), #020617)",
+};
+
 export function MinimalTechTemplate({ store, products }: StorefrontProps) {
   const themeStyle = getThemeStyle(store.theme);
   const sections = store.layout?.sections ?? [];
@@ -16,8 +21,7 @@ export function MinimalTechTemplate({ store, products }: StorefrontProps) {
       className="min-h-screen text-white"
       style={{
         ...themeStyle,
-        background:
-          "linear-gradient(180deg, color-mix(in srgb, var(--primary) 30%, #020617), #020617)",
+        background: techShell.background,
       }}
     >
       {sections.includes("hero") ? (
@@ -30,7 +34,7 @@ export function MinimalTechTemplate({ store, products }: StorefrontProps) {
             }}
           />
           <div className="relative mx-auto max-w-7xl px-6 py-20 lg:py-28">
-            <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+            <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
               <div>
                 <div
                   className="mb-5 inline-flex rounded-full border bg-white/10 px-4 py-2 text-xs uppercase tracking-[0.24em]"
@@ -39,7 +43,7 @@ export function MinimalTechTemplate({ store, products }: StorefrontProps) {
                     color: "var(--accent)",
                   }}
                 >
-                  Built for modern tech retail
+                  Systems-first storefront
                 </div>
                 <h1 className="max-w-4xl text-5xl font-semibold leading-tight tracking-tight md:text-7xl">
                   {store.hero.title}
@@ -71,7 +75,10 @@ export function MinimalTechTemplate({ store, products }: StorefrontProps) {
                         "linear-gradient(180deg, color-mix(in srgb, var(--secondary) 20%, #1e293b), #0f172a)",
                     }}
                   />
-                  <div className="mt-4 text-base font-semibold">
+                  <div className="mt-4 text-xs uppercase tracking-[0.24em] text-white/45">
+                    Benchmark A
+                  </div>
+                  <div className="mt-2 text-base font-semibold">
                     Clean comparison zones
                   </div>
                 </div>
@@ -90,7 +97,10 @@ export function MinimalTechTemplate({ store, products }: StorefrontProps) {
                         "linear-gradient(180deg, var(--accent), var(--primary))",
                     }}
                   />
-                  <div className="mt-4 text-base font-semibold text-cyan-50">
+                  <div className="mt-4 text-xs uppercase tracking-[0.24em] text-cyan-50/70">
+                    Benchmark B
+                  </div>
+                  <div className="mt-2 text-base font-semibold text-cyan-50">
                     High-clarity merchandising
                   </div>
                 </div>

@@ -2,7 +2,12 @@
 import { RequestHandler } from "express";
 import { StoreModel } from "@models/store.model";
 import { AppError, catchAsync } from "@utils/helpers";
-import { Hero, TemplateKey, Theme } from "@autostore/shared-types";
+import {
+  CustomTemplateConfig,
+  Hero,
+  TemplateKey,
+  Theme,
+} from "@autostore/shared-types";
 
 const updateStoreTheme: RequestHandler = catchAsync(async (req, res, next) => {
   const { storeId } = req.params;
@@ -83,6 +88,45 @@ const updateStoreTemplate: RequestHandler = catchAsync(
   },
 );
 
+const updateStoreCustomTemplate: RequestHandler = catchAsync(
+  async (req, res, next) => {
+    const { storeId } = req.params;
+    const { merchantId } = req;
+    const { customTemplate } = req.body as {
+      customTemplate: CustomTemplateConfig;
+    };
+
+    const normalizedCustomTemplate: CustomTemplateConfig = {
+      ...customTemplate,
+      layout: {
+        ...customTemplate.layout,
+        templateStyle: customTemplate.layout.templateStyle ?? "editorial",
+      },
+    };
+
+    const updated = await StoreModel.findOneAndUpdate(
+      { _id: storeId, merchantId },
+      {
+        templateKey: "custom",
+        customTemplate: normalizedCustomTemplate,
+        hero: normalizedCustomTemplate.hero,
+        theme: normalizedCustomTemplate.theme,
+        layout: normalizedCustomTemplate.layout,
+      },
+      { returnDocument: "after" },
+    );
+
+    if (!updated) {
+      return next(new AppError("Store not found", 404));
+    }
+
+    res.status(200).json({
+      status: "success",
+      data: updated,
+    });
+  },
+);
+
 const changeStoreStatus: RequestHandler = catchAsync(async (req, res, next) => {
   const { storeId } = req.params;
   const { merchantId } = req;
@@ -114,5 +158,6 @@ export {
   updateStoreTheme,
   updateStoreHero,
   updateStoreTemplate,
+  updateStoreCustomTemplate,
   changeStoreStatus,
 };

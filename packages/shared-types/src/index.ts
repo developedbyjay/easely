@@ -42,7 +42,22 @@ export type TemplateKey =
   | "beauty-modern"
   | "minimal-tech"
   | "organic-grocery"
-  | "home-furniture";
+  | "home-furniture"
+  | "custom";
+
+export type TemplateStyle = "editorial" | "split" | "gallery";
+
+export type CustomTemplateConfig = {
+  name: string;
+  description: string;
+  hero: Hero;
+  theme: Theme;
+  layout: {
+    templateStyle: TemplateStyle;
+    sections: HomeSection[];
+    productCardStyle: ProductCardStyle;
+  };
+};
 
 export type HomeSection =
   | "hero"
@@ -133,13 +148,15 @@ export interface StoreBlueprint {
   category: string;
   tone: string;
   targetAudience: string;
-  templateKey: string;
+  templateKey: TemplateKey;
+  customTemplate?: CustomTemplateConfig;
   status: StoreStatus;
   hero: Hero;
 
   theme: Theme;
 
   layout: {
+    templateStyle?: TemplateStyle;
     sections: string[];
     productCardStyle: string;
   };

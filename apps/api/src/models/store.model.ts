@@ -7,13 +7,42 @@ export interface IStore extends StoreBlueprint {
 
 const StoreSchema = new Schema<IStore>(
   {
-    merchantId: { type: Schema.Types.ObjectId, ref: "Merchant", required: true },
+    merchantId: {
+      type: Schema.Types.ObjectId,
+      ref: "Merchant",
+      required: true,
+    },
     businessName: { type: String, required: true },
     slug: { type: String, required: true, unique: true },
     category: { type: String, required: true },
     tone: { type: String, required: true },
     targetAudience: { type: String, required: true },
     templateKey: { type: String, required: true },
+    customTemplate: {
+      name: { type: String },
+      description: { type: String },
+      hero: {
+        title: { type: String },
+        subtitle: { type: String },
+        ctaText: { type: String },
+      },
+      theme: {
+        primaryColor: { type: String },
+        secondaryColor: { type: String },
+        accentColor: { type: String },
+        fontFamily: { type: String },
+        borderRadius: { type: String },
+      },
+      layout: {
+        templateStyle: {
+          type: String,
+          enum: ["editorial", "split", "gallery"],
+          default: "editorial",
+        },
+        sections: [{ type: String }],
+        productCardStyle: { type: String },
+      },
+    },
     status: {
       type: String,
       enum: ["draft", "published"],

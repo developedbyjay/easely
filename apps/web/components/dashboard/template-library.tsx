@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { LayoutTemplate } from "lucide-react";
 import { Card } from "../ui";
 import { templates } from "@/lib/utils";
@@ -8,6 +9,7 @@ import { useStore } from "@/hooks/use-queries";
 import { useUpdateTemplate } from "@/hooks/use-mutation";
 
 export function TemplateLibrary() {
+  const router = useRouter();
   const activeStoreId = useStoreBuilder((s) => s.activeStoreId);
   const { data: { data } = {} } = useStore(activeStoreId || "");
   const updateTemplate = useUpdateTemplate(activeStoreId || "");
@@ -34,7 +36,14 @@ export function TemplateLibrary() {
         {templates.map((template) => (
           <button
             key={template.key}
-            onClick={() => updateTemplate.mutate(template.key)}
+            onClick={() => {
+              if (template.key === "custom") {
+                router.push("/dashboard/custom-template");
+                return;
+              }
+
+              updateTemplate.mutate(template.key);
+            }}
             className={` overflow-hidden rounded-3xl border text-left transition hover:-translate-y-0.5 ${data.templateKey === template.key ? "border-slate-950" : "border-slate-200"}`}
           >
             <div className={`h-36 bg-linear-to-br ${template.gradient}`} />

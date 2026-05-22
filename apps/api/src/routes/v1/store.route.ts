@@ -6,6 +6,7 @@ import {
   changeStoreStatus,
   generateStoreWithProduct,
   updateStoreHero,
+  updateStoreCustomTemplate,
   updateStoreTemplate,
   updateStoreTheme,
   deleteMerchantStore,
@@ -127,10 +128,78 @@ router.patch(
       "minimal-tech",
       "organic-grocery",
       "home-furniture",
+      "custom",
     ])
     .withMessage("Invalid template key"),
   validationError,
   updateStoreTemplate,
+);
+
+router.patch(
+  "/:storeId/custom-template",
+  authenticate,
+  param("storeId").isMongoId().withMessage("Invalid store ID"),
+  body("customTemplate").isObject().withMessage("Custom template is required"),
+  body("customTemplate.name")
+    .isString()
+    .trim()
+    .notEmpty()
+    .withMessage("Template name is required"),
+  body("customTemplate.description")
+    .isString()
+    .trim()
+    .notEmpty()
+    .withMessage("Template description is required"),
+  body("customTemplate.hero.title")
+    .isString()
+    .trim()
+    .notEmpty()
+    .withMessage("Hero title is required"),
+  body("customTemplate.hero.subtitle")
+    .isString()
+    .trim()
+    .notEmpty()
+    .withMessage("Hero subtitle is required"),
+  body("customTemplate.hero.ctaText")
+    .isString()
+    .trim()
+    .notEmpty()
+    .withMessage("Hero CTA text is required"),
+  body("customTemplate.theme.primaryColor")
+    .isString()
+    .trim()
+    .notEmpty()
+    .withMessage("Primary color is required"),
+  body("customTemplate.theme.secondaryColor")
+    .isString()
+    .trim()
+    .notEmpty()
+    .withMessage("Secondary color is required"),
+  body("customTemplate.theme.accentColor")
+    .isString()
+    .trim()
+    .notEmpty()
+    .withMessage("Accent color is required"),
+  body("customTemplate.theme.fontFamily")
+    .isString()
+    .trim()
+    .notEmpty()
+    .withMessage("Font family is required"),
+  body("customTemplate.theme.borderRadius")
+    .isIn(["sm", "md", "lg"])
+    .withMessage("Border radius must be one of: sm, md, lg"),
+  body("customTemplate.layout.sections")
+    .isArray({ min: 1 })
+    .withMessage("At least one section is required"),
+  body("customTemplate.layout.templateStyle")
+    .optional()
+    .isIn(["editorial", "split", "gallery"])
+    .withMessage("Invalid template style"),
+  body("customTemplate.layout.productCardStyle")
+    .isIn(["minimal", "classic", "premium"])
+    .withMessage("Invalid product card style"),
+  validationError,
+  updateStoreCustomTemplate,
 );
 
 // Create a new store with product generation based on a prompt

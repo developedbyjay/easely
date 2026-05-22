@@ -7,6 +7,11 @@ import {
   TestimonialCards,
 } from "./shared";
 
+const beautyShell = {
+  background:
+    "linear-gradient(180deg, color-mix(in srgb, var(--secondary) 16%, white), #fff 52%, color-mix(in srgb, var(--primary) 14%, white))",
+};
+
 export function BeautyModernTemplate({ store, products }: StorefrontProps) {
   const themeStyle = getThemeStyle(store.theme);
   const sections = store.layout?.sections ?? [];
@@ -17,8 +22,7 @@ export function BeautyModernTemplate({ store, products }: StorefrontProps) {
       className="min-h-screen text-slate-900"
       style={{
         ...themeStyle,
-        background:
-          "linear-gradient(180deg, color-mix(in srgb, var(--secondary) 18%, white), #fff, color-mix(in srgb, var(--primary) 18%, white))",
+        background: beautyShell.background,
       }}
     >
       {sections.includes("hero") ? (
@@ -30,13 +34,13 @@ export function BeautyModernTemplate({ store, products }: StorefrontProps) {
                 "radial-gradient(circle at top left, color-mix(in srgb, var(--accent) 30%, transparent), transparent 42%), radial-gradient(circle at bottom right, color-mix(in srgb, var(--secondary) 30%, transparent), transparent 45%)",
             }}
           />
-          <div className="relative mx-auto grid max-w-7xl gap-10 px-6 py-20 lg:grid-cols-[1.05fr_0.95fr] lg:py-28">
+          <div className="relative mx-auto grid max-w-7xl gap-12 px-6 py-20 lg:grid-cols-[0.95fr_1.05fr] lg:py-28">
             <div className="flex flex-col justify-center">
               <div
                 className="mb-5 inline-flex w-fit rounded-full border bg-white/90 px-4 py-2 text-xs uppercase tracking-[0.25em]"
                 style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
               >
-                Glow ritual
+                Beauty ritual
               </div>
               <h1 className="max-w-3xl text-5xl font-semibold leading-tight tracking-tight md:text-7xl">
                 {store.hero.title}
@@ -74,38 +78,41 @@ export function BeautyModernTemplate({ store, products }: StorefrontProps) {
                   className="h-96 rounded-[calc(var(--radius)+0.25rem)]"
                   style={{
                     background:
-                      "linear-gradient(180deg, color-mix(in srgb, var(--secondary) 40%, white), color-mix(in srgb, var(--primary) 55%, white))",
+                      "radial-gradient(circle at top, color-mix(in srgb, var(--accent) 24%, white), transparent 34%), linear-gradient(180deg, color-mix(in srgb, var(--secondary) 38%, white), color-mix(in srgb, var(--primary) 45%, white))",
                   }}
                 />
-                <div className="mt-5 text-lg font-semibold">
+                <div className="mt-5 text-xs uppercase tracking-[0.22em] text-slate-400">
+                  Skin story
+                </div>
+                <div className="mt-2 text-lg font-semibold">
                   Soft luxury presentation
                 </div>
                 <div className="mt-2 text-sm text-slate-500">
-                  High-whitespace design with an editorial beauty feel.
+                  High-whitespace editorial framing for beauty and fragrance.
                 </div>
               </div>
               <div
-                className="mt-10 rounded-[calc(var(--radius)+0.75rem)] p-6 text-white"
+                className="mt-10 rounded-[calc(var(--radius)+0.75rem)] border border-white/60 p-6 text-white"
                 style={{
                   background:
-                    "linear-gradient(180deg, color-mix(in srgb, var(--primary) 35%, #111), #111)",
-                  boxShadow:
-                    "0 30px 80px -30px color-mix(in srgb, var(--secondary) 35%, transparent)",
+                    "linear-gradient(180deg, color-mix(in srgb, var(--primary) 28%, #111), #0f172a)",
                 }}
               >
                 <div
                   className="h-72 rounded-[calc(var(--radius)+0.25rem)]"
                   style={{
                     background:
-                      "linear-gradient(180deg, var(--primary), var(--secondary))",
+                      "linear-gradient(180deg, var(--primary), var(--accent))",
                   }}
                 />
-                <div className="mt-5 text-lg font-semibold">
+                <div className="mt-5 text-xs uppercase tracking-[0.22em] text-white/50">
+                  Routine stack
+                </div>
+                <div className="mt-2 text-lg font-semibold">
                   Routine-first merchandising
                 </div>
                 <div className="mt-2 text-sm text-white/65">
-                  Perfect for skincare, cosmetics, and premium fragrance
-                  catalogs.
+                  Perfect for skincare, cosmetics, and premium fragrance.
                 </div>
               </div>
             </div>
@@ -132,6 +139,14 @@ export function BeautyModernTemplate({ store, products }: StorefrontProps) {
 
       {sections.includes("categories") ? (
         <section className="mx-auto max-w-7xl px-6 py-12">
+          <div className="mb-6">
+            <div className="text-sm uppercase tracking-[0.2em] text-pink-500">
+              Treatment zones
+            </div>
+            <h2 className="mt-2 text-3xl font-semibold">
+              Soft-focus blocks for skin-first storytelling
+            </h2>
+          </div>
           <div className="grid gap-6 lg:grid-cols-3">
             {[
               "Hydration-focused formulas and skin barrier support.",

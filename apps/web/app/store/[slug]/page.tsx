@@ -15,6 +15,6 @@ export default async function StorefrontPage({
   if (!StoreProducts) return notFound();
 
   const templateKey = StoreData.templateKey as TemplateKey;
-  const Template = templateRegistry[templateKey];
+  const Template = templateRegistry[templateKey] ?? templateRegistry.custom;
   return <Template store={StoreData} products={StoreProducts} />;
 }

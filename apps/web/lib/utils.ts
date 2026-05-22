@@ -70,6 +70,13 @@ export const templates: Array<{
     description: "Warm, spacious catalog layout for elevated interior brands.",
     gradient: "from-amber-950 via-stone-700 to-orange-200",
   },
+  {
+    key: "custom",
+    title: "Custom Template",
+    description:
+      "Open the builder and create a store-specific template from scratch.",
+    gradient: "from-slate-950 via-slate-700 to-emerald-400",
+  },
 ];
 
 export const fontFamilyOptions = [
@@ -172,7 +179,6 @@ export const fontFamilyOptions = [
   { label: "Monoton", value: "Monoton, display" },
   { label: "Bungee", value: "Bungee, display" },
 ];
-
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));

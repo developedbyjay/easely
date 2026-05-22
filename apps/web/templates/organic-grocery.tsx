@@ -7,6 +7,11 @@ import {
   TestimonialCards,
 } from "./shared";
 
+const groceryShell = {
+  background:
+    "linear-gradient(180deg, color-mix(in srgb, var(--secondary) 24%, #f7fff6), #ffffff 60%, color-mix(in srgb, var(--primary) 10%, #f8fff7))",
+};
+
 export function OrganicGroceryTemplate({ store, products }: StorefrontProps) {
   const themeStyle = getThemeStyle(store.theme);
   const sections = store.layout?.sections ?? [];
@@ -17,8 +22,7 @@ export function OrganicGroceryTemplate({ store, products }: StorefrontProps) {
       className="min-h-screen text-slate-900"
       style={{
         ...themeStyle,
-        background:
-          "linear-gradient(180deg, color-mix(in srgb, var(--secondary) 20%, #f7fff6), #ffffff)",
+        background: groceryShell.background,
       }}
     >
       {sections.includes("hero") ? (
@@ -30,7 +34,7 @@ export function OrganicGroceryTemplate({ store, products }: StorefrontProps) {
                 "radial-gradient(circle at top left, color-mix(in srgb, var(--primary) 25%, transparent), transparent 30%), radial-gradient(circle at bottom right, color-mix(in srgb, var(--accent) 25%, transparent), transparent 35%)",
             }}
           />
-          <div className="relative mx-auto grid max-w-7xl gap-10 px-6 py-20 lg:grid-cols-[1fr_1fr] lg:items-center lg:py-28">
+          <div className="relative mx-auto grid max-w-7xl gap-10 px-6 py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-28">
             <div>
               <div
                 className="mb-5 inline-flex rounded-full border bg-white/80 px-4 py-2 text-xs uppercase tracking-[0.22em]"
@@ -39,7 +43,7 @@ export function OrganicGroceryTemplate({ store, products }: StorefrontProps) {
                   color: "var(--primary)",
                 }}
               >
-                Fresh. Clean. Curated.
+                Fresh market editorial
               </div>
               <h1 className="max-w-3xl text-5xl font-semibold leading-tight tracking-tight md:text-7xl">
                 {store.hero.title}
@@ -66,23 +70,26 @@ export function OrganicGroceryTemplate({ store, products }: StorefrontProps) {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <div className="rounded-[calc(var(--radius)+0.75rem)] bg-white p-5">
+              <div className="rounded-[calc(var(--radius)+0.75rem)] border border-white bg-white p-5 shadow-[0_24px_60px_-34px_rgba(22,101,52,0.25)]">
                 <div
                   className="h-72 rounded-[calc(var(--radius)+0.2rem)]"
                   style={{
                     background:
-                      "linear-gradient(180deg, color-mix(in srgb, var(--secondary) 35%, white), color-mix(in srgb, var(--primary) 40%, white))",
+                      "radial-gradient(circle at top, color-mix(in srgb, var(--primary) 18%, white), transparent 34%), linear-gradient(180deg, color-mix(in srgb, var(--secondary) 35%, white), color-mix(in srgb, var(--primary) 40%, white))",
                   }}
                 />
-                <div className="mt-4 text-lg font-semibold">
+                <div className="mt-4 text-xs uppercase tracking-[0.22em] text-emerald-600">
+                  Pantry card
+                </div>
+                <div className="mt-2 text-lg font-semibold">
                   Produce-first design
                 </div>
               </div>
               <div
-                className="mt-10 rounded-[calc(var(--radius)+0.75rem)] p-5 text-white"
+                className="mt-10 rounded-[calc(var(--radius)+0.75rem)] border border-emerald-950/10 p-5 text-white shadow-[0_24px_60px_-34px_rgba(22,101,52,0.35)]"
                 style={{
                   background:
-                    "linear-gradient(180deg, color-mix(in srgb, var(--primary) 50%, #0f172a), #0f172a)",
+                    "linear-gradient(180deg, color-mix(in srgb, var(--primary) 52%, #0f172a), #0f172a)",
                 }}
               >
                 <div
@@ -92,7 +99,10 @@ export function OrganicGroceryTemplate({ store, products }: StorefrontProps) {
                       "linear-gradient(180deg, var(--primary), var(--accent))",
                   }}
                 />
-                <div className="mt-4 text-lg font-semibold">
+                <div className="mt-4 text-xs uppercase tracking-[0.22em] text-white/55">
+                  Weekly basket
+                </div>
+                <div className="mt-2 text-lg font-semibold">
                   Wellness and pantry storytelling
                 </div>
               </div>
@@ -103,6 +113,14 @@ export function OrganicGroceryTemplate({ store, products }: StorefrontProps) {
 
       {sections.includes("categories") ? (
         <section className="mx-auto max-w-7xl px-6 py-12">
+          <div className="mb-6">
+            <div className="text-sm uppercase tracking-[0.2em] text-emerald-600">
+              Fresh categories
+            </div>
+            <h2 className="mt-2 text-3xl font-semibold">
+              A lighter grid built for grocery browsing
+            </h2>
+          </div>
           <div className="grid gap-4 md:grid-cols-4">
             {[
               "Seasonal produce",

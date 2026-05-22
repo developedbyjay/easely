@@ -8,6 +8,11 @@ import {
   TestimonialCards,
 } from "./shared";
 
+const furnitureShell = {
+  background:
+    "linear-gradient(180deg, color-mix(in srgb, var(--secondary) 22%, #faf7f2), #fff 58%, color-mix(in srgb, var(--primary) 16%, #f5efe7))",
+};
+
 export function HomeFurnitureTemplate({ store, products }: StorefrontProps) {
   const themeStyle = getThemeStyle(store.theme);
   const sections = store.layout?.sections ?? [];
@@ -18,8 +23,7 @@ export function HomeFurnitureTemplate({ store, products }: StorefrontProps) {
       className="min-h-screen text-stone-900"
       style={{
         ...themeStyle,
-        background:
-          "linear-gradient(180deg, color-mix(in srgb, var(--secondary) 20%, #faf7f2), #fff, color-mix(in srgb, var(--primary) 20%, #f5efe7))",
+        background: furnitureShell.background,
       }}
     >
       {sections.includes("hero") ? (
@@ -31,7 +35,7 @@ export function HomeFurnitureTemplate({ store, products }: StorefrontProps) {
                 "radial-gradient(circle at top right, color-mix(in srgb, var(--secondary) 30%, transparent), transparent 32%), radial-gradient(circle at bottom left, color-mix(in srgb, var(--primary) 25%, transparent), transparent 35%)",
             }}
           />
-          <div className="relative mx-auto grid max-w-7xl gap-10 px-6 py-20 lg:grid-cols-[1fr_1fr] lg:items-center lg:py-28">
+          <div className="relative mx-auto grid max-w-7xl gap-10 px-6 py-20 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:py-28">
             <div>
               <div
                 className="mb-5 inline-flex rounded-full border bg-white/80 px-4 py-2 text-xs uppercase tracking-[0.22em]"
@@ -40,7 +44,7 @@ export function HomeFurnitureTemplate({ store, products }: StorefrontProps) {
                   color: "var(--secondary)",
                 }}
               >
-                Warm modern interiors
+                Room story editorial
               </div>
               <h1 className="max-w-4xl text-5xl font-semibold leading-tight tracking-tight md:text-7xl">
                 {store.hero.title}
@@ -67,23 +71,26 @@ export function HomeFurnitureTemplate({ store, products }: StorefrontProps) {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <div className="rounded-[calc(var(--radius)+0.75rem)] bg-white p-5">
+              <div className="rounded-[calc(var(--radius)+0.75rem)] border border-white bg-white p-5 shadow-[0_24px_60px_-34px_rgba(68,52,38,0.22)]">
                 <div
                   className="h-80 rounded-[calc(var(--radius)+0.2rem)]"
                   style={{
                     background:
-                      "linear-gradient(180deg, color-mix(in srgb, var(--secondary) 40%, white), color-mix(in srgb, var(--primary) 45%, white))",
+                      "linear-gradient(180deg, color-mix(in srgb, var(--secondary) 35%, white), color-mix(in srgb, var(--primary) 45%, white))",
                   }}
                 />
-                <div className="mt-4 text-lg font-semibold">
+                <div className="mt-4 text-xs uppercase tracking-[0.22em] text-stone-400">
+                  Living zone
+                </div>
+                <div className="mt-2 text-lg font-semibold">
                   Spacious, lifestyle-led layout
                 </div>
               </div>
               <div
-                className="mt-10 rounded-[calc(var(--radius)+0.75rem)] p-5 text-white"
+                className="mt-10 rounded-[calc(var(--radius)+0.75rem)] border border-stone-900/10 p-5 text-white shadow-[0_24px_60px_-34px_rgba(68,52,38,0.3)]"
                 style={{
                   background:
-                    "linear-gradient(180deg, color-mix(in srgb, var(--primary) 45%, #111), #111)",
+                    "linear-gradient(180deg, color-mix(in srgb, var(--primary) 42%, #111), #111)",
                 }}
               >
                 <div
@@ -93,7 +100,10 @@ export function HomeFurnitureTemplate({ store, products }: StorefrontProps) {
                       "linear-gradient(180deg, var(--primary), var(--accent))",
                   }}
                 />
-                <div className="mt-4 text-lg font-semibold">
+                <div className="mt-4 text-xs uppercase tracking-[0.22em] text-white/55">
+                  Material palette
+                </div>
+                <div className="mt-2 text-lg font-semibold">
                   Built for premium furniture catalogs
                 </div>
               </div>
@@ -110,6 +120,14 @@ export function HomeFurnitureTemplate({ store, products }: StorefrontProps) {
 
       {sections.includes("featuredProducts") ? (
         <section className="mx-auto max-w-7xl px-6 py-12">
+          <div className="mb-8">
+            <div className="text-sm uppercase tracking-[0.2em] text-stone-500">
+              Featured collection
+            </div>
+            <h2 className="mt-2 text-3xl font-semibold">
+              Timeless forms for better everyday spaces
+            </h2>
+          </div>
           <div className="mb-8">
             <div
               className="text-sm uppercase tracking-[0.2em]"

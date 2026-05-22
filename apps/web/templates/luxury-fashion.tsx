@@ -7,6 +7,11 @@ import {
   SocialProofStrip,
 } from "./shared";
 
+const luxuryShell = {
+  background:
+    "linear-gradient(180deg, color-mix(in srgb, var(--primary) 36%, #050505), #050505 58%, color-mix(in srgb, var(--secondary) 18%, #050505))",
+};
+
 export function LuxuryFashionTemplate({ store, products }: StorefrontProps) {
   const themeStyle = getThemeStyle(store.theme);
   const sections = store.layout?.sections ?? [];
@@ -17,8 +22,7 @@ export function LuxuryFashionTemplate({ store, products }: StorefrontProps) {
       className="min-h-screen text-white"
       style={{
         ...themeStyle,
-        background:
-          "linear-gradient(180deg, color-mix(in srgb, var(--primary) 35%, #0f0f10), #0f0f10)",
+        background: luxuryShell.background,
       }}
     >
       {sections.includes("hero") ? (
@@ -30,13 +34,13 @@ export function LuxuryFashionTemplate({ store, products }: StorefrontProps) {
                 "radial-gradient(circle at top right, color-mix(in srgb, var(--accent) 25%, transparent), transparent 35%), radial-gradient(circle at left, color-mix(in srgb, var(--secondary) 25%, transparent), transparent 32%)",
             }}
           />
-          <div className="relative mx-auto grid max-w-7xl gap-14 px-6 py-20 lg:grid-cols-[1.1fr_0.9fr] lg:py-28">
+          <div className="relative mx-auto grid max-w-7xl gap-14 px-6 py-20 lg:grid-cols-[0.95fr_1.05fr] lg:py-28">
             <div>
               <div
                 className="mb-6 inline-flex rounded-full border bg-white/5 px-4 py-2 text-xs uppercase tracking-[0.28em] text-white/70"
                 style={{ borderColor: "var(--accent)" }}
               >
-                Luxury Edit
+                Runway issue
               </div>
               <h1 className="max-w-3xl text-5xl font-semibold leading-tight tracking-tight text-white md:text-7xl">
                 {store.hero.title}
@@ -78,7 +82,7 @@ export function LuxuryFashionTemplate({ store, products }: StorefrontProps) {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-5">
-              <div className="rounded-[calc(var(--radius)+0.75rem)] bg-white/8 p-5 backdrop-blur">
+              <div className="rounded-[calc(var(--radius)+0.75rem)] border border-white/10 bg-white/8 p-5 backdrop-blur">
                 <div
                   className="h-80 rounded-[calc(var(--radius)+0.25rem)]"
                   style={{
@@ -86,7 +90,10 @@ export function LuxuryFashionTemplate({ store, products }: StorefrontProps) {
                       "linear-gradient(180deg, color-mix(in srgb, var(--secondary) 35%, #111), #111)",
                   }}
                 />
-                <div className="mt-4 text-lg font-semibold">
+                <div className="mt-4 text-xs uppercase tracking-[0.24em] text-white/45">
+                  Lookbook page
+                </div>
+                <div className="mt-2 text-lg font-semibold">
                   Editorial-ready styling
                 </div>
                 <div className="mt-2 text-sm text-white/60">
@@ -94,10 +101,10 @@ export function LuxuryFashionTemplate({ store, products }: StorefrontProps) {
                 </div>
               </div>
               <div
-                className="mt-12 rounded-[calc(var(--radius)+0.75rem)] p-5"
+                className="mt-12 rounded-[calc(var(--radius)+0.75rem)] border border-white/10 p-5"
                 style={{
                   background:
-                    "linear-gradient(180deg, color-mix(in srgb, var(--accent) 25%, transparent), color-mix(in srgb, var(--accent) 10%, transparent))",
+                    "linear-gradient(180deg, color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent) 8%, transparent))",
                 }}
               >
                 <div
@@ -107,7 +114,10 @@ export function LuxuryFashionTemplate({ store, products }: StorefrontProps) {
                       "linear-gradient(180deg, var(--accent), var(--primary))",
                   }}
                 />
-                <div className="mt-4 text-lg font-semibold text-white">
+                <div className="mt-4 text-xs uppercase tracking-[0.24em] text-white/45">
+                  Atelier card
+                </div>
+                <div className="mt-2 text-lg font-semibold text-white">
                   Premium visual rhythm
                 </div>
                 <div className="mt-2 text-sm text-white/70">
@@ -149,6 +159,14 @@ export function LuxuryFashionTemplate({ store, products }: StorefrontProps) {
 
       {sections.includes("categories") ? (
         <section className="mx-auto max-w-7xl px-6 py-14">
+          <div className="mb-6">
+            <div className="text-sm uppercase tracking-[0.2em] text-white/45">
+              Collections
+            </div>
+            <h2 className="mt-2 text-3xl font-semibold text-white">
+              Curated wardrobe chapters
+            </h2>
+          </div>
           <div className="grid gap-6 lg:grid-cols-3">
             {["Outerwear", "Essentials", "Statement Footwear"].map((item) => (
               <div

@@ -55,6 +55,14 @@ export default function DashboardPage() {
           >
             Logout
           </Button>
+          {/* {storeId ? (
+            <Button
+              className="bg-slate-950 text-white hover:bg-slate-900"
+              onClick={() => router.push("/dashboard/custom-template")}
+            >
+              Custom templates
+            </Button>
+          ) : null} */}
         </div>
 
         <div className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">

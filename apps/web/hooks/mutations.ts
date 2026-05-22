@@ -1,6 +1,11 @@
 import { executeActions } from "@/lib/execute-action";
 import { apiClient } from "@/lib/request";
-import { Hero, StoreBlueprint, Theme } from "@autostore/shared-types/index";
+import {
+  CustomTemplateConfig,
+  Hero,
+  StoreBlueprint,
+  Theme,
+} from "@autostore/shared-types/index";
 import type { ProductDto } from "@autostore/shared-types";
 
 export async function registerMerchant(payLoad: {
@@ -98,6 +103,22 @@ export function updateStoreTemplate(
       return apiClient.patch(
         `/store/${storeId}/template`,
         { templateKey },
+        token,
+      );
+    },
+  });
+}
+
+export function updateStoreCustomTemplate(
+  token: string,
+  storeId: string,
+  customTemplate: CustomTemplateConfig,
+): Promise<{ data: StoreBlueprint }> {
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.patch(
+        `/store/${storeId}/custom-template`,
+        { customTemplate },
         token,
       );
     },

@@ -11,6 +11,7 @@ import {
   loginMerchant,
   logoutMerchant,
   registerMerchant,
+  updateStoreCustomTemplate,
   updateStoreHero,
   updateStoreProduct,
   updateStoreProductWithFiles,
@@ -20,7 +21,13 @@ import {
 } from "./mutations";
 import { queryKeys } from "./query-keys";
 import { useStoreBuilder } from "@/store/store-builder";
-import { Hero, ProductDto, StoreStatus, Theme } from "@autostore/shared-types";
+import {
+  CustomTemplateConfig,
+  Hero,
+  ProductDto,
+  StoreStatus,
+  Theme,
+} from "@autostore/shared-types";
 
 export function useRegister() {
   const setSession = useAuthStore((state) => state.setSession);
@@ -137,6 +144,30 @@ export function useUpdateTemplate(storeId: string) {
         queryClient.invalidateQueries({
           queryKey: queryKeys.store(storeId),
         }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.stores }),
+      ]);
+    },
+  });
+}
+
+export function useUpdateCustomTemplate(storeId: string) {
+  const queryClient = useQueryClient();
+  const token = useAuthStore((state) => state.token);
+  const accessToken = token ?? "";
+  return useMutation({
+    mutationFn: async (customTemplate: CustomTemplateConfig) => {
+      if (!accessToken) {
+        throw new Error("Token is required to update custom template");
+      }
+      if (!storeId) {
+        throw new Error("Store ID is required to update custom template");
+      }
+      await updateStoreCustomTemplate(accessToken, storeId, customTemplate);
+    },
+    onSuccess: async () => {
+      toast.success("Custom template saved successfully");
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.store(storeId) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.stores }),
       ]);
     },
@@ -266,7 +297,7 @@ export function useUpdateProduct(storeId: string) {
       if (!productId) {
         throw new Error("Product ID is required to update product");
       }
-      console.log('came here with updates:', updates);
+      console.log("came here with updates:", updates);
 
       if (updates) {
         if (updates instanceof FormData) {

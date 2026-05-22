@@ -5,5 +5,6 @@ export { PublishControls } from "./publish-controls";
 export { StoreGenerationForm } from "./store-generation-form";
 export { StoreGenerationModal } from "./store-generation-modal";
 export { StoreList } from "./store-list";
+export { CustomTemplateBuilder } from "./custom-template-builder";
 export { TemplateLibrary } from "./template-library";
 export { ThemeEditor } from "./theme-editor";
