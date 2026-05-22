@@ -72,7 +72,7 @@ const deleteMerchantStore: RequestHandler = catchAsync(
       .map((product) => {
         return (
           product.images?.filter(
-            (url) => !url.includes("images.unsplash.com"),
+            (url) => url.includes(`${process.env.AWS_CLOUDFRONT_URL}/`),
           ) || []
         );
       })
