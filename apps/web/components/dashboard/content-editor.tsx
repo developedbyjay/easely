@@ -50,7 +50,7 @@ export function ContentEditor() {
   const updateContent = useUpdateContent(activeStoreId || "");
   const [hero, setHero] = useState<Hero | null>(null);
   const [content, setContent] = useState<CustomTemplateContent | null>(null);
-  const [hideContent, setHideContent] = useState(false);
+  const [hideContent, setHideContent] = useState(true);
 
   useEffect(() => {
     if (data?.hero) setHero(data.hero);

@@ -17,7 +17,12 @@ const normalizeBadgeField = (value: unknown) => {
   }
 
   if (typeof value === "string") {
-    return [value.trim()].filter(Boolean);
+    return value.split(",").length > 1
+      ? value
+          .split(",")
+          .map((badge) => badge.trim())
+          .filter(Boolean)
+      : [value.trim()];
   }
 
   return value;

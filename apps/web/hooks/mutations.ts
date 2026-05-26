@@ -227,18 +227,6 @@ export function createStoreProductWithFiles(
   });
 }
 
-export function createStoreProduct(
-  token: string,
-  storeId: string,
-  payload: ProductDto,
-): Promise<{ data: { product: ProductDto } }> {
-  return executeActions({
-    actionFn: async () => {
-      return apiClient.post(`/product/${storeId}/create`, payload, token);
-    },
-  });
-}
-
 export function deleteStore(token: string, storeId: string): Promise<void> {
   return executeActions({
     actionFn: async () => {

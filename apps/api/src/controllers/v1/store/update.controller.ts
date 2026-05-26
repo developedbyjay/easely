@@ -10,62 +10,6 @@ import {
   Theme,
 } from "@autostore/shared-types";
 
-function buildDefaultCustomTemplateContent(): CustomTemplateContent {
-  return {
-    featuredProductsEyebrow: "Featured products",
-    featuredProductsTitle: "Shaped around the custom template structure",
-    categoriesEyebrow: "Built by the merchant",
-    categoriesFeatures: [
-      {
-        title: "Built by the merchant",
-        description:
-          "Store owners can shape the template name, palette, and layout to match their brand.",
-      },
-      {
-        title: "Editable sections",
-        description:
-          "Choose which content blocks appear in the storefront before publishing.",
-      },
-      {
-        title: "Saved for reuse",
-        description:
-          "The configuration stays attached to the store record for later edits.",
-      },
-      {
-        title: "Same product catalog",
-        description:
-          "Switching to a custom template does not change the underlying products.",
-      },
-    ],
-    testimonialsEyebrow: "Merchant feedback",
-    testimonialsTitle: "A warmer, more premium feel for storefronts",
-    newsletterTitle: "Keep shoppers coming back with your custom storefront",
-    faqEyebrow: "FAQ",
-    faqTitle: "Answers for shoppers before they buy",
-  };
-}
-
-function normalizeCustomTemplate(
-  customTemplate: CustomTemplateConfig,
-): CustomTemplateConfig {
-  const defaultContent = buildDefaultCustomTemplateContent();
-
-  return {
-    ...customTemplate,
-    content: {
-      ...defaultContent,
-      ...customTemplate.content,
-      categoriesFeatures: customTemplate.content?.categoriesFeatures?.length
-        ? customTemplate.content.categoriesFeatures
-        : defaultContent.categoriesFeatures,
-    },
-    layout: {
-      ...customTemplate.layout,
-      templateStyle: customTemplate.layout.templateStyle ?? "editorial",
-    },
-  };
-}
-
 const updateStoreTheme: RequestHandler = catchAsync(async (req, res, next) => {
   const { storeId } = req.params;
   const { merchantId } = req;
@@ -153,17 +97,9 @@ const updateStoreContent: RequestHandler = catchAsync(
       content: CustomTemplateContent;
     };
 
-    const normalizedContent: CustomTemplateContent = {
-      ...buildDefaultCustomTemplateContent(),
-      ...content,
-      categoriesFeatures: content.categoriesFeatures?.length
-        ? content.categoriesFeatures
-        : buildDefaultCustomTemplateContent().categoriesFeatures,
-    };
-
     const updated = await StoreModel.findOneAndUpdate(
       { _id: storeId, merchantId },
-      { content: normalizedContent },
+      { content },
       { returnDocument: "after" },
     );
 
@@ -186,16 +122,13 @@ const updateStoreCustomTemplate: RequestHandler = catchAsync(
       customTemplate: CustomTemplateConfig;
     };
 
-    const normalizedCustomTemplate = normalizeCustomTemplate(customTemplate);
+    console.log("Received custom template update request:", { customTemplate });
 
     const updated = await StoreModel.findOneAndUpdate(
       { _id: storeId, merchantId },
       {
         templateKey: "custom",
-        customTemplate: normalizedCustomTemplate,
-        hero: normalizedCustomTemplate.hero,
-        theme: normalizedCustomTemplate.theme,
-        layout: normalizedCustomTemplate.layout,
+        customTemplate,
       },
       { returnDocument: "after" },
     );
@@ -215,12 +148,6 @@ const changeStoreStatus: RequestHandler = catchAsync(async (req, res, next) => {
   const { storeId } = req.params;
   const { merchantId } = req;
   const { status } = req.body as { status: "published" | "draft" };
-
-  if (status !== "published" && status !== "draft") {
-    return next(
-      new AppError("Invalid status. Use 'published' or 'draft'.", 400),
-    );
-  }
 
   const updated = await StoreModel.findOneAndUpdate(
     { _id: storeId, merchantId },

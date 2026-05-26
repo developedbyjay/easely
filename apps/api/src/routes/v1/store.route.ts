@@ -136,6 +136,7 @@ router.patch(
   updateStoreTemplate,
 );
 
+
 router.patch(
   "/:storeId/content",
   authenticate,
@@ -158,6 +159,7 @@ router.patch(
   validationError,
   updateStoreContent,
 );
+
 
 router.patch(
   "/:storeId/custom-template",
