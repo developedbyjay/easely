@@ -14,3 +14,5 @@ export const templateRegistry: Record<TemplateKey, React.ComponentType<any>> = {
   "home-furniture": HomeFurnitureTemplate,
   custom: CustomStoreTemplate,
 };
+
+export { CustomStoreTemplate } from "./custom-template";

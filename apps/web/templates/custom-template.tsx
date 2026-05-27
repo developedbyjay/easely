@@ -326,77 +326,96 @@ export function CustomStoreTemplate({ store, products }: StorefrontProps) {
         </div>
       </section>
 
-      {sections.includes("featuredProducts") ? (
-        <section className="mx-auto max-w-7xl px-6 py-12">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <div
-                className="text-sm uppercase tracking-[0.2em]"
-                style={{ color: "var(--accent)" }}
-              >
-                {content.featuredProductsEyebrow}
-              </div>
-              <h2 className="mt-2 text-3xl font-semibold">
-                {templateStyle === "split"
-                  ? "A sharper split-screen product block"
-                  : templateStyle === "gallery"
-                    ? "A gallery-style product wall"
-                    : content.featuredProductsTitle}
-              </h2>
-            </div>
-            <div
-              className={`rounded-full px-4 py-2 text-sm font-medium ${styleVariant.calloutTone}`}
-            >
-              {template.layout?.templateStyle ?? "editorial"} style
-            </div>
-          </div>
-          <ProductGrid products={products} cardStyle={productCardStyle} />
-        </section>
-      ) : null}
+      {sections
+        .filter((section) => section !== "hero")
+        .map((section) => {
+          switch (section) {
+            case "featuredProducts":
+              return (
+                <section key={section} className="mx-auto max-w-7xl px-6 py-12">
+                  <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                      <div
+                        className="text-sm uppercase tracking-[0.2em]"
+                        style={{ color: "var(--accent)" }}
+                      >
+                        {content.featuredProductsEyebrow}
+                      </div>
+                      <h2 className="mt-2 text-3xl font-semibold">
+                        {templateStyle === "split"
+                          ? "A sharper split-screen product block"
+                          : templateStyle === "gallery"
+                            ? "A gallery-style product wall"
+                            : content.featuredProductsTitle}
+                      </h2>
+                    </div>
+                    <div
+                      className={`rounded-full px-4 py-2 text-sm font-medium ${styleVariant.calloutTone}`}
+                    >
+                      {template.layout?.templateStyle ?? "editorial"} style
+                    </div>
+                  </div>
+                  <ProductGrid
+                    products={products}
+                    cardStyle={productCardStyle}
+                  />
+                </section>
+              );
 
-      {sections.includes("categories") ? (
-        <section className="mx-auto max-w-7xl px-6 py-12">
-          <FeaturesGrid features={[...content.categoriesFeatures]} />
-        </section>
-      ) : null}
+            case "categories":
+              return (
+                <section key={section} className="mx-auto max-w-7xl px-6 py-12">
+                  <FeaturesGrid features={[...content.categoriesFeatures]} />
+                </section>
+              );
 
-      {sections.includes("testimonials") ? (
-        <section className="mx-auto max-w-7xl px-6 py-12">
-          <div className="mb-8">
-            <div
-              className="text-sm uppercase tracking-[0.2em]"
-              style={{ color: "var(--accent)" }}
-            >
-              {content.testimonialsEyebrow}
-            </div>
-            <h2 className="mt-2 text-3xl font-semibold">
-              {content.testimonialsTitle}
-            </h2>
-          </div>
-          <TestimonialCards />
-        </section>
-      ) : null}
+            case "testimonials":
+              return (
+                <section key={section} className="mx-auto max-w-7xl px-6 py-12">
+                  <div className="mb-8">
+                    <div
+                      className="text-sm uppercase tracking-[0.2em]"
+                      style={{ color: "var(--accent)" }}
+                    >
+                      {content.testimonialsEyebrow}
+                    </div>
+                    <h2 className="mt-2 text-3xl font-semibold">
+                      {content.testimonialsTitle}
+                    </h2>
+                  </div>
+                  <TestimonialCards />
+                </section>
+              );
 
-      {sections.includes("newsletter") ? (
-        <section className="mx-auto max-w-7xl px-6 py-16">
-          <NewsletterBlock title={content.newsletterTitle} />
-        </section>
-      ) : null}
+            case "newsletter":
+              return (
+                <section key={section} className="mx-auto max-w-7xl px-6 py-16">
+                  <NewsletterBlock title={content.newsletterTitle} />
+                </section>
+              );
 
-      {sections.includes("faq") ? (
-        <section className="mx-auto max-w-7xl px-6 py-12">
-          <div className="mb-8">
-            <div
-              className="text-sm uppercase tracking-[0.2em]"
-              style={{ color: "var(--accent)" }}
-            >
-              {content.faqEyebrow}
-            </div>
-            <h2 className="mt-2 text-3xl font-semibold">{content.faqTitle}</h2>
-          </div>
-          <SocialProofStrip />
-        </section>
-      ) : null}
+            case "faq":
+              return (
+                <section key={section} className="mx-auto max-w-7xl px-6 py-12">
+                  <div className="mb-8">
+                    <div
+                      className="text-sm uppercase tracking-[0.2em]"
+                      style={{ color: "var(--accent)" }}
+                    >
+                      {content.faqEyebrow}
+                    </div>
+                    <h2 className="mt-2 text-3xl font-semibold">
+                      {content.faqTitle}
+                    </h2>
+                  </div>
+                  <SocialProofStrip />
+                </section>
+              );
+
+            default:
+              return null;
+          }
+        })}
     </div>
   );
 }

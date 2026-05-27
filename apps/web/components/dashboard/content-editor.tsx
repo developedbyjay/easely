@@ -8,40 +8,7 @@ import { useStore } from "@/hooks/use-queries";
 import { CustomTemplateContent, Hero } from "@autostore/shared-types";
 import { useUpdateContent, useUpdateHero } from "@/hooks/use-mutation";
 
-function buildDefaultContent(): CustomTemplateContent {
-  return {
-    featuredProductsEyebrow: "Featured products",
-    featuredProductsTitle: "Shaped around the template structure",
-    categoriesEyebrow: "Built by the merchant",
-    categoriesFeatures: [
-      {
-        title: "Built by the merchant",
-        description:
-          "Store owners can shape the template name, palette, and layout to match their brand.",
-      },
-      {
-        title: "Editable sections",
-        description:
-          "Choose which content blocks appear in the storefront before publishing.",
-      },
-      {
-        title: "Saved for reuse",
-        description:
-          "The configuration stays attached to the store record for later edits.",
-      },
-      {
-        title: "Same product catalog",
-        description:
-          "Switching to a different template does not change the underlying products.",
-      },
-    ],
-    testimonialsEyebrow: "Merchant feedback",
-    testimonialsTitle: "A warmer, more premium feel for storefronts",
-    newsletterTitle: "Keep shoppers coming back with your storefront",
-    faqEyebrow: "FAQ",
-    faqTitle: "Answers for shoppers before they buy",
-  };
-}
+
 
 export function ContentEditor() {
   const activeStoreId = useStoreBuilder((s) => s.activeStoreId);
@@ -55,7 +22,6 @@ export function ContentEditor() {
   useEffect(() => {
     if (data?.hero) setHero(data.hero);
     if (data?.content) setContent(data.content);
-    else setContent(buildDefaultContent());
   }, [data]);
 
   if (!activeStoreId || !hero || !content) return null;
@@ -175,12 +141,12 @@ export function ContentEditor() {
                 <Input
                   value={feature.title}
                   onChange={(e) => {
-                    const categoriesFeatures = [...content.categoriesFeatures];
+                    const categoriesFeatures = [...content.categoriesFeatures]
                     categoriesFeatures[index] = {
                       ...categoriesFeatures[index],
-                      title: e.target.value,
-                    };
-                    setContent({ ...content, categoriesFeatures });
+                      title:e.target.value
+                    }
+                    setContent({...content,categoriesFeatures})
                   }}
                 />
                 <label className="block text-sm font-medium text-slate-700">
