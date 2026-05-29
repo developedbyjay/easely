@@ -4,4 +4,5 @@ export const queryKeys = {
   analytics: (id: string) => ["analytics", id] as const,
   storeBySlug: (slug: string) => ["store-by-slug", slug] as const,
   products: (storeId: string) => ["products", storeId] as const,
+  theme: (storeId: string) => ["theme", storeId] as const,
 };

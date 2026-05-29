@@ -6,6 +6,7 @@ import {
   Hero,
   StoreBlueprint,
   Theme,
+  ThemeConfig,
 } from "@autostore/shared-types/index";
 import type { ProductDto } from "@autostore/shared-types";
 
@@ -158,6 +159,30 @@ export function updateStoreContent(
   return executeActions({
     actionFn: async () => {
       return apiClient.patch(`/store/${storeId}/content`, { content }, token);
+    },
+  });
+}
+
+export function updateThemeConfig(
+  token: string,
+  storeId: string,
+  themeConfig: ThemeConfig,
+): Promise<{ data: ThemeConfig }> {
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.put(`/theme/${storeId}`, { themeConfig }, token);
+    },
+  });
+}
+
+export function uploadThemeAsset(
+  token: string,
+  storeId: string,
+  payload: FormData,
+): Promise<{ data: { url: string } }> {
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.postFormData(`/theme/${storeId}/asset`, payload, token);
     },
   });
 }

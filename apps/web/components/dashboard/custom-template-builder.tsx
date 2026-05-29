@@ -305,9 +305,9 @@ export function CustomTemplateBuilder() {
       .filter((section): section is { value: HomeSection; label: string } =>
         Boolean(section),
       ),
-    ...sectionOptions.filter(
-      (section) => !template.layout.sections.includes(section.value),
-    ),
+    // ...sectionOptions.filter(
+    //   (section) => !template.layout.sections.includes(section.value),
+    // ),
   ];
   return (
     <Card className="p-6">

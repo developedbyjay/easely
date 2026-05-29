@@ -19,6 +19,8 @@ import {
   updateStoreStatus,
   updateStoreTemplate,
   updateStoreTheme,
+  updateThemeConfig,
+  uploadThemeAsset,
 } from "./mutations";
 import { queryKeys } from "./query-keys";
 import { useStoreBuilder } from "@/store/store-builder";
@@ -29,6 +31,7 @@ import {
   ProductDto,
   StoreStatus,
   Theme,
+  ThemeConfig,
 } from "@autostore/shared-types";
 
 export function useRegister() {
@@ -227,6 +230,29 @@ export function useUpdateTheme(storeId: string) {
   });
 }
 
+export function useUpdateThemeConfig(storeId: string) {
+  const queryClient = useQueryClient();
+  const token = useAuthStore((state) => state.token);
+  const accessToken = token ?? "";
+  return useMutation({
+    mutationFn: async (themeConfig: ThemeConfig) => {
+      if (!accessToken) {
+        throw new Error("Token is required to update theme config");
+      }
+      if (!storeId) {
+        throw new Error("Store ID is required to update theme config");
+      }
+      await updateThemeConfig(accessToken, storeId, themeConfig);
+    },
+    onSuccess: async () => {
+      toast.success("Theme config updated successfully");
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.theme(storeId),
+      });
+    },
+  });
+}
+
 export function useUpdateHero(storeId: string) {
   const queryClient = useQueryClient();
   const token = useAuthStore((state) => state.token);
@@ -297,6 +323,7 @@ export function useDeleteStore() {
     onSuccess: async () => {
       toast.success("Store deleted successfully");
       await queryClient.invalidateQueries({ queryKey: queryKeys.stores });
+      useStoreBuilder.setState({ activeStoreId: null });
       window.location.reload();
     },
   });
@@ -388,6 +415,36 @@ export function useCreateProduct(storeId: string) {
       await queryClient.invalidateQueries({
         queryKey: queryKeys.products(storeId),
       });
+    },
+  });
+}
+
+export function useUploadThemeAsset(storeId: string) {
+  const token = useAuthStore((state) => state.token);
+  const accessToken = token ?? "";
+  return useMutation({
+    mutationFn: async ({
+      file,
+      assetType,
+    }: {
+      file: File;
+      assetType: string;
+    }) => {
+      if (!accessToken) {
+        throw new Error("Token is required to upload assets");
+      }
+      if (!storeId) {
+        throw new Error("Store ID is required to upload assets");
+      }
+
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("assetType", assetType);
+
+      return uploadThemeAsset(accessToken, storeId, formData);
+    },
+    onSuccess: () => {
+      toast.success("Asset uploaded successfully");
     },
   });
 }

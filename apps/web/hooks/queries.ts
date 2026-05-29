@@ -4,6 +4,7 @@ import {
   ProductDto,
   StoreAnalytics,
   StoreBlueprint,
+  ThemeConfig,
 } from "@autostore/shared-types";
 
 export function storesList(token: string): Promise<{
@@ -29,9 +30,7 @@ export function getStoreByID(
   });
 }
 
-export function getStoreBySlug(
-  slug: string,
-): Promise<{
+export function getStoreBySlug(slug: string): Promise<{
   data: StoreBlueprint;
 }> {
   return executeActions({
@@ -41,9 +40,7 @@ export function getStoreBySlug(
   });
 }
 
-export function getStoreProducts(
-  storeId: string,
-): Promise<{
+export function getStoreProducts(storeId: string): Promise<{
   data: ProductDto[];
 }> {
   return executeActions({
@@ -62,6 +59,19 @@ export function getStoreAnalytics(
   return executeActions({
     actionFn: async () => {
       return apiClient.get(`/store/${storeId}/analytics`, token);
+    },
+  });
+}
+
+export function getThemeConfig(
+  token: string,
+  storeId: string,
+): Promise<{
+  data: ThemeConfig;
+}> {
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.get(`/theme/${storeId}`, token);
     },
   });
 }

@@ -12,5 +12,8 @@ export const useStoreBuilder = createStore<BuilderState>(
     activeStoreId: null,
     setActiveStoreId: (id) => set({ activeStoreId: id }),
   }),
-  { name: "store-builder" },
+  {
+    name: "store-builder",
+    storage: "local",
+  },
 );

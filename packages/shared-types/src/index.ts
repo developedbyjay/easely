@@ -21,6 +21,25 @@ export type Theme = {
   borderRadius: BorderRadius;
 };
 
+export type ThemeSectionConfig = {
+  id: string;
+  type: string;
+  settings: Record<string, unknown>;
+};
+
+export type ThemePageConfig = {
+  key: string;
+  title?: string;
+  sections: ThemeSectionConfig[];
+};
+
+export type ThemeConfig = {
+  storeId: string;
+  pages: ThemePageConfig[];
+  createdAt?: string;
+  updatedAt?: string;
+};
+
 export interface MerchantDto {
   email: string;
   password: string;
@@ -169,6 +188,7 @@ export interface StoreBlueprint {
   templateKey: TemplateKey;
   content?: CustomTemplateContent;
   customTemplate?: CustomTemplateConfig;
+  themeConfig?: ThemeConfig;
   status: StoreStatus;
   hero: Hero;
 

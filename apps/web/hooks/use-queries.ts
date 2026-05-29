@@ -6,6 +6,7 @@ import {
   getStoreByID,
   getStoreBySlug,
   getStoreProducts,
+  getThemeConfig,
   storesList,
 } from "./queries";
 
@@ -51,6 +52,16 @@ export function useStoreAnalytics(storeId: string) {
   return useQuery({
     queryKey: queryKeys.analytics(storeId),
     queryFn: () => getStoreAnalytics(accessToken, storeId),
+    enabled: !!token && !!storeId,
+  });
+}
+
+export function useThemeConfig(storeId: string) {
+  const token = useAuthStore((state) => state.token);
+  const accessToken = token ?? "";
+  return useQuery({
+    queryKey: queryKeys.theme(storeId),
+    queryFn: () => getThemeConfig(accessToken, storeId),
     enabled: !!token && !!storeId,
   });
 }

@@ -13,6 +13,7 @@ import {
   StoreList,
   TemplateLibrary,
   ThemeEditor,
+  ThemePage
 } from "@/components/dashboard";
 import { useStoreBuilder } from "@/store/store-builder";
 
@@ -78,6 +79,7 @@ export default function DashboardPage() {
                 <ProductManagement />
                 <AnalyticsPanel />
                 <TemplateLibrary />
+                <ThemePage/>
                 <ThemeEditor />
                 <ContentEditor />
               </>
