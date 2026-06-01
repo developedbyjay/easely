@@ -18,24 +18,30 @@ const getStoreTheme: RequestHandler = catchAsync(async (req, res, next) => {
   }).lean();
 
   if (themeConfig) {
-    themeConfig = {
-      ...themeConfig,
-      pages: themeConfig.pages.map((page) => ({
-        ...page,
-        sections: page.sections.map((section) => {
-          if (section.type === "LogoBar" && section.settings?.logoUrl) {
-            return {
-              ...section,
-              settings: {
-                ...section.settings,
-                logoUrl: getPreSignedUrl(section.settings.logoUrl as string),
-              },
-            };
-          }
-          return section;
-        }),
-      })),
-    };
+   themeConfig = {
+     ...themeConfig,
+     pages: await Promise.all(
+       themeConfig.pages.map(async (page) => ({
+         ...page,
+         sections: await Promise.all(
+           page.sections.map(async (section) => {
+             if (section.type === "LogoBar" && section.settings?.logoUrl) {
+               return {
+                 ...section,
+                 settings: {
+                   ...section.settings,
+                   logoUrl: await getPreSignedUrl(
+                     section.settings.logoUrl as string,
+                   ),
+                 },
+               };
+             }
+             return section;
+           }),
+         ),
+       })),
+     ),
+   };
   }
 
   res.status(200).json({
@@ -106,6 +112,21 @@ const uploadThemeAsset: RequestHandler = catchAsync(async (req, res, next) => {
   const fileKey = `themes/${storeId}/${safeType}_${cryptoRandomString(8)}_${safeName}`;
 
   await uploadToS3(fileKey, req.file.buffer, req.file.mimetype);
+
+ await StoreThemeModel.findOneAndUpdate(
+   { storeId },
+   { $set: { "pages.$[page].sections.$[section].settings.logoUrl": fileKey } },
+   {
+     arrayFilters: [
+       {
+         "page.sections": {
+           $elemMatch: { "settings.logoUrl": { $exists: true } },
+         },
+       },
+       { "section.settings.logoUrl": { $exists: true } },
+     ],
+   },
+ );
 
   const presignedUrl = await getPreSignedUrl(fileKey);
 

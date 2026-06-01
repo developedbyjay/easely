@@ -269,6 +269,7 @@ export const useThemeBuilder = createStore<ThemeBuilderState>((set, get) => ({
       ? (response.data as ThemeConfig)
       : defaultThemeConfig(storeId);
 
+    console.log("Loaded theme config from database", config);
     set({
       themeConfig: config,
       activeSectionId: config.pages?.[0]?.sections?.[0]?.id ?? null,
