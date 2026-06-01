@@ -21,7 +21,8 @@ const defaultThemeConfig = (storeId: string): ThemeConfig => ({
           id: "logo-1",
           type: "LogoBar",
           settings: {
-            logoUrl: "",
+            logoUrl:
+              "https://images.unsplash.com/photo-1758881649239-b42ecbf616fb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5MzE4NDd8MHwxfHNlYXJjaHwyfHxCdWlsZCUyMGElMjBoaWdoLWVuZCUyMHRlY2glMjBnYWRnZXQlMjBzdG9yZSUyMGZvciUyMHByb2Zlc3Npb25hbHMlMjBpbiUyMFRva3lvJTJDJTIwd2l0aCUyMGElMjBzbGVlayUyMGJsYWNrJTIwYW5kJTIwc2lsdmVyJTIwY29sb3IlMjBzY2hlbWUlMkMlMjBmdXR1cmlzdGljJTIwZGVzaWduJTIwZWxlbWVudHMlMkMlMjBhbmQlMjBjb25jaXNlJTJDJTIwaW5mb3JtYXRpdmUlMjBjb3B5LiUyMFRva3lvJTIwUHJvJTIwTGFwdG9wJTIwcHJvZHVjdHxlbnwxfDJ8fHwxNzgwMDgzNzc5fDA&ixlib=rb-4.1.0&q=80&w=1080",
             logoAlt: "Store logo",
             alignment: "left",
             backgroundColor: "#ffffff",
@@ -163,13 +164,10 @@ export const useThemeBuilder = createStore<ThemeBuilderState>((set, get) => ({
         ...state,
         themeConfig: {
           ...state.themeConfig!,
-          pages: [
-            {
-              ...page,
-              sections: updatedSections,
-            },
-            ...state.themeConfig!.pages.slice(1),
-          ],
+          pages:
+            state.themeConfig?.pages.map((p) =>
+              p.key === page.key ? { ...p, sections: updatedSections } : p,
+            ) ?? [],
         },
       };
     }),
@@ -235,6 +233,7 @@ export const useThemeBuilder = createStore<ThemeBuilderState>((set, get) => ({
 
       const sections = [...page.sections];
       const [moved] = sections.splice(oldIndex, 1);
+      // const adjustIndex = oldIndex < newIndex ? newIndex - 1 : newIndex;
       sections.splice(newIndex, 0, moved as ThemeSectionConfig);
 
       return {
@@ -275,8 +274,10 @@ export const useThemeBuilder = createStore<ThemeBuilderState>((set, get) => ({
       activeSectionId: config.pages?.[0]?.sections?.[0]?.id ?? null,
     });
   },
+
   saveThemeToDatabase: async () => {
     const storeId = useStoreBuilder.getState().activeStoreId;
+
     if (!storeId) {
       throw new Error("Store ID is required to save theme config");
     }

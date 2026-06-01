@@ -1061,7 +1061,7 @@ export function ThemeLayoutBuilder() {
 
   return (
     <div className="grid gap-6 xl:grid-cols-[280px_minmax(0,1fr)_320px]">
-      <Card className="h-full p-5">
+      <Card className="p-5 h-full">
         <div className="mb-4">
           <div className="text-sm font-semibold text-slate-900">
             Structure tree
@@ -1104,7 +1104,7 @@ export function ThemeLayoutBuilder() {
                 setDragOverIndex(null);
               }}
               onClick={() => setActiveSectionId(section.id)}
-              className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left text-sm transition ${
+              className={`flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left text-sm transition cursor-grab ${
                 section.id === activeSectionId
                   ? "border-emerald-300 bg-emerald-50/70"
                   : "border-slate-200 bg-white/90 hover:border-emerald-200"

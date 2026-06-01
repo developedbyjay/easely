@@ -71,8 +71,8 @@ const deleteMerchantStore: RequestHandler = catchAsync(
     const allImageUrls = products
       .map((product) => {
         return (
-          product.images?.filter(
-            (url) => url.includes(`${process.env.AWS_CLOUDFRONT_URL}/`),
+          product.images?.filter((url) =>
+            url.includes(`${process.env.AWS_CLOUDFRONT_URL}/`),
           ) || []
         );
       })

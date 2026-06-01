@@ -122,8 +122,7 @@ const updateStoreCustomTemplate: RequestHandler = catchAsync(
       customTemplate: CustomTemplateConfig;
     };
 
-    console.log("Received custom template update request:", { customTemplate });
-
+  
     const updated = await StoreModel.findOneAndUpdate(
       { _id: storeId, merchantId },
       {

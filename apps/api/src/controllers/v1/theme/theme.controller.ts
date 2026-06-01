@@ -2,7 +2,7 @@ import { RequestHandler } from "express";
 import { StoreThemeModel } from "@models/store-theme.model";
 import { StoreModel } from "@models/store.model";
 import { AppError, catchAsync, cryptoRandomString } from "@utils/helpers";
-import { uploadToS3 } from "@utils/file-service";
+import { getPreSignedUrl, uploadToS3 } from "@utils/file-service";
 
 const getStoreTheme: RequestHandler = catchAsync(async (req, res, next) => {
   const { storeId } = req.params;
@@ -13,7 +13,30 @@ const getStoreTheme: RequestHandler = catchAsync(async (req, res, next) => {
     return next(new AppError("Store not found", 404));
   }
 
-  const themeConfig = await StoreThemeModel.findOne({ storeId }).lean();
+  let themeConfig = await StoreThemeModel.findOne({
+    storeId,
+  }).lean();
+
+  if (themeConfig) {
+    themeConfig = {
+      ...themeConfig,
+      pages: themeConfig.pages.map((page) => ({
+        ...page,
+        sections: page.sections.map((section) => {
+          if (section.type === "LogoBar" && section.settings?.logoUrl) {
+            return {
+              ...section,
+              settings: {
+                ...section.settings,
+                logoUrl: getPreSignedUrl(section.settings.logoUrl as string),
+              },
+            };
+          }
+          return section;
+        }),
+      })),
+    };
+  }
 
   res.status(200).json({
     status: "success",
@@ -84,10 +107,12 @@ const uploadThemeAsset: RequestHandler = catchAsync(async (req, res, next) => {
 
   await uploadToS3(fileKey, req.file.buffer, req.file.mimetype);
 
+  const presignedUrl = await getPreSignedUrl(fileKey);
+
   res.status(201).json({
     status: "success",
     data: {
-      url: `${process.env.AWS_CLOUDFRONT_URL}/${fileKey}`,
+      url: presignedUrl,
     },
   });
 });

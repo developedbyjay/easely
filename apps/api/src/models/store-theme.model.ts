@@ -1,24 +1,14 @@
+import { ThemePageConfig, ThemeSectionConfig } from "@autostore/shared-types";
 import mongoose, { Schema, Types } from "mongoose";
 
-export type ThemeSection = {
-  id: string;
-  type: string;
-  settings: Record<string, unknown>;
-};
-
-export type ThemePage = {
-  key: string;
-  title?: string;
-  sections: ThemeSection[];
-};
 
 export interface IStoreTheme {
   storeId: Types.ObjectId;
-  pages: ThemePage[];
+  pages: ThemePageConfig[];
   updatedBy?: Types.ObjectId;
 }
 
-const ThemeSectionSchema = new Schema<ThemeSection>(
+const ThemeSectionSchema = new Schema<ThemeSectionConfig>(
   {
     id: { type: String, required: true },
     type: { type: String, required: true },
@@ -27,7 +17,7 @@ const ThemeSectionSchema = new Schema<ThemeSection>(
   { _id: false },
 );
 
-const ThemePageSchema = new Schema<ThemePage>(
+const ThemePageSchema = new Schema<ThemePageConfig>(
   {
     key: { type: String, required: true },
     title: { type: String },
@@ -49,8 +39,6 @@ const StoreThemeSchema = new Schema<IStoreTheme>(
   },
   { timestamps: true },
 );
-
-StoreThemeSchema.index({ storeId: 1 }, { unique: true });
 
 export const StoreThemeModel = mongoose.model<IStoreTheme>(
   "StoreTheme",
