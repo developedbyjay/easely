@@ -213,6 +213,7 @@ export interface ProductDto {
   images: string[];
   stock: number;
   badge: string[];
+  originalPrice?: number;
   currency: string;
   isCustomProduct: boolean;
 }

@@ -152,11 +152,11 @@ export function PremiumProductCard({
         </p>
         <div className="flex items-baseline gap-2">
           <span className="text-2xl font-bold">${product.price}</span>
-          {product.originalPrice && (
+          {product?.originalPrice && (
             <span
               className={`text-sm line-through ${isDark ? "text-white/50" : "text-slate-400"}`}
             >
-              ${product.originalPrice}
+              ${product?.originalPrice}
             </span>
           )}
         </div>

@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: autostore-api
+    runtime: node
+
+    buildCommand: |
+      corepack enable
+      pnpm install --frozen-lockfile
+      pnpm --filter @autostore/api build
+
+    startCommand: |
+      pnpm --filter @autostore/api start
+
+  - type: web
+    name: autostore-web
+    runtime: node
+
+    buildCommand: |
+      corepack enable
+      pnpm install --frozen-lockfile
+      pnpm --filter @autostore/web build
+
+    startCommand: |
+      pnpm --filter @autostore/web start
