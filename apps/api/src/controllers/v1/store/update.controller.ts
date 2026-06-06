@@ -122,7 +122,6 @@ const updateStoreCustomTemplate: RequestHandler = catchAsync(
       customTemplate: CustomTemplateConfig;
     };
 
-  
     const updated = await StoreModel.findOneAndUpdate(
       { _id: storeId, merchantId },
       {

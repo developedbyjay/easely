@@ -1060,8 +1060,8 @@ export function ThemeLayoutBuilder() {
   };
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[280px_minmax(0,1fr)_320px]">
-      <Card className="p-5 h-full">
+    <div className="grid gap-6 xl:grid-cols-[280px_minmax(0,1fr)_320px] xl:h-[calc(100vh-6rem)] xl:items-start">
+      <Card className="h-full p-5 xl:sticky xl:top-6 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto">
         <div className="mb-4">
           <div className="text-sm font-semibold text-slate-900">
             Structure tree
@@ -1124,7 +1124,7 @@ export function ThemeLayoutBuilder() {
         </div>
       </Card>
 
-      <div className="space-y-6">
+      <div className="space-y-6 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto xl:pr-2">
         <div className="flex items-center justify-between">
           <div>
             <div className="text-sm font-medium text-slate-500">
@@ -1156,7 +1156,7 @@ export function ThemeLayoutBuilder() {
         </div>
       </div>
 
-      <Card className="h-full p-5">
+      <Card className="h-full p-5 xl:sticky xl:top-6 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div className="text-sm font-semibold text-slate-900">
             Settings inspector

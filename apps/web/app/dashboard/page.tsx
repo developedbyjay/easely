@@ -80,8 +80,8 @@ export default function DashboardPage() {
                 <AnalyticsPanel />
                 <TemplateLibrary />
                 <ThemePage/>
-                <ThemeEditor />
-                <ContentEditor />
+                {/* <ThemeEditor /> */}
+                {/* <ContentEditor /> */}
               </>
             )}
           </div>

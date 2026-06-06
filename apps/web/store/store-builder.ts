@@ -13,7 +13,6 @@ export const useStoreBuilder = createStore<BuilderState>(
     setActiveStoreId: (id) => set({ activeStoreId: id }),
   }),
   {
-    name: "store-builder",
-    storage: "local",
+    skipPersist: true,
   },
 );

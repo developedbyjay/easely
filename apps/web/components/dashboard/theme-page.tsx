@@ -1,5 +1,6 @@
 import { Badge, Button, Card } from "@/components/ui";
 import { useRouter } from "next/navigation";
+
 export function ThemePage() {
   const router = useRouter();
   return (

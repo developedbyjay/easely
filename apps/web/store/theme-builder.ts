@@ -291,4 +291,6 @@ export const useThemeBuilder = createStore<ThemeBuilderState>((set, get) => ({
     const config = get().themeConfig ?? defaultThemeConfig(storeId);
     await apiClient.put(`/theme/${storeId}`, { themeConfig: config }, token);
   },
-}));
+}),{
+  skipPersist:true
+});

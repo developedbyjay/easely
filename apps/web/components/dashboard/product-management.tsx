@@ -187,7 +187,7 @@ export function ProductManagement() {
     !createForm.description.trim() ||
     !createForm.images.length;
 
-  if (!activeStoreId) return null;
+  if (!activeStoreId || !data || isLoading) return null;
   return (
     <>
       <Card className="p-6">

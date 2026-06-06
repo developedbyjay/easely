@@ -19,7 +19,7 @@ export function ThemeEditor() {
     if (data?.theme) setTheme(data.theme);
   }, [data]);
 
-  if (!activeStoreId || !theme) return null;
+  if (!activeStoreId || !theme || !data) return null;
 
   return (
     <Card className="p-6">
