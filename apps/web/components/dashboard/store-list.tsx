@@ -8,12 +8,21 @@ import { useStoreList } from "@/hooks/use-queries";
 import { Badge, Button, Card } from "../ui";
 import { useDeleteStore } from "@/hooks/use-mutation";
 import { alert } from "@/lib/use-alert-store";
+import { toast } from "sonner";
+import { useEffect } from "react";
 
 export function StoreList() {
   const token = useAuthStore((s) => s.token);
   const { data, isPending } = useStoreList();
   const activeStoreId = useStoreBuilder((s) => s.activeStoreId);
   const setActiveStoreId = useStoreBuilder((s) => s.setActiveStoreId);
+
+  useEffect(() => {
+    if (!activeStoreId && data?.data?.length) {
+      setActiveStoreId(data.data[0]._id as string);
+    }
+  }, [data, activeStoreId, setActiveStoreId]);
+  
   const {
     mutate: deleteStore,
     isPending: isDeletingStore,
@@ -26,8 +35,8 @@ export function StoreList() {
         <div>
           <h3 className="text-lg font-semibold text-slate-950">Your stores</h3>
           <p className="text-sm text-slate-500">
-            Open a store to edit the theme, hero content, template, and publish
-            settings.
+            Select a store to manage its content, products, and settings, or
+            create a new one to get started.
           </p>
         </div>
       </div>
@@ -40,7 +49,10 @@ export function StoreList() {
         {data?.data?.map((store) => (
           <div
             key={store._id}
-            onClick={() => setActiveStoreId(store._id as string)}
+            onClick={() => {
+              setActiveStoreId(store._id as string);
+              toast.success(`Switched to ${store.businessName}`);
+            }}
             className={`w-full rounded-3xl border p-4 text-left transition cursor-pointer ${activeStoreId === store._id ? "border-slate-950 bg-slate-950 text-white" : "border-slate-200 bg-white hover:border-slate-300"}`}
           >
             <div className="flex items-start justify-between gap-4">
@@ -88,18 +100,11 @@ export function StoreList() {
               >
                 {store.tone}
               </Badge>
-             <Link
-
-      
-
+              <Link
                 href={`/store/${store.slug}`}
-
                 className={`inline-flex items-center gap-1 ${activeStoreId === store._id ? "text-white" : "text-slate-700"}`}
-
               >
-
                 <Globe2 className="h-3.5 w-3.5" /> View storefront
-
               </Link>
               <div className="ml-auto">
                 <Button
