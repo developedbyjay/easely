@@ -1,4 +1,4 @@
-# Easly Architecture Diagram
+# Easely Architecture Diagram
 
 ![Architecture diagram](architecture-diagram.svg)
 

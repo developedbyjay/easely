@@ -1,4 +1,4 @@
-import { MerchantDto } from "@easly/shared-types";
+import { MerchantDto } from "@easely/shared-types";
 import { MerchantModel } from "@models/merchant.model";
 import { AppError, catchAsync } from "@utils/helpers";
 

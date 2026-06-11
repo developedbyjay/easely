@@ -1,5 +1,5 @@
 import Groq from "groq-sdk";
-import { ProductCategory, ProductDto, ProductType } from "@easly/shared-types";
+import { ProductCategory, ProductDto, ProductType } from "@easely/shared-types";
 import { fallbackProductProfiles } from "@utils/fallback-profiles";
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });

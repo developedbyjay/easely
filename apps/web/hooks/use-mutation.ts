@@ -32,7 +32,7 @@ import {
   StoreStatus,
   Theme,
   ThemeConfig,
-} from "@easly/shared-types";
+} from "@easely/shared-types";
 
 export function useRegister() {
   const setSession = useAuthStore((state) => state.setSession);

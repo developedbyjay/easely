@@ -1,6 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { TemplateKey } from "@easly/shared-types";
+import { TemplateKey } from "@easely/shared-types";
 
 export const examplePrompts = [
   "Create a premium skincare store for women in Lagos with a soft pink and charcoal palette, elegant tone, and curated hero copy.",

@@ -8,7 +8,7 @@ import type {
   ThemeConfig,
   ThemePageConfig,
   ThemeSectionConfig,
-} from "@easly/shared-types";
+} from "@easely/shared-types";
 
 const defaultThemeConfig = (storeId: string): ThemeConfig => ({
   storeId,

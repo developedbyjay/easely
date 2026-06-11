@@ -1,4 +1,4 @@
-import type { ProductDto, StoreBlueprint } from "@easly/shared-types";
+import type { ProductDto, StoreBlueprint } from "@easely/shared-types";
 
 export type StorefrontProps = {
   store: StoreBlueprint;

@@ -1,6 +1,6 @@
 import bcrypt from "bcrypt";
 import { Schema, model, Document } from "mongoose";
-import { MerchantDto } from "@easly/shared-types";
+import { MerchantDto } from "@easely/shared-types";
 
 export interface IMerchant extends MerchantDto, Document {
   comparePassword(candidatePassword: string): Promise<boolean>;

@@ -5,7 +5,7 @@ import {
   StoreAnalytics,
   StoreBlueprint,
   ThemeConfig,
-} from "@easly/shared-types";
+} from "@easely/shared-types";
 
 export function storesList(token: string): Promise<{
   data: Omit<StoreBlueprint, "hero" | "theme" | "layout" | "analytics">[];

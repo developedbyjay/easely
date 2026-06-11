@@ -1,24 +1,24 @@
 services:
   - type: web
-    name: easly-api
+    name: easely-api
     runtime: node
 
     buildCommand: |
       corepack enable
       pnpm install --frozen-lockfile
-      pnpm --filter @easly/api build
+      pnpm --filter @easely/api build
 
     startCommand: |
-      pnpm --filter @easly/api start
+      pnpm --filter @easely/api start
 
   - type: web
-    name: easly-web
+    name: easely-web
     runtime: node
 
     buildCommand: |
       corepack enable
       pnpm install --frozen-lockfile
-      pnpm --filter @easly/web build
+      pnpm --filter @easely/web build
 
     startCommand: |
-      pnpm --filter @easly/web start
+      pnpm --filter @easely/web start

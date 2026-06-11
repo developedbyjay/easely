@@ -19,7 +19,7 @@ import type {
   HomeSection,
   StoreBlueprint,
   TemplateFeature,
-} from "@easly/shared-types";
+} from "@easely/shared-types";
 
 const templateStyleOptions: Array<{
   value: CustomTemplateConfig["layout"]["templateStyle"];

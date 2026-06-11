@@ -1,5 +1,5 @@
 import { Request, RequestHandler, Response } from "express";
-import { MerchantDto } from "@easly/shared-types";
+import { MerchantDto } from "@easely/shared-types";
 import { MerchantModel } from "@models/merchant.model";
 import { catchAsync } from "@utils/helpers";
 import { generateTokens } from "@utils/jwt";

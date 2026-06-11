@@ -1,4 +1,4 @@
-import { ThemePageConfig, ThemeSectionConfig } from "@easly/shared-types";
+import { ThemePageConfig, ThemeSectionConfig } from "@easely/shared-types";
 import mongoose, { Schema, Types } from "mongoose";
 
 export interface IStoreTheme {

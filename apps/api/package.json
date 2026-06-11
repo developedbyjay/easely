@@ -1,5 +1,5 @@
 {
-  "name": "@easly/api",
+  "name": "@easely/api",
   "version": "1.0.0",
   "scripts": {
     "dev": "tsx watch --env-file=.env src/index.ts",
@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@easly/shared-types": "workspace:*",
+    "@easely/shared-types": "workspace:*",
     "@aws-sdk/client-cloudfront": "^3.1047.0",
     "@aws-sdk/client-s3": "^3.1047.0",
     "@aws-sdk/cloudfront-signer": "^3.1046.0",

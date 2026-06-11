@@ -8,7 +8,7 @@ import {
   SocialProofStrip,
   TestimonialCards,
 } from "./shared";
-import type { CustomTemplateContent } from "@easly/shared-types";
+import type { CustomTemplateContent } from "@easely/shared-types";
 
 const templateStyleMap = {
   editorial: {

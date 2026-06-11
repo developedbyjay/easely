@@ -26,7 +26,7 @@ importers:
 
   apps/api:
     dependencies:
-      "@easly/shared-types":
+      "@easely/shared-types":
         specifier: workspace:*
         version: link:../../packages/shared-types
       "@aws-sdk/client-cloudfront":
@@ -114,7 +114,7 @@ importers:
 
   apps/web:
     dependencies:
-      "@easly/shared-types":
+      "@easely/shared-types":
         specifier: workspace:*
         version: link:../../packages/shared-types
       "@tailwindcss/postcss":

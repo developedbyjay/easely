@@ -18,8 +18,8 @@
     // "baseUrl": ".",
     "paths": {
       "@/*": ["./*"],
-      "@easly/shared-types": ["../../packages/shared-types/src/index.ts"],
-      "@easly/shared-types/*": ["../../packages/shared-types/src/*"]
+      "@easely/shared-types": ["../../packages/shared-types/src/index.ts"],
+      "@easely/shared-types/*": ["../../packages/shared-types/src/*"]
     }
   },
   "include": [

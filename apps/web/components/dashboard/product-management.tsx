@@ -11,7 +11,7 @@ import {
 } from "../../hooks/use-mutation";
 import { ProductManagementPane } from "./products/product-management-pane";
 
-import type { ProductDto } from "@easly/shared-types";
+import type { ProductDto } from "@easely/shared-types";
 import {
   ProductFormModal,
   type ProductFormState,

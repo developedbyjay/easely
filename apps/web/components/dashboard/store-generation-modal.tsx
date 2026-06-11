@@ -11,7 +11,7 @@ import { toast } from "sonner";
 
 const loadingSteps = [
   { text: "Initializing generation engine...", icon: Server },
-  { text: "Designing Easly layout...", icon: Store },
+  { text: "Designing Easely layout...", icon: Store },
   { text: "Stocking virtual shelves...", icon: ShoppingCart },
   { text: "Configuring business analytics...", icon: LineChart },
   { text: "Applying final polish...", icon: Sparkles },

@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { Palette } from "lucide-react";
 import { useStoreBuilder } from "@/store/store-builder";
 import { useStore } from "@/hooks/use-queries";
-import { Theme } from "@easly/shared-types";
+import { Theme } from "@easely/shared-types";
 import { Button, Card, Input, Select } from "../ui";
 import { useUpdateTheme } from "@/hooks/use-mutation";
 import { fontFamilyOptions } from "@/lib/utils";

@@ -5,7 +5,7 @@ import { Minus, Plus, Type } from "lucide-react";
 import { Button, Card, Input, Textarea } from "../ui";
 import { useStoreBuilder } from "@/store/store-builder";
 import { useStore } from "@/hooks/use-queries";
-import { CustomTemplateContent, Hero } from "@easly/shared-types";
+import { CustomTemplateContent, Hero } from "@easely/shared-types";
 import { useUpdateContent, useUpdateHero } from "@/hooks/use-mutation";
 
 export function ContentEditor() {

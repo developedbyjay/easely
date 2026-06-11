@@ -1,4 +1,4 @@
-import { StoreBlueprint } from "@easly/shared-types";
+import { StoreBlueprint } from "@easely/shared-types";
 import mongoose, { Schema, Types } from "mongoose";
 
 export interface IStore extends StoreBlueprint {
