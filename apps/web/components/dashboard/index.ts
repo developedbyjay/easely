@@ -10,3 +10,4 @@ export { TemplateLibrary } from "./template-library";
 export { ThemeEditor } from "./theme-editor";
 export { ThemeLayoutBuilder } from "./theme-layout-builder";
 export { ThemePage } from "./theme-page";
+export { DashboardSidebar } from "./dashboard-sidebar";
