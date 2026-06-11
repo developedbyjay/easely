@@ -11,7 +11,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
           <div>
             <div className="text-sm font-semibold tracking-wide">
-              Easlyfront
+              Easelyfront
             </div>
             <div className="text-xs text-slate-500">
               Prompt to polished commerce
