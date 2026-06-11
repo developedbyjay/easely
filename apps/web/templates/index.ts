@@ -1,4 +1,4 @@
-import type { TemplateKey } from "@autostore/shared-types";
+import type { TemplateKey } from "@easly/shared-types";
 import { BeautyModernTemplate } from "./beauty-modern";
 import { CustomStoreTemplate } from "./custom-template";
 import { HomeFurnitureTemplate } from "./home-furniture";

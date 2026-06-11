@@ -14,7 +14,7 @@ import type {
   ProductCardStyle,
   ProductDto,
   Theme,
-} from "@autostore/shared-types";
+} from "@easly/shared-types";
 
 const radiusMap = {
   sm: "0.75rem",

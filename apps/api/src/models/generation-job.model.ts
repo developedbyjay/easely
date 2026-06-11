@@ -1,4 +1,4 @@
-import { StoreBlueprint } from "@autostore/shared-types";
+import { StoreBlueprint } from "@easly/shared-types";
 import { Schema, Document, model, Types } from "mongoose";
 
 export interface IGenerationJob extends Document {

@@ -11,7 +11,7 @@ import {
 } from "../../hooks/use-mutation";
 import { ProductManagementPane } from "./products/product-management-pane";
 
-import type { ProductDto } from "@autostore/shared-types";
+import type { ProductDto } from "@easly/shared-types";
 import {
   ProductFormModal,
   type ProductFormState,
@@ -59,7 +59,7 @@ export function ProductManagement() {
 
   const updateProduct = useUpdateProduct(activeStoreId || "");
   const createProduct = useCreateProduct(activeStoreId || "");
-  
+
   const openEditForm = (product: ProductDto) => {
     setEditingProduct(product);
     setEditForm({

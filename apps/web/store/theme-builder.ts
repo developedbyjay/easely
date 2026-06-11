@@ -8,7 +8,7 @@ import type {
   ThemeConfig,
   ThemePageConfig,
   ThemeSectionConfig,
-} from "@autostore/shared-types";
+} from "@easly/shared-types";
 
 const defaultThemeConfig = (storeId: string): ThemeConfig => ({
   storeId,
@@ -138,159 +138,162 @@ type ThemeBuilderState = {
   saveThemeToDatabase: () => Promise<void>;
 };
 
-export const useThemeBuilder = createStore<ThemeBuilderState>((set, get) => ({
-  themeConfig: null,
-  activeSectionId: null,
-  setThemeConfig: (config) => set({ themeConfig: config }),
-  setActiveSectionId: (id) => set({ activeSectionId: id }),
-  updateSectionSettings: (sectionId, newSettings) =>
-    set((state) => {
-      const page = getPrimaryPage(state.themeConfig);
-      if (!page) return state;
+export const useThemeBuilder = createStore<ThemeBuilderState>(
+  (set, get) => ({
+    themeConfig: null,
+    activeSectionId: null,
+    setThemeConfig: (config) => set({ themeConfig: config }),
+    setActiveSectionId: (id) => set({ activeSectionId: id }),
+    updateSectionSettings: (sectionId, newSettings) =>
+      set((state) => {
+        const page = getPrimaryPage(state.themeConfig);
+        if (!page) return state;
 
-      const updatedSections = page.sections.map((section) =>
-        section.id === sectionId
-          ? {
-              ...section,
-              settings: {
-                ...(section.settings ?? {}),
-                ...newSettings,
+        const updatedSections = page.sections.map((section) =>
+          section.id === sectionId
+            ? {
+                ...section,
+                settings: {
+                  ...(section.settings ?? {}),
+                  ...newSettings,
+                },
+              }
+            : section,
+        );
+
+        return {
+          ...state,
+          themeConfig: {
+            ...state.themeConfig!,
+            pages:
+              state.themeConfig?.pages.map((p) =>
+                p.key === page.key ? { ...p, sections: updatedSections } : p,
+              ) ?? [],
+          },
+        };
+      }),
+    addSection: (section) =>
+      set((state) => {
+        const page = getPrimaryPage(state.themeConfig);
+        if (!page) return state;
+
+        return {
+          ...state,
+          activeSectionId: section.id,
+          themeConfig: {
+            ...state.themeConfig!,
+            pages: [
+              {
+                ...page,
+                sections: [...page.sections, section],
               },
-            }
-          : section,
+              ...state.themeConfig!.pages.slice(1),
+            ],
+          },
+        };
+      }),
+    removeSection: (sectionId) =>
+      set((state) => {
+        const page = getPrimaryPage(state.themeConfig);
+        if (!page) return state;
+
+        const sections = page.sections.filter(
+          (section) => section.id !== sectionId,
+        );
+        if (sections.length === page.sections.length) return state;
+
+        const nextActive =
+          state.activeSectionId === sectionId
+            ? (sections[0]?.id ?? null)
+            : state.activeSectionId;
+
+        return {
+          ...state,
+          activeSectionId: nextActive,
+          themeConfig: {
+            ...state.themeConfig!,
+            pages: [
+              {
+                ...page,
+                sections,
+              },
+              ...state.themeConfig!.pages.slice(1),
+            ],
+          },
+        };
+      }),
+    reorderSections: (oldIndex, newIndex) =>
+      set((state) => {
+        const page = getPrimaryPage(state.themeConfig);
+        if (!page) return state;
+
+        if (oldIndex === newIndex) return state;
+        if (oldIndex < 0 || newIndex < 0) return state;
+        if (oldIndex >= page.sections.length) return state;
+        if (newIndex >= page.sections.length) return state;
+
+        const sections = [...page.sections];
+        const [moved] = sections.splice(oldIndex, 1);
+        // const adjustIndex = oldIndex < newIndex ? newIndex - 1 : newIndex;
+        sections.splice(newIndex, 0, moved as ThemeSectionConfig);
+
+        return {
+          ...state,
+          themeConfig: {
+            ...state.themeConfig!,
+            pages: [
+              {
+                ...page,
+                sections,
+              },
+              ...state.themeConfig!.pages.slice(1),
+            ],
+          },
+        };
+      }),
+    loadThemeFromDatabase: async () => {
+      const storeId = useStoreBuilder.getState().activeStoreId;
+      if (!storeId) return;
+
+      const token = useAuthStore.getState().token;
+      if (!token) return;
+
+      const response = await apiClient.get<{ data: ThemeConfig }>(
+        `/theme/${storeId}`,
+        token,
       );
+      const hasPages =
+        response?.data &&
+        Array.isArray(response.data.pages) &&
+        response.data.pages.length > 0;
+      const config = hasPages
+        ? (response.data as ThemeConfig)
+        : defaultThemeConfig(storeId);
 
-      return {
-        ...state,
-        themeConfig: {
-          ...state.themeConfig!,
-          pages:
-            state.themeConfig?.pages.map((p) =>
-              p.key === page.key ? { ...p, sections: updatedSections } : p,
-            ) ?? [],
-        },
-      };
-    }),
-  addSection: (section) =>
-    set((state) => {
-      const page = getPrimaryPage(state.themeConfig);
-      if (!page) return state;
+      console.log("Loaded theme config from database", config);
+      set({
+        themeConfig: config,
+        activeSectionId: config.pages?.[0]?.sections?.[0]?.id ?? null,
+      });
+    },
 
-      return {
-        ...state,
-        activeSectionId: section.id,
-        themeConfig: {
-          ...state.themeConfig!,
-          pages: [
-            {
-              ...page,
-              sections: [...page.sections, section],
-            },
-            ...state.themeConfig!.pages.slice(1),
-          ],
-        },
-      };
-    }),
-  removeSection: (sectionId) =>
-    set((state) => {
-      const page = getPrimaryPage(state.themeConfig);
-      if (!page) return state;
+    saveThemeToDatabase: async () => {
+      const storeId = useStoreBuilder.getState().activeStoreId;
 
-      const sections = page.sections.filter(
-        (section) => section.id !== sectionId,
-      );
-      if (sections.length === page.sections.length) return state;
+      if (!storeId) {
+        throw new Error("Store ID is required to save theme config");
+      }
 
-      const nextActive =
-        state.activeSectionId === sectionId
-          ? (sections[0]?.id ?? null)
-          : state.activeSectionId;
+      const token = useAuthStore.getState().token;
+      if (!token) {
+        throw new Error("Token is required to save theme config");
+      }
 
-      return {
-        ...state,
-        activeSectionId: nextActive,
-        themeConfig: {
-          ...state.themeConfig!,
-          pages: [
-            {
-              ...page,
-              sections,
-            },
-            ...state.themeConfig!.pages.slice(1),
-          ],
-        },
-      };
-    }),
-  reorderSections: (oldIndex, newIndex) =>
-    set((state) => {
-      const page = getPrimaryPage(state.themeConfig);
-      if (!page) return state;
-
-      if (oldIndex === newIndex) return state;
-      if (oldIndex < 0 || newIndex < 0) return state;
-      if (oldIndex >= page.sections.length) return state;
-      if (newIndex >= page.sections.length) return state;
-
-      const sections = [...page.sections];
-      const [moved] = sections.splice(oldIndex, 1);
-      // const adjustIndex = oldIndex < newIndex ? newIndex - 1 : newIndex;
-      sections.splice(newIndex, 0, moved as ThemeSectionConfig);
-
-      return {
-        ...state,
-        themeConfig: {
-          ...state.themeConfig!,
-          pages: [
-            {
-              ...page,
-              sections,
-            },
-            ...state.themeConfig!.pages.slice(1),
-          ],
-        },
-      };
-    }),
-  loadThemeFromDatabase: async () => {
-    const storeId = useStoreBuilder.getState().activeStoreId;
-    if (!storeId) return;
-
-    const token = useAuthStore.getState().token;
-    if (!token) return;
-
-    const response = await apiClient.get<{ data: ThemeConfig }>(
-      `/theme/${storeId}`,
-      token,
-    );
-    const hasPages =
-      response?.data &&
-      Array.isArray(response.data.pages) &&
-      response.data.pages.length > 0;
-    const config = hasPages
-      ? (response.data as ThemeConfig)
-      : defaultThemeConfig(storeId);
-
-    console.log("Loaded theme config from database", config);
-    set({
-      themeConfig: config,
-      activeSectionId: config.pages?.[0]?.sections?.[0]?.id ?? null,
-    });
+      const config = get().themeConfig ?? defaultThemeConfig(storeId);
+      await apiClient.put(`/theme/${storeId}`, { themeConfig: config }, token);
+    },
+  }),
+  {
+    skipPersist: true,
   },
-
-  saveThemeToDatabase: async () => {
-    const storeId = useStoreBuilder.getState().activeStoreId;
-
-    if (!storeId) {
-      throw new Error("Store ID is required to save theme config");
-    }
-
-    const token = useAuthStore.getState().token;
-    if (!token) {
-      throw new Error("Token is required to save theme config");
-    }
-
-    const config = get().themeConfig ?? defaultThemeConfig(storeId);
-    await apiClient.put(`/theme/${storeId}`, { themeConfig: config }, token);
-  },
-}),{
-  skipPersist:true
-});
+);

@@ -1,6 +1,6 @@
 import { Button, Card } from "../../ui";
 import { Package, PencilLine, Trash2 } from "lucide-react";
-import type { ProductDto } from "@autostore/shared-types";
+import type { ProductDto } from "@easly/shared-types";
 
 type ProductManagementPaneProps = {
   products: ProductDto[];

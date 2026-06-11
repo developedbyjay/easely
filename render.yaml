@@ -1,24 +1,24 @@
 services:
   - type: web
-    name: autostore-api
+    name: easly-api
     runtime: node
 
     buildCommand: |
       corepack enable
       pnpm install --frozen-lockfile
-      pnpm --filter @autostore/api build
+      pnpm --filter @easly/api build
 
     startCommand: |
-      pnpm --filter @autostore/api start
+      pnpm --filter @easly/api start
 
   - type: web
-    name: autostore-web
+    name: easly-web
     runtime: node
 
     buildCommand: |
       corepack enable
       pnpm install --frozen-lockfile
-      pnpm --filter @autostore/web build
+      pnpm --filter @easly/web build
 
     startCommand: |
-      pnpm --filter @autostore/web start
+      pnpm --filter @easly/web start

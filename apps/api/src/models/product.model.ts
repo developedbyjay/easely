@@ -1,4 +1,4 @@
-import { ProductDto } from "@autostore/shared-types";
+import { ProductDto } from "@easly/shared-types";
 import { model, Schema, Document, Types } from "mongoose";
 
 export interface IProduct extends Omit<ProductDto, "_id">, Document {

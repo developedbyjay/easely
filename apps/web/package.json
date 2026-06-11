@@ -1,5 +1,5 @@
 {
-  "name": "@autostore/web",
+  "name": "@easly/web",
   "version": "1.0.0",
   "scripts": {
     "dev": "next dev",
@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@autostore/shared-types": "workspace:*",
+    "@easly/shared-types": "workspace:*",
     "@tailwindcss/postcss": "^4.2.4",
     "@tanstack/react-query": "^5.99.2",
     "canvas-confetti": "^1.9.4",

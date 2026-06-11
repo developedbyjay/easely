@@ -7,8 +7,8 @@ import {
   StoreBlueprint,
   Theme,
   ThemeConfig,
-} from "@autostore/shared-types/index";
-import type { ProductDto } from "@autostore/shared-types";
+} from "@easly/shared-types/index";
+import type { ProductDto } from "@easly/shared-types";
 
 export async function registerMerchant(payLoad: {
   email: string;

@@ -4,7 +4,7 @@ import {
   StoreBlueprint,
   StoreCategory,
   TemplateKey,
-} from "@autostore/shared-types";
+} from "@easly/shared-types";
 
 type ProductSeed = {
   name: string;

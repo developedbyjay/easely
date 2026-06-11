@@ -7,10 +7,7 @@ import { Button, Card, Input, Select, Textarea } from "@/components/ui";
 import { useStoreBuilder } from "@/store/store-builder";
 import { useThemeBuilder } from "@/store/theme-builder";
 import { useUploadThemeAsset } from "@/hooks/use-mutation";
-import type {
-  ThemePageConfig,
-  ThemeSectionConfig,
-} from "@autostore/shared-types";
+import type { ThemePageConfig, ThemeSectionConfig } from "@easly/shared-types";
 
 const sectionSchemas: Record<
   string,

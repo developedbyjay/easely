@@ -8,7 +8,7 @@ import {
   Hero,
   TemplateKey,
   Theme,
-} from "@autostore/shared-types";
+} from "@easly/shared-types";
 
 const updateStoreTheme: RequestHandler = catchAsync(async (req, res, next) => {
   const { storeId } = req.params;

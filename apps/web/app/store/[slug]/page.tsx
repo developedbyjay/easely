@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { templateRegistry } from "@/templates";
 import { getStoreBySlug, getStoreProducts } from "@/hooks/queries";
-import { TemplateKey } from "@autostore/shared-types";
+import { TemplateKey } from "@easly/shared-types";
 
 export default async function StorefrontPage({
   params,

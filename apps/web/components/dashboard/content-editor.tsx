@@ -5,10 +5,8 @@ import { Minus, Plus, Type } from "lucide-react";
 import { Button, Card, Input, Textarea } from "../ui";
 import { useStoreBuilder } from "@/store/store-builder";
 import { useStore } from "@/hooks/use-queries";
-import { CustomTemplateContent, Hero } from "@autostore/shared-types";
+import { CustomTemplateContent, Hero } from "@easly/shared-types";
 import { useUpdateContent, useUpdateHero } from "@/hooks/use-mutation";
-
-
 
 export function ContentEditor() {
   const activeStoreId = useStoreBuilder((s) => s.activeStoreId);
@@ -141,12 +139,12 @@ export function ContentEditor() {
                 <Input
                   value={feature.title}
                   onChange={(e) => {
-                    const categoriesFeatures = [...content.categoriesFeatures]
+                    const categoriesFeatures = [...content.categoriesFeatures];
                     categoriesFeatures[index] = {
                       ...categoriesFeatures[index],
-                      title:e.target.value
-                    }
-                    setContent({...content,categoriesFeatures})
+                      title: e.target.value,
+                    };
+                    setContent({ ...content, categoriesFeatures });
                   }}
                 />
                 <label className="block text-sm font-medium text-slate-700">

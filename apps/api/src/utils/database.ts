@@ -8,7 +8,7 @@ const clientOptions: ConnectOptions = {
     strict: true,
     deprecationErrors: true,
   },
-  dbName: "autostore",
+  dbName: "easly",
 };
 
 export const connectToDatabase = async (): Promise<void> => {

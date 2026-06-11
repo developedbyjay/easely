@@ -1,7 +1,7 @@
 import { Request, RequestHandler, Response } from "express";
-import { MerchantDto } from "@autostore/shared-types";
+import { MerchantDto } from "@easly/shared-types";
 import { MerchantModel } from "@models/merchant.model";
-import {  catchAsync } from "@utils/helpers";
+import { catchAsync } from "@utils/helpers";
 import { generateTokens } from "@utils/jwt";
 
 const register: RequestHandler = catchAsync(

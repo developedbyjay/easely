@@ -1,6 +1,5 @@
-import { ThemePageConfig, ThemeSectionConfig } from "@autostore/shared-types";
+import { ThemePageConfig, ThemeSectionConfig } from "@easly/shared-types";
 import mongoose, { Schema, Types } from "mongoose";
-
 
 export interface IStoreTheme {
   storeId: Types.ObjectId;

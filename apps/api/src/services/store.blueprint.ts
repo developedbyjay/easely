@@ -5,7 +5,7 @@ import {
   StoreCategory,
   StoreTone,
   TemplateKey,
-} from "@autostore/shared-types";
+} from "@easly/shared-types";
 import { fallbackStoreProfiles } from "@utils/fallback-profiles";
 import Groq from "groq-sdk";
 
@@ -297,7 +297,7 @@ function sanitizeContent(
 function sanitizeBusinessName(prompt: string, value?: string): string {
   const candidate = sanitizeString(
     value,
-    prompt.slice(0, 40).trim() || "Auto Store",
+    prompt.slice(0, 40).trim() || "Easly",
   );
   return candidate.length > 80 ? candidate.slice(0, 80).trim() : candidate;
 }
@@ -342,7 +342,7 @@ function buildFallbackBlueprint(
       .split(" ")
       .slice(0, 3)
       .join(" ")
-      .replace(/\b\w/g, (c) => c.toUpperCase()) || "Auto Store";
+      .replace(/\b\w/g, (c) => c.toUpperCase()) || "Easly";
 
   const slug =
     slugify(businessName, { lower: true, strict: true }) ||

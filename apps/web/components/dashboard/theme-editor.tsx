@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { Palette } from "lucide-react";
 import { useStoreBuilder } from "@/store/store-builder";
 import { useStore } from "@/hooks/use-queries";
-import { Theme } from "@autostore/shared-types";
+import { Theme } from "@easly/shared-types";
 import { Button, Card, Input, Select } from "../ui";
 import { useUpdateTheme } from "@/hooks/use-mutation";
 import { fontFamilyOptions } from "@/lib/utils";
@@ -96,7 +96,9 @@ export function ThemeEditor() {
         </div>
       </div>
       <div className="flex flex-col gap-1 mt-4">
-        <span className="text-sm font-medium text-slate-700">Button radius</span>
+        <span className="text-sm font-medium text-slate-700">
+          Button radius
+        </span>
         <div className="mt-4 flex gap-3">
           {(["sm", "md", "lg"] as const).map((radius) => (
             <button

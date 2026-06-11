@@ -1,6 +1,5 @@
 "use client";
 
-
 import { useEffect, useState } from "react";
 import {
   GripVertical,
@@ -20,7 +19,7 @@ import type {
   HomeSection,
   StoreBlueprint,
   TemplateFeature,
-} from "@autostore/shared-types";
+} from "@easly/shared-types";
 
 const templateStyleOptions: Array<{
   value: CustomTemplateConfig["layout"]["templateStyle"];
@@ -296,8 +295,6 @@ export function CustomTemplateBuilder() {
       templateStyle: template.layout.templateStyle,
     },
   };
-
-
 
   const orderedSectionOptions = [
     ...template.layout.sections

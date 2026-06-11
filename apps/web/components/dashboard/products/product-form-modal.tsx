@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type React from "react";
-import type { ProductCategory, ProductType } from "@autostore/shared-types";
+import type { ProductCategory, ProductType } from "@easly/shared-types";
 import { Button, Card, Input, Textarea } from "../../ui";
 import { CurrencySelect } from "./currency-select";
 import { ImageUpload } from "./image-upload";

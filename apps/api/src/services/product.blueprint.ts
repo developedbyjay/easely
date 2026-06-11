@@ -1,14 +1,8 @@
 import Groq from "groq-sdk";
-import {
-  ProductCategory,
-  ProductDto,
-  ProductType,
-} from "@autostore/shared-types";
+import { ProductCategory, ProductDto, ProductType } from "@easly/shared-types";
 import { fallbackProductProfiles } from "@utils/fallback-profiles";
 
-
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-
 
 const allowedProductCategories: ProductCategory[] = [
   "fashion",
@@ -385,18 +379,16 @@ async function attachUnsplashImages(
   return productsWithUnsplashImages;
 }
 
-
 export async function generateProductsFromPrompt(
   prompt: string,
 ): Promise<ProductDto[]> {
   const fallbackProducts = buildFallbackProducts(prompt);
-  
+
   let products = fallbackProducts;
 
   try {
-   
     const completion = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile", 
+      model: "llama-3.3-70b-versatile",
       messages: [
         {
           role: "system",
@@ -413,7 +405,7 @@ export async function generateProductsFromPrompt(
           content: `Store description: ${prompt}`,
         },
       ],
-      response_format: { type: "json_object" }, 
+      response_format: { type: "json_object" },
       temperature: 0.7,
     });
 

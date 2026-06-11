@@ -1,4 +1,4 @@
-# Autostore Architecture Diagram
+# Easly Architecture Diagram
 
 ![Architecture diagram](architecture-diagram.svg)
 
@@ -36,14 +36,16 @@ flowchart TB
   class MongoDB,S3 infra
 ```
 
-
 ## Overall context
+
 This diagram shows a typical web application architecture with three layers:
 
 Web layer (client/UI) — A Next.js dashboard.
 API/Backend layer — Application logic and background task handling.
 Infrastructure layer (data/storage) — Databases, cache, and storage.
+
 ## Web Layer
+
 Next.js Dashboard (A)
 The user-facing web interface that customers interact with.
 It performs:
@@ -53,6 +55,7 @@ GET/POST (data fetch): fetches information or triggers backend actions.
 Both of these use standard HTTP requests to communicate with the API server.
 
 ## API / Backend Layer
+
 API Server (APIServer)
 The main backend service that:
 
@@ -62,35 +65,42 @@ Enqueues heavy or asynchronous jobs into a queue (BullMQ).
 Handles file uploads/downloads to S3 Bucket.
 
 ## BullMQ Queue (Queue)
+
 A message queue that temporarily stores job requests from the API.
 The queue ensures asynchronous background work — useful for tasks like store generation, or AI API calls.
 
 ## Worker Process (Worker)
+
 A background service that:
 
 Pulls tasks from the BullMQ queue (dispatch job).
 Runs CPU- or network-intensive jobs.
 Writes results back to MongoDB.
 Calls an external LLM (Groq / LLM) to perform AI-powered reasoning or generation tasks.
-Receives responses from the LLM and  returns outcomes to the database/API layer.
+Receives responses from the LLM and returns outcomes to the database/API layer.
 
 ## External LLM (Groq / LLM)
+
 Represents integration with an external AI service.
 The Worker sends a request (submit request) and later processes the LLM’s response.
 
 ## AWS S3 Bucket
+
 Used for storing and retrieving large files (images).
 The API server uploads to S3 and may also download when needed.
 
 ## Infrastructure Layer
+
 ### MongoDB
+
 The main application database storing persisted data — user profiles, stores, transactions, or generated reports.
 
 ### Redis
+
 A fast in-memory cache that accelerates reads/writes or holds ephemeral session data.
 
-
 ## Arrows and Data Flow Labels
+
 The labeled arrows explain the direction and intent of communication:
 
 Upload / POST → data moves upstream from the client to the backend.
