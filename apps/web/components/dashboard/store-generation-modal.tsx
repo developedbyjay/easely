@@ -2,7 +2,7 @@
 import confetti from "canvas-confetti";
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link"; // Added Next.js Link
+import { useRouter } from "next/navigation"; // Added useRouter
 import {
   Store,
   Sparkles,
@@ -37,6 +37,7 @@ export function StoreGenerationModal({
   jobId?: string | null;
   onComplete?: (storeId?: string | null) => void;
 }) {
+  const router = useRouter(); // Initialize router here
   const hasFiredConfetti = useRef(false);
   const [prompt, setPrompt] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -44,7 +45,6 @@ export function StoreGenerationModal({
 
   const [isCompleted, setIsCompleted] = useState(false);
   const [generatedStoreId, setGeneratedStoreId] = useState<string | null>(null);
-  // New state to hold the slug for the URL
   const [generatedStoreSlug, setGeneratedStoreSlug] = useState<string | null>(
     null,
   );
@@ -201,7 +201,6 @@ export function StoreGenerationModal({
                   exit={{ opacity: 0, y: -10 }}
                   className="flex flex-col items-center text-center"
                 >
-                  {/* ... (Loading state remains unchanged) ... */}
                   <div className="relative mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-emerald-50">
                     <motion.div
                       animate={{ scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
@@ -271,22 +270,23 @@ export function StoreGenerationModal({
                     setting up your brand.
                   </p>
 
-                  <Link
-                    href={`/store/${generatedStoreSlug}`}
+                  <Button
                     className="w-full"
+                    onClick={() => {
+                      router.push(`/store/${generatedStoreSlug}`);
+                      onComplete?.(generatedStoreId);
+                    }}
+                  >
+                    View My Store
+                    <ArrowRight className="ml-2 h-5 w-5" />
+                  </Button>
+
+                  <Button
+                    className="mt-3 w-full"
                     onClick={() => onComplete?.(generatedStoreId)}
                   >
-                    <Button className="w-full">
-                      View My Store
-                      <ArrowRight className="ml-2 h-5 w-5" />
-                    </Button>
-                    </Link>
-                      <Button
-                      className="mt-3 w-full"
-                      onClick={() => onComplete?.(generatedStoreId)}
-                    >
-                     Manage Store
-                    </Button>
+                    Manage Store
+                  </Button>
                 </motion.div>
               )}
             </AnimatePresence>
