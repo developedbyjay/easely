@@ -7,14 +7,17 @@ import type {
 } from "react";
 
 export function Card({
+  style,
   children,
   className = "",
 }: {
+  style?: React.CSSProperties;
   children: ReactNode;
   className?: string;
 }) {
   return (
     <div
+      style={style}
       className={cn(
         "rounded-[28px] border border-[color:var(--panel-border)] bg-[var(--panel-bg)] shadow-[0_18px_45px_-24px_rgba(15,23,42,0.25)] backdrop-blur",
         className,
