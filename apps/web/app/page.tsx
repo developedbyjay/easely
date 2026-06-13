@@ -35,8 +35,8 @@ export default function Home(): JSX.Element {
   useEffect(() => {
     const healthCheck = async () => {
       try {
-        const response: { data: [] } = await apiClient.get("/");
-        console.log("API Health Check Response:", response.data);
+        const response = await apiClient.get("/");
+        console.log("API Health Check Response:", response);
       } catch (error) {
         console.log("Api is initializing:", error);
       }
@@ -70,7 +70,7 @@ export default function Home(): JSX.Element {
                 Start now <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/login"
+                href="/dashboard"
                 className="rounded-full border border-slate-200/70 bg-white/90 px-6 py-3 text-sm font-semibold text-slate-800"
               >
                 Open dashboard

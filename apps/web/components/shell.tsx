@@ -30,11 +30,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
             Login
           </Link>
           <Link
-            href="/register"
+            href="/dashboard"
             className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-3 py-1.5 font-semibold text-white shadow-sm shadow-slate-950/20 sm:gap-2 sm:px-4 sm:py-2"
           >
             <WandSparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            Start Building
+            Dashboard
           </Link>
         </nav>
       </header>

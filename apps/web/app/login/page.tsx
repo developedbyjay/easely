@@ -43,6 +43,15 @@ export default function LoginPage() {
             <Button type="submit" className="w-full">
               {login.isPending ? "Signing in..." : "Login"}
             </Button>
+            <div className="text-center text-sm text-slate-500">
+              Don't have an account?{" "}
+              <a
+                href="/register"
+                className="font-medium text-slate-700 hover:underline"
+              >
+                Register
+              </a>
+            </div>
             {login.error ? (
               <p className="text-sm text-rose-600">{login.error.message}</p>
             ) : null}
