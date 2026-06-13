@@ -32,6 +32,7 @@ const features = [
 ];
 
 export default function Home(): JSX.Element {
+  
   useEffect(() => {
     const wakeUpBackend = async () => {
       try {
@@ -47,7 +48,6 @@ export default function Home(): JSX.Element {
 
   return (
     <Shell>
-     
       <main className="mx-auto max-w-7xl px-4 sm:px-6 pb-20 pt-12 md:pt-20">
         <section className="grid gap-12 lg:gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div className="flex flex-col justify-center animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
@@ -55,7 +55,6 @@ export default function Home(): JSX.Element {
               AI COMMERCE BUILDER
             </div>
 
-         
             <h1 className="max-w-4xl text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold tracking-tight text-slate-950 leading-[1.1]">
               Build merchant storefronts from a prompt, then polish them in a
               modern dashboard.
@@ -144,7 +143,6 @@ export default function Home(): JSX.Element {
                 className="group relative overflow-hidden p-6 sm:p-8 border-slate-200/60 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-emerald-200/60 cursor-default"
                 style={{ animationDelay: `${index * 100}ms` }}
               >
-                
                 <div className="absolute inset-0 bg-gradient-to-b from-emerald-50/0 to-emerald-50/0 transition-colors duration-300 group-hover:from-emerald-50/50 group-hover:to-transparent"></div>
 
                 <div className="relative z-10 mb-5 inline-flex rounded-2xl bg-slate-100 p-3 text-slate-700 transition-all duration-300 group-hover:bg-emerald-100 group-hover:text-emerald-700 group-hover:scale-110">
