@@ -24,7 +24,7 @@ export default function RegisterPage() {
   }
 
   useEffect(() => {
-    if (!name || !email || !password || !confirmPassword) {
+    if ([name, email, password, confirmPassword].some((field) => !field)) {
       setError("All fields are required");
     } else if (password && confirmPassword && password !== confirmPassword) {
       setError("Passwords do not match");

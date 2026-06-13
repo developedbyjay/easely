@@ -2,6 +2,7 @@ import { useAuthStore } from "@/store/auth-store";
 import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "./query-keys";
 import {
+  apiHealthCheck,
   getStoreAnalytics,
   getStoreByID,
   getStoreBySlug,
@@ -10,6 +11,12 @@ import {
   storesList,
 } from "./queries";
 
+export function useApiHealthCheck() {
+  return useQuery({
+    queryKey: queryKeys.apiHealthCheck,
+    queryFn: () => apiHealthCheck(),
+  });
+}
 export function useStoreList() {
   const token = useAuthStore((state) => state.token);
   const accessToken = token ?? "";

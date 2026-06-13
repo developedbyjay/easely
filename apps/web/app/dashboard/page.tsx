@@ -42,8 +42,11 @@ export default function DashboardPage() {
       router.push("/login");
     } else {
       setIsAuthorized(true);
+      
     }
   }, [user, token, router]);
+
+
 
   if (!isAuthorized) {
     return (
