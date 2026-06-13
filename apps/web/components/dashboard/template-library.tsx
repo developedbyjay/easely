@@ -40,7 +40,7 @@ export function TemplateLibrary() {
       {/* Templates Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {templates.map((template) => (
-          <button
+          <div
             key={template.key}
             onClick={() => {
               if (template.key === "custom") {
@@ -98,7 +98,7 @@ export function TemplateLibrary() {
                 </div>
               )}
             </div>
-          </button>
+          </div>
         ))}
       </div>
     </div>

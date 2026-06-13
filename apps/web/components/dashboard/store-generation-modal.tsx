@@ -282,7 +282,6 @@ export function StoreGenerationModal({
                     </Button>
                     </Link>
                       <Button
-
                       className="mt-3 w-full"
                       onClick={() => onComplete?.(generatedStoreId)}
                     >

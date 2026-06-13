@@ -269,10 +269,8 @@ export function CustomTemplateBuilder() {
 
       if (fromIndex === -1 || toIndex === -1) return current;
 
-      sections.splice(fromIndex, 1); // Remove the dragged section from its original position
-      // const adjustedIndex = fromIndex < toIndex ? toIndex - 1 : toIndex; // Adjust the target index if the dragged section was before the target
-      // console.log({adjustedIndex})
-      sections.splice(toIndex, 0, fromSection); // Insert the dragged section at the new position
+      sections.splice(fromIndex, 1); 
+      sections.splice(toIndex, 0, fromSection);
 
       return {
         ...current,
