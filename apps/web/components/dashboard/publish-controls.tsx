@@ -1,13 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { Rocket, Globe2 } from "lucide-react";
+import { Rocket, Globe2, Copy, Check } from "lucide-react";
 
 import { useStoreBuilder } from "@/store/store-builder";
 import { Button, Card } from "../ui";
 import { useStore } from "@/hooks/use-queries";
 import { useStoreStatus } from "@/hooks/use-mutation";
+
 export function PublishControls() {
+  const [isCopied, setIsCopied] = useState(false);
   const activeStoreId = useStoreBuilder((s) => s.activeStoreId);
   const { data: { data } = {} } = useStore(activeStoreId || "");
 
@@ -22,7 +25,25 @@ export function PublishControls() {
   const actionTone = isPublished
     ? "bg-slate-100 text-slate-900 ring-1 ring-slate-200 hover:bg-slate-50"
     : "bg-slate-950 text-white hover:bg-slate-800";
+
   if (!activeStoreId || !data) return null;
+
+
+  const fullStoreUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/store/${data.slug}`
+      : `/store/${data.slug}`;
+
+  const handleCopyLink = async () => {
+    if (!fullStoreUrl) return;
+    try {
+      await navigator.clipboard.writeText(fullStoreUrl);
+      setIsCopied(true);
+      setTimeout(() => setIsCopied(false), 2000);
+    } catch (err) {
+      console.error("Failed to copy link: ", err);
+    }
+  };
 
   return (
     <Card className="overflow-hidden">
@@ -80,6 +101,42 @@ export function PublishControls() {
           >
             {updateStatus.isPending ? "Updating..." : actionLabel}
           </Button>
+        </div>
+
+    
+        <div className="mt-6 border-t border-slate-200/70 pt-6">
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-slate-950">
+              Shareable Store Link
+            </h3>
+            <div className="flex w-full max-w-xl items-center gap-2">
+              <div className="flex-1 truncate rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-600 shadow-sm">
+                {fullStoreUrl}
+              </div>
+              <Button
+                onClick={handleCopyLink}
+                className="flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 hover:text-slate-900"
+              >
+                {isCopied ? (
+                  <>
+                    <Check className="h-4 w-4 text-emerald-600" />
+                    <span className="text-emerald-700">Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4" />
+                    <span>Copy</span>
+                  </>
+                )}
+              </Button>
+            </div>
+            {!isPublished && (
+              <p className="text-xs text-amber-600">
+                Note: Your store is currently in draft. Customers won't be able
+                to view it until you publish.
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </Card>

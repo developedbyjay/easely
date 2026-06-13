@@ -1,13 +1,24 @@
+// store generation modal
 import confetti from "canvas-confetti";
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Store, Sparkles, Server, LineChart, ShoppingCart } from "lucide-react";
+import { useRouter } from "next/navigation"; // Added useRouter
+import {
+  Store,
+  Sparkles,
+  Server,
+  LineChart,
+  ShoppingCart,
+  CheckCircle,
+  ArrowRight,
+} from "lucide-react";
 
 import { apiClient } from "@/lib/request";
 import { useAuthStore } from "@/store/auth-store";
 import { useStoreBuilder } from "@/store/store-builder";
 import { GenerationJobResponse } from "@/lib/types";
 import { toast } from "sonner";
+import { Button } from "../ui";
 
 const loadingSteps = [
   { text: "Initializing generation engine...", icon: Server },
@@ -26,10 +37,17 @@ export function StoreGenerationModal({
   jobId?: string | null;
   onComplete?: (storeId?: string | null) => void;
 }) {
+  const router = useRouter(); // Initialize router here
   const hasFiredConfetti = useRef(false);
   const [prompt, setPrompt] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [progress, setProgress] = useState(0);
+
+  const [isCompleted, setIsCompleted] = useState(false);
+  const [generatedStoreId, setGeneratedStoreId] = useState<string | null>(null);
+  const [generatedStoreSlug, setGeneratedStoreSlug] = useState<string | null>(
+    null,
+  );
 
   const token = useAuthStore((s) => s.token);
   const setActiveStoreId = useStoreBuilder((s) => s.setActiveStoreId);
@@ -38,6 +56,9 @@ export function StoreGenerationModal({
     setPrompt(null);
     setErrorMessage(null);
     setProgress(0);
+    setIsCompleted(false);
+    setGeneratedStoreId(null);
+    setGeneratedStoreSlug(null);
     hasFiredConfetti.current = false;
   }, [jobId]);
 
@@ -67,8 +88,16 @@ export function StoreGenerationModal({
           clearInterval(progressIntervalId);
           setProgress(100);
 
+          const store: { data: { slug: string | null } } = await apiClient.get(
+            `/store/${d.storeId}/get-by-id`,
+            token ?? undefined,
+          );
+
           completedTimeout = setTimeout(() => {
-            onComplete?.(d.storeId ?? null);
+            setIsCompleted(true);
+            setGeneratedStoreId(d.storeId ?? null);
+
+            setGeneratedStoreSlug(store.data.slug ?? null);
 
             if (!hasFiredConfetti.current) {
               hasFiredConfetti.current = true;
@@ -110,12 +139,12 @@ export function StoreGenerationModal({
       clearInterval(progressIntervalId);
       clearTimeout(completedTimeout);
     };
-  }, [jobId, token, onComplete, setActiveStoreId]);
+  }, [jobId, token, onComplete]);
+
   const fireConfetti = () => {
     const duration = 1200;
     const end = Date.now() + duration;
-
-    const colors = ["#0f766e", "#14b8a6", "#5eead4"]; // emerald theme
+    const colors = ["#0f766e", "#14b8a6", "#5eead4"];
 
     (function frame() {
       confetti({
@@ -125,7 +154,6 @@ export function StoreGenerationModal({
         origin: { x: 0 },
         colors,
       });
-
       confetti({
         particleCount: 6,
         angle: 120,
@@ -133,10 +161,7 @@ export function StoreGenerationModal({
         origin: { x: 1 },
         colors,
       });
-
-      if (Date.now() < end) {
-        requestAnimationFrame(frame);
-      }
+      if (Date.now() < end) requestAnimationFrame(frame);
     })();
   };
 
@@ -144,7 +169,6 @@ export function StoreGenerationModal({
     Math.floor(progress / 20),
     loadingSteps.length - 1,
   );
-
   const currentText = jobId
     ? loadingSteps[stepIndex].text
     : "Starting generation...";
@@ -168,59 +192,104 @@ export function StoreGenerationModal({
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
             className="relative w-full max-w-md overflow-hidden rounded-2xl bg-white p-8 shadow-2xl"
           >
-            <div className="flex flex-col items-center text-center">
-              <div className="relative mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-emerald-50">
+            <AnimatePresence mode="wait">
+              {!isCompleted ? (
                 <motion.div
-                  animate={{ scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
-                  transition={{
-                    duration: 2,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                  className="absolute inset-0 rounded-full bg-emerald-100/60"
-                />
+                  key="loading"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="flex flex-col items-center text-center"
+                >
+                  <div className="relative mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-emerald-50">
+                    <motion.div
+                      animate={{ scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
+                      transition={{
+                        duration: 2,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      }}
+                      className="absolute inset-0 rounded-full bg-emerald-100/60"
+                    />
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.5 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <CurrentIcon className="h-10 w-10 text-emerald-600" />
+                    </motion.div>
+                  </div>
+                  <h3 className="mb-2 text-xl font-bold text-gray-900">
+                    Generating Storefront
+                  </h3>
+                  <div className="h-6 w-full overflow-hidden">
+                    <motion.div
+                      initial={{ y: 20, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      transition={{ duration: 0.3 }}
+                      className="text-sm font-medium text-gray-500"
+                    >
+                      {currentText}
+                    </motion.div>
+                  </div>
+                  <div className="mt-8 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                    <motion.div
+                      className="h-full rounded-full bg-emerald-600"
+                      animate={{ width: `${progress}%` }}
+                      transition={{ ease: "linear" }}
+                    />
+                  </div>
+                  <div className="mt-2 text-xs font-semibold text-gray-400">
+                    {progress}%
+                  </div>
+                  {prompt && (
+                    <div className="mt-3 text-xs text-slate-500">{`"${prompt}"`}</div>
+                  )}
+                  {errorMessage && (
+                    <div className="mt-3 text-xs text-rose-600">
+                      {errorMessage}
+                    </div>
+                  )}
+                </motion.div>
+              ) : (
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.5 }}
+                  key="success"
+                  initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.3 }}
+                  className="flex flex-col items-center text-center"
                 >
-                  <CurrentIcon className="h-10 w-10 text-emerald-600" />
+                  <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-emerald-100">
+                    <CheckCircle className="h-12 w-12 text-emerald-600" />
+                  </div>
+                  <h3 className="mb-2 text-2xl font-bold text-gray-900">
+                    Store Created!
+                  </h3>
+                  <p className="mb-8 text-sm text-gray-500">
+                    Your brand new storefront is ready. You can now jump in and
+                    start customizing your layout, tweaking products, and
+                    setting up your brand.
+                  </p>
+
+                  <Button
+                    className="w-full"
+                    onClick={() => {
+                      router.push(`/store/${generatedStoreSlug}`);
+                      onComplete?.(generatedStoreId);
+                    }}
+                  >
+                    View My Store
+                    <ArrowRight className="ml-2 h-5 w-5" />
+                  </Button>
+
+                  <Button
+                    className="mt-3 w-full"
+                    onClick={() => onComplete?.(generatedStoreId)}
+                  >
+                    Manage Store
+                  </Button>
                 </motion.div>
-              </div>
-
-              <h3 className="mb-2 text-xl font-bold text-gray-900">
-                Generating Storefront
-              </h3>
-
-              <div className="h-6 w-full overflow-hidden">
-                <motion.div
-                  initial={{ y: 20, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.3 }}
-                  className="text-sm font-medium text-gray-500"
-                >
-                  {currentText}
-                </motion.div>
-              </div>
-
-              <div className="mt-8 h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                <motion.div
-                  className="h-full rounded-full bg-emerald-600"
-                  animate={{ width: `${progress}%` }}
-                  transition={{ ease: "linear" }}
-                />
-              </div>
-
-              <div className="mt-2 text-xs font-semibold text-gray-400">
-                {progress}%
-              </div>
-              {prompt ? (
-                <div className="mt-3 text-xs text-slate-500">{`"${prompt}"`}</div>
-              ) : null}
-              {errorMessage ? (
-                <div className="mt-3 text-xs text-rose-600">{errorMessage}</div>
-              ) : null}
-            </div>
+              )}
+            </AnimatePresence>
           </motion.div>
         </div>
       )}

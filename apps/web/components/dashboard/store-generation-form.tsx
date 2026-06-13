@@ -1,3 +1,4 @@
+// store generation form
 "use client";
 
 import { useState } from "react";

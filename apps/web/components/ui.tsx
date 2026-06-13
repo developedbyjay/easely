@@ -51,7 +51,7 @@ export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
     <input
       {...props}
       className={cn(
-        "w-full rounded-2xl border border-[color:var(--panel-border)] bg-white/90 px-4 py-3 text-sm text-slate-900 outline-none ring-0 transition",
+        "box-border w-full rounded-2xl border border-[color:var(--panel-border)] bg-white/90 px-4 py-3 text-sm text-slate-900 outline-none ring-0 transition",
         "placeholder:text-slate-400 focus:border-emerald-300 focus:ring-2 focus:ring-[var(--focus)]",
         props.className,
       )}
@@ -64,7 +64,7 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
     <textarea
       {...props}
       className={cn(
-        "w-full rounded-2xl border border-[color:var(--panel-border)] bg-white/90 px-4 py-3 text-sm text-slate-900 outline-none transition",
+        "box-border w-full rounded-2xl border border-[color:var(--panel-border)] bg-white/90 px-4 py-3 text-sm text-slate-900 outline-none transition",
         "placeholder:text-slate-400 focus:border-emerald-300 focus:ring-2 focus:ring-[var(--focus)]",
         props.className,
       )}
@@ -72,6 +72,24 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   );
 }
 
+export function Select({
+  children,
+  className = "",
+  ...props
+}: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select
+      {...props}
+      className={cn(
+        "box-border w-full rounded-2xl border border-[color:var(--panel-border)] bg-white/90 px-4 py-3 text-sm text-slate-900 outline-none ring-0 transition",
+        "focus:border-emerald-300 focus:ring-2 focus:ring-[var(--focus)]",
+        className,
+      )}
+    >
+      {children}
+    </select>
+  );
+}
 export function Badge({
   children,
   className = "",
@@ -91,21 +109,3 @@ export function Badge({
   );
 }
 
-export function Select({
-  children,
-  className = "",
-  ...props
-}: React.SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <select
-      {...props}
-      className={cn(
-        "w-full rounded-2xl border border-[color:var(--panel-border)] bg-white/90 px-4 py-3 text-sm text-slate-900 outline-none ring-0 transition",
-        "focus:border-emerald-300 focus:ring-2 focus:ring-[var(--focus)]",
-        className,
-      )}
-    >
-      {children}
-    </select>
-  );
-}
