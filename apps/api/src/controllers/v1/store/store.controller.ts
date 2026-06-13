@@ -38,16 +38,13 @@ const getMerchantStore: RequestHandler = catchAsync(
 );
 
 const getMerchantStores: RequestHandler = catchAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
+  async (req: Request, res: Response) => {
     const merchantId = req.merchantId;
 
     const stores = await StoreModel.find({ merchantId })
       .select("-__v -hero -theme -layout -analytics")
       .lean();
 
-    if (!stores || stores.length === 0) {
-      return next(new AppError("No stores found", 404));
-    }
 
     res.status(200).json({
       status: "success",
@@ -60,6 +57,7 @@ const deleteMerchantStore: RequestHandler = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const { storeId } = req.params;
     const store = await StoreModel.findByIdAndDelete(storeId);
+    
     if (!store) {
       return next(new AppError("Store not found", 404));
     }

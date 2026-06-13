@@ -324,7 +324,7 @@ export function useDeleteStore() {
       toast.success("Store deleted successfully");
       await queryClient.invalidateQueries({ queryKey: queryKeys.stores });
       useStoreBuilder.setState({ activeStoreId: null });
-      window.location.reload();
+      // window.location.reload();
     },
   });
 }
