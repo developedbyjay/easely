@@ -1,3 +1,4 @@
+"use client";
 import { Shell } from "@/components/shell";
 import Link from "next/link";
 import {
