@@ -35,13 +35,23 @@ export default function DashboardPage() {
   const storeId = useStoreBuilder((s) => s.activeStoreId);
   const [activeSection, setActiveSection] = useState("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isAuthorized, setIsAuthorized] = useState(false);
 
   useEffect(() => {
     if (!user || !token) {
       router.push("/login");
+    } else {
+      setIsAuthorized(true);
     }
   }, [user, token, router]);
 
+  if (!isAuthorized) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <span className="text-sm text-slate-500">Verifying access...</span>
+      </div>
+    );
+  }
   return (
     <div className="flex h-screen flex-col bg-gradient-to-br from-slate-50 via-emerald-50/20 to-slate-50">
       {/* Header */}
