@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/auth-store";
 import { Button } from "@/components/ui";
@@ -31,10 +31,16 @@ function transformName(name: string) {
 export default function DashboardPage() {
   const logout = useLogout();
   const router = useRouter();
-  const user = useAuthStore((s) => s.user);
+  const { user, token } = useAuthStore((s) => s);
   const storeId = useStoreBuilder((s) => s.activeStoreId);
   const [activeSection, setActiveSection] = useState("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    if (!user || !token) {
+      router.push("/login");
+    }
+  }, [user, token, router]);
 
   return (
     <div className="flex h-screen flex-col bg-gradient-to-br from-slate-50 via-emerald-50/20 to-slate-50">
@@ -198,13 +204,13 @@ export default function DashboardPage() {
                         <p className="text-slate-600 font-medium">
                           Please select or create a store first to access this
                           section.
-                      </p>
-                      <Button
+                        </p>
+                        <Button
                           className="mt-4 bg-gradient-to-r from-slate-900 to-slate-800 text-white hover:from-slate-800 hover:to-slate-700 transition-all duration-200"
-                        onClick={() => setActiveSection("overview")}
-                      >
+                          onClick={() => setActiveSection("overview")}
+                        >
                           Go to Store List
-                      </Button>
+                        </Button>
                       </div>
                     </div>
                   )}
