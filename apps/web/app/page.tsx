@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import { JSX } from "react/jsx-dev-runtime";
 import { Card } from "@/components/ui";
+import { useEffect } from "react";
+import { apiClient } from "@/lib/request";
 
 const features = [
   {
@@ -29,6 +31,18 @@ const features = [
 ];
 
 export default function Home(): JSX.Element {
+  useEffect(() => {
+    const healthCheck = async () => {
+      try {
+        const response: { data: [] } = await apiClient.get("/");
+        console.log("API Health Check Response:", response.data);
+      } catch (error) {
+        console.log("Api is initializing:", error);
+      }
+    };
+
+    healthCheck();
+  }, []);
   return (
     <Shell>
       <main className="mx-auto max-w-7xl px-6 pb-20 pt-8">

@@ -7,6 +7,15 @@ import {
   ThemeConfig,
 } from "@easely/shared-types";
 
+export function apiHealthCheck(): Promise<{
+  data: { status: string };
+}> {
+  return executeActions({
+    actionFn: async () => {
+      return apiClient.get("/");
+    },
+  });
+}
 export function storesList(token: string): Promise<{
   data: Omit<StoreBlueprint, "hero" | "theme" | "layout" | "analytics">[];
 }> {

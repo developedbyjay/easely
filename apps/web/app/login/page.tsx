@@ -12,11 +12,6 @@ export default function LoginPage() {
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
 
-  // Prefill credentials for easier testing during development
-  // useEffect(() => {
-  //   setEmail("okegbemijoshua7@gmail.com");
-  //   setPassword("Developed@1");
-  // }, []);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
