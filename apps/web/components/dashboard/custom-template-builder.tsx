@@ -269,7 +269,7 @@ export function CustomTemplateBuilder() {
 
       if (fromIndex === -1 || toIndex === -1) return current;
 
-      sections.splice(fromIndex, 1); 
+      sections.splice(fromIndex, 1);
       sections.splice(toIndex, 0, fromSection);
 
       return {
@@ -318,8 +318,8 @@ export function CustomTemplateBuilder() {
         </div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[0.55fr_1.45fr]">
-        <div className="space-y-5">
+      <div className="grid gap-6 w-full xl:grid-cols-[0.55fr_1.45fr]">
+        <div className="space-y-5 min-w-0">
           <div className="space-y-3">
             <div className="space-y-1">
               <label className="block text-sm font-medium text-slate-700">
@@ -327,6 +327,7 @@ export function CustomTemplateBuilder() {
               </label>
               <Input
                 value={template.name}
+                className="w-full"
                 onChange={(event) =>
                   setTemplate({ ...template, name: event.target.value })
                 }
@@ -856,7 +857,7 @@ export function CustomTemplateBuilder() {
           </div>
         </div>
 
-        <div className="xl:sticky xl:top-6">
+        <div className="xl:sticky xl:top-6 min-w-0">
           <div
             className="rounded-[28px] border border-slate-200 bg-slate-950 p-5 text-white shadow-[0_30px_80px_-45px_rgba(15,23,42,0.8)]"
             style={{ fontFamily: template.theme.fontFamily }}
