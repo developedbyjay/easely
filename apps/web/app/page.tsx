@@ -75,12 +75,6 @@ export default function Home(): JSX.Element {
                 Start now
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
-              <Link
-                href="/dashboard"
-                className="flex w-full sm:w-auto items-center justify-center rounded-full border border-slate-200 bg-white px-8 py-3.5 text-sm font-semibold text-slate-800 shadow-sm transition-all duration-300 hover:bg-slate-50 hover:border-slate-300 active:scale-95"
-              >
-                Open dashboard
-              </Link>
             </div>
           </div>
 
