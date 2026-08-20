@@ -9,9 +9,9 @@ import {
   Send,
   LayoutTemplate,
   Home,
-  ShoppingBag,
   X,
 } from "lucide-react";
+import { Logo } from "@/components/logo";
 
 interface DashboardSidebarProps {
   activeSection: string;
@@ -106,11 +106,9 @@ export function DashboardSidebar({
         {/* Branding */}
         <div className="border-b border-slate-200 px-6 py-6">
           <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-gradient-to-br from-slate-900 to-slate-700 p-2 text-white shadow-lg">
-              <ShoppingBag className="h-5 w-5" />
-            </div>
+            <Logo variant="mark" />
             <div>
-              <p className="text-sm font-bold text-slate-900">Easelyfront</p>
+              <p className="text-sm font-bold text-slate-900">Easely</p>
               <p className="text-xs text-slate-500">Dashboard</p>
             </div>
           </div>

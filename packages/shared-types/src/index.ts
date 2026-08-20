@@ -186,6 +186,8 @@ export interface StoreBlueprint {
   tone: string;
   targetAudience: string;
   templateKey: TemplateKey;
+  /** ISO code the store prices in, e.g. "NGN". Defaults to USD for older stores. */
+  currency?: string;
   content?: CustomTemplateContent;
   customTemplate?: CustomTemplateConfig;
   themeConfig?: ThemeConfig;

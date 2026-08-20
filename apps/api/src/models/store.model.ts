@@ -18,6 +18,7 @@ const StoreSchema = new Schema<IStore>(
     tone: { type: String, required: true },
     targetAudience: { type: String, required: true },
     templateKey: { type: String, required: true },
+    currency: { type: String, default: "USD" },
     content: {
       featuredProductsEyebrow: { type: String },
       featuredProductsTitle: { type: String },

@@ -1,6 +1,7 @@
 import { Button, Card } from "../../ui";
 import { Package, PencilLine, Trash2 } from "lucide-react";
 import type { ProductDto } from "@easely/shared-types";
+import { formatPrice } from "@/templates/shared";
 
 type ProductManagementPaneProps = {
   products: ProductDto[];
@@ -71,7 +72,7 @@ export function ProductManagementPane({
                 </p>
                 <div className="mb-4 space-y-1">
                   <p className="text-sm font-semibold text-emerald-700">
-                    ${product.price || 0}
+                    {formatPrice(product.price || 0, product.currency)}
                   </p>
                   <p className="text-xs text-slate-500">
                     Stock: {product.stock || 0} units

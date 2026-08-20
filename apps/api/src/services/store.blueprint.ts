@@ -7,9 +7,26 @@ import {
   TemplateKey,
 } from "@easely/shared-types";
 import { fallbackStoreProfiles } from "@utils/fallback-profiles";
-import Groq from "groq-sdk";
+import { analyzePrompt, PromptBrief, selectSeeds } from "@services/prompt-brief";
+import {
+  groq,
+  GROQ_MODEL,
+  logGenerationFailure,
+} from "@services/groq-client";
 
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+export type StoreBlueprintDraft = Omit<
+  StoreBlueprint,
+  "id" | "status" | "analytics"
+>;
+
+/**
+ * The blueprint plus the reading of the prompt that produced it. Product
+ * generation takes both so the catalogue describes the same shop.
+ */
+export type GeneratedStore = {
+  blueprint: StoreBlueprintDraft;
+  brief: PromptBrief;
+};
 
 const allowedCategories: StoreCategory[] = [
   "fashion",
@@ -127,13 +144,32 @@ const fontFamilyFallbackMap: Record<string, string> = {
   Lora: "Lora, serif",
 };
 
+/** The mood the merchant asked for drives the typeface, not the category. */
+const toneFontFamily: Record<StoreTone, string> = {
+  luxury: '"Playfair Display", serif',
+  minimal: "Inter, sans-serif",
+  bold: "Archivo, sans-serif",
+  playful: "Quicksand, sans-serif",
+  modern: '"Plus Jakarta Sans", sans-serif',
+};
+
+const toneCtaText: Record<StoreTone, string> = {
+  luxury: "Shop the collection",
+  minimal: "Browse products",
+  bold: "Shop now",
+  playful: "Start shopping",
+  modern: "Shop now",
+};
+
+const NEUTRAL_SURFACE = "#f6f4f1";
+
 function sanitizeTemplateKey(
   value: string | undefined,
-  category: StoreCategory,
+  fallback: TemplateKey,
 ): TemplateKey {
   if (allowedTemplateKeys.includes(value as TemplateKey))
     return value as TemplateKey;
-  return fallbackStoreProfiles[category].templateKey;
+  return fallback;
 }
 
 function sanitizeSections(
@@ -149,9 +185,11 @@ function sanitizeSections(
     "faq",
   ]);
 
-  const result = Array.isArray(value)
+  const filtered = Array.isArray(value)
     ? value.filter((s) => allowed.has(s))
-    : fallback;
+    : [];
+
+  const result = filtered.length > 0 ? filtered : fallback;
 
   const unique = Array.from(new Set(result));
   if (!unique.includes("hero")) unique.unshift("hero");
@@ -169,16 +207,19 @@ function sanitizeCardStyle(
     : fallback;
 }
 
-function sanitizeCategory(value: string | undefined): StoreCategory {
+function sanitizeCategory(
+  value: string | undefined,
+  fallback: StoreCategory,
+): StoreCategory {
   return allowedCategories.includes(value as StoreCategory)
     ? (value as StoreCategory)
-    : "fashion";
+    : fallback;
 }
 
-function sanitizeTone(value: string | undefined): StoreTone {
+function sanitizeTone(value: string | undefined, fallback: StoreTone): StoreTone {
   return allowedTones.includes(value as StoreTone)
     ? (value as StoreTone)
-    : "modern";
+    : fallback;
 }
 
 function normalizeFontFamily(value: string): string {
@@ -211,38 +252,147 @@ function sanitizeString(value: string | undefined, fallback: string): string {
   return v ? v : fallback;
 }
 
-function buildDefaultContent(): CustomTemplateContent {
+function sanitizeCurrency(value: string | undefined, fallback: string): string {
+  const normalized = value?.trim().toUpperCase();
+  return /^[A-Z]{3}$/.test(normalized ?? "") ? normalized! : fallback;
+}
+
+/** Perceived brightness, used to tell a page background from a brand colour. */
+function luminance(hex: string): number {
+  const value = hex.replace("#", "");
+  const r = parseInt(value.slice(0, 2), 16) / 255;
+  const g = parseInt(value.slice(2, 4), 16) / 255;
+  const b = parseInt(value.slice(4, 6), 16) / 255;
+
+  return 0.299 * r + 0.587 * g + 0.114 * b;
+}
+
+function isLight(hex: string): boolean {
+  return luminance(hex) > 0.72;
+}
+
+/**
+ * Turns the colours named in the prompt into a usable three-part palette:
+ * a dominant brand colour, a light surface behind content, and a CTA accent.
+ * Falls back to the category palette for whatever the merchant left unsaid.
+ */
+function buildPalette(
+  brief: PromptBrief,
+  profile: (typeof fallbackStoreProfiles)[StoreCategory],
+): { primaryColor: string; secondaryColor: string; accentColor: string } {
+  const named = brief.colors;
+
+  if (named.length === 0) {
+    return {
+      primaryColor: profile.colors[0],
+      secondaryColor: profile.colors[1],
+      accentColor: profile.colors[2],
+    };
+  }
+
+  const primaryColor = named.find((color) => !isLight(color)) ?? named[0];
+  const remaining = named.filter((color) => color !== primaryColor);
+
+  const secondaryColor =
+    remaining.find(isLight) ??
+    (isLight(profile.colors[1]) ? profile.colors[1] : NEUTRAL_SURFACE);
+
+  const accentColor =
+    remaining.find((color) => color !== secondaryColor) ??
+    (profile.colors[2] === primaryColor ? NEUTRAL_SURFACE : profile.colors[2]);
+
+  return { primaryColor, secondaryColor, accentColor };
+}
+
+const minorWords = new Set(["and", "or", "of", "the", "for", "in", "to", "with"]);
+
+function titleCase(value: string): string {
+  return value
+    .split(/\s+/)
+    .map((word, index) =>
+      index > 0 && minorWords.has(word.toLowerCase())
+        ? word.toLowerCase()
+        : word.charAt(0).toUpperCase() + word.slice(1),
+    )
+    .join(" ");
+}
+
+/**
+ * Uses the merchant's own brand name when they gave one, otherwise builds a
+ * readable name from the niche and location rather than echoing the prompt.
+ */
+export function deriveBusinessName(brief: PromptBrief): string {
+  const explicit = brief.prompt.match(
+    /\b(?:called|named|brand(?:\s+name)?\s+is|store\s+name\s+is)\s+["']?([A-Za-z0-9&'’\- ]{2,40}?)["']?(?=\s*[.,;]|$)/i,
+  );
+
+  if (explicit?.[1]) return titleCase(explicit[1].trim());
+
+  const noun = brief.niche.brandNoun;
+  const place = brief.region && !/^the /i.test(brief.region) ? brief.region : null;
+
+  if (place) return `${place} ${noun}`;
+
+  // "The Footwear" needs the noun; "The Baby Store" already carries one.
+  const selfNaming = /(store|shop|studio|bar|co|company|solutions|kitchen)$/i;
+  return selfNaming.test(noun) ? `The ${noun}` : `The ${noun} Store`;
+}
+
+function joinGoods(goods: string[]): string {
+  const lowered = goods.map((good) => good.replace(/\s*\([^)]*\)/g, "").toLowerCase());
+
+  if (lowered.length === 0) return "curated pieces";
+  if (lowered.length === 1) return lowered[0];
+  if (lowered.length === 2) return `${lowered[0]} and ${lowered[1]}`;
+
+  return `${lowered.slice(0, 2).join(", ")} and ${lowered[2]}`;
+}
+
+/**
+ * Storefront copy grounded in what the merchant described. The previous default
+ * described the template builder itself, which read as filler on a live store.
+ */
+function buildBrandContent(
+  brief: PromptBrief,
+  businessName: string,
+): CustomTemplateContent {
+  const nicheLabel = brief.niche.label;
+  const audience = brief.audience.toLowerCase();
+  const goods = joinGoods(
+    brief.mentionedGoods.length > 0
+      ? brief.mentionedGoods
+      : selectSeeds(brief.prompt, brief.niche, 3).map((seed) => seed.name),
+  );
+  const place = brief.region ?? "your area";
+
   return {
-    featuredProductsEyebrow: "Featured products",
-    featuredProductsTitle: "Shaped around the template structure",
-    categoriesEyebrow: "Built by the merchant",
+    featuredProductsEyebrow: `Featured ${nicheLabel}`,
+    featuredProductsTitle: `Best sellers at ${businessName}`,
+    categoriesEyebrow: `Why shoppers choose ${businessName}`,
     categoriesFeatures: [
       {
-        title: "Built by the merchant",
-        description:
-          "Store owners can shape the template name, palette, and layout to match their brand.",
+        title: `Real ${nicheLabel}`,
+        description: `Every item is ${goods} we stock and check ourselves before it reaches you.`,
       },
       {
-        title: "Editable sections",
-        description:
-          "Choose which content blocks appear in the storefront before publishing.",
+        title: `Made for ${audience}`,
+        description: `Sizes, pricing and packaging chosen with ${audience} in mind.`,
       },
       {
-        title: "Saved for reuse",
-        description:
-          "The configuration stays attached to the store record for later edits.",
+        title: `Delivery to ${place}`,
+        description: `Fast dispatch to ${place}, with nationwide delivery arranged on request.`,
       },
       {
-        title: "Same product catalog",
+        title: "Easy to reach us",
         description:
-          "Switching templates does not change the underlying products.",
+          "Message us before or after ordering and a real person answers about stock and delivery.",
       },
     ],
-    testimonialsEyebrow: "Merchant feedback",
-    testimonialsTitle: "A warmer, more premium feel for storefronts",
-    newsletterTitle: "Keep shoppers coming back with your storefront",
+    testimonialsEyebrow: "Customer reviews",
+    testimonialsTitle: `What ${audience} say about ${businessName}`,
+    newsletterTitle: `Be first to hear about new ${nicheLabel}`,
     faqEyebrow: "FAQ",
-    faqTitle: "Answers for shoppers before they buy",
+    faqTitle: `Ordering, payment and delivery in ${place}`,
   };
 }
 
@@ -294,55 +444,31 @@ function sanitizeContent(
   };
 }
 
-function sanitizeBusinessName(prompt: string, value?: string): string {
-  const candidate = sanitizeString(
-    value,
-    prompt.slice(0, 40).trim() || "Easely",
-  );
-  return candidate.length > 80 ? candidate.slice(0, 80).trim() : candidate;
+/**
+ * A brand name the model returned is rejected when it is just the prompt read
+ * back, which is how raw prompt text used to end up as the shop name.
+ */
+function sanitizeBusinessName(brief: PromptBrief, value?: string): string {
+  const candidate = value?.trim().replace(/^["']|["']$/g, "");
+
+  if (!candidate || candidate.length < 2) return deriveBusinessName(brief);
+  if (candidate.length > 60) return deriveBusinessName(brief);
+  if (brief.prompt.toLowerCase().includes(candidate.toLowerCase()) && candidate.split(/\s+/).length > 4)
+    return deriveBusinessName(brief);
+
+  return candidate;
 }
 
-function buildFallbackBlueprint(
-  prompt: string,
-): Omit<StoreBlueprint, "id" | "status" | "analytics"> {
-  const lower = prompt.toLowerCase();
-  const content = buildDefaultContent();
-
-  let category: StoreCategory = "fashion";
-  if (/(skincare|beauty|cosmetic|makeup|fragrance)/.test(lower))
-    category = "beauty";
-  else if (/(electronics|gadgets|phone|laptop|tech|audio)/.test(lower))
-    category = "electronics";
-  else if (/(grocery|food|organic|snack|fresh|supermarket)/.test(lower))
-    category = "grocery";
-  else if (/(furniture|chair|table|sofa|home decor)/.test(lower))
-    category = "furniture";
-
-  let tone: StoreTone = "modern";
-  if (/(luxury|premium|exclusive|elegant)/.test(lower)) tone = "luxury";
-  else if (/(playful|fun|colorful)/.test(lower)) tone = "playful";
-  else if (/(minimal|clean|simple)/.test(lower)) tone = "minimal";
-  else if (/(bold|strong|edgy)/.test(lower)) tone = "bold";
-
-  const targetAudience = lower.includes("women")
-    ? "Women"
-    : lower.includes("men")
-      ? "Men"
-      : lower.includes("kids")
-        ? "Kids"
-        : "General shoppers";
-
-  const profile = fallbackStoreProfiles[category];
-
-  const businessName =
-    prompt
-      .replace(/^create\s+/i, "")
-      .replace(/store|shop|for/gi, "")
-      .trim()
-      .split(" ")
-      .slice(0, 3)
-      .join(" ")
-      .replace(/\b\w/g, (c) => c.toUpperCase()) || "Easely";
+function buildBlueprintFromBrief(brief: PromptBrief): StoreBlueprintDraft {
+  const businessName = deriveBusinessName(brief);
+  const profile = fallbackStoreProfiles[brief.storeCategory];
+  const palette = buildPalette(brief, profile);
+  const goods = joinGoods(
+    brief.mentionedGoods.length > 0
+      ? brief.mentionedGoods
+      : selectSeeds(brief.prompt, brief.niche, 3).map((seed) => seed.name),
+  );
+  const audience = brief.audience.toLowerCase();
 
   const slug =
     slugify(businessName, { lower: true, strict: true }) ||
@@ -351,23 +477,27 @@ function buildFallbackBlueprint(
   return {
     businessName,
     slug,
-    category,
-    tone,
-    targetAudience,
-    templateKey: profile.templateKey,
+    category: brief.storeCategory,
+    tone: brief.tone,
+    targetAudience: brief.audience,
+    templateKey: brief.templateKey,
+    currency: brief.currency,
     theme: {
-      primaryColor: profile.colors[0],
-      secondaryColor: profile.colors[1],
-      accentColor: profile.colors[2],
-      fontFamily: normalizeFontFamily(profile.fontFamily),
-      borderRadius: tone === "luxury" ? "lg" : tone === "minimal" ? "sm" : "md",
+      ...palette,
+      fontFamily: toneFontFamily[brief.tone],
+      borderRadius:
+        brief.tone === "luxury" ? "lg" : brief.tone === "minimal" ? "sm" : "md",
     },
     hero: {
-      title: `Discover ${businessName}`,
-      subtitle: `A ${tone} ${category} store curated for ${targetAudience.toLowerCase()}.`,
-      ctaText: "Shop Now",
+      title: brief.region
+        ? `${titleCase(brief.niche.label)} in ${brief.region}`
+        : `${titleCase(brief.niche.label)} for ${audience}`,
+      subtitle: `${businessName} stocks ${goods} for ${audience}${
+        brief.region ? `, delivered across ${brief.region}` : ""
+      }.`,
+      ctaText: toneCtaText[brief.tone],
     },
-    content,
+    content: buildBrandContent(brief, businessName),
     layout: {
       sections: profile.sections,
       productCardStyle: profile.cardStyle,
@@ -391,6 +521,10 @@ const storeBlueprintSchema = {
     templateKey: {
       type: "string",
       enum: allowedTemplateKeys as string[],
+    },
+    currency: {
+      type: "string",
+      description: "3-letter ISO currency code the merchant sells in, e.g. NGN",
     },
     theme: {
       type: "object",
@@ -499,6 +633,7 @@ const storeBlueprintSchema = {
     "tone",
     "targetAudience",
     "templateKey",
+    "currency",
     "theme",
     "hero",
     "content",
@@ -506,14 +641,41 @@ const storeBlueprintSchema = {
   ],
 };
 
+/**
+ * The deterministic reading of the prompt, handed to the model as facts it must
+ * respect rather than leaving it to re-infer them.
+ */
+function buildBriefMessage(brief: PromptBrief): string {
+  const goods =
+    brief.mentionedGoods.length > 0
+      ? brief.mentionedGoods.join(", ")
+      : "not stated explicitly";
+
+  return [
+    `Merchant prompt: ${brief.prompt}`,
+    "",
+    "Facts extracted from that prompt — your output must agree with all of them:",
+    `- Sells: ${brief.niche.label}`,
+    `- Items named by the merchant: ${goods}`,
+    `- Target audience: ${brief.audience}`,
+    `- Location: ${brief.region ?? "not stated"}`,
+    `- Selling currency: ${brief.currency}`,
+    `- Mood: ${brief.tone}`,
+    `- Colours the merchant asked for: ${
+      brief.colors.length > 0 ? brief.colors.join(", ") : "none stated"
+    }`,
+  ].join("\n");
+}
+
 export async function generateStoreBlueprint(
   prompt: string,
-): Promise<Omit<StoreBlueprint, "id" | "status" | "analytics">> {
-  const fallback = buildFallbackBlueprint(prompt);
+): Promise<GeneratedStore> {
+  const brief = analyzePrompt(prompt);
+  const fallback = buildBlueprintFromBrief(brief);
 
   try {
     const completion = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: GROQ_MODEL,
       messages: [
         {
           role: "system",
@@ -521,27 +683,33 @@ export async function generateStoreBlueprint(
             "You are an expert ecommerce storefront architect.",
             "Convert the merchant's prompt into a strict JSON object for a storefront blueprint.",
             "Use only the allowed enums and values implied by the schema.",
+            "",
+            "Grounding rules — these matter more than style:",
+            "Write about the merchant's actual business. Never describe a store builder, a template, or this tool.",
+            "Reuse the merchant's own words for what they sell. If they said wigs and frontals, the copy says wigs and frontals, not 'products' or 'items'.",
+            "businessName must be a short brand name of 1-4 words that a signboard could carry. Never copy a sentence from the prompt.",
+            "If the merchant named a city or area, reference it in the copy and keep delivery claims consistent with it.",
+            "Set currency to the currency the merchant sells in. Naira is NGN, cedis GHS, pounds GBP, shillings KES, rand ZAR.",
+            "If the merchant named colours, the palette must use them: their first colour is primaryColor and their second is accentColor.",
+            "Only invent a palette when the merchant named no colours.",
+            "",
             "Pick the best store category from: fashion, beauty, electronics, grocery, furniture.",
             "Pick the best tone from: luxury, playful, minimal, bold, modern.",
             "Select fontFamily from the exact allowed values in the schema, not bare family names.",
             "Prioritize premium-feeling fonts for luxury, clean sans-serifs for minimal, and more eclectic fonts for playful.",
             "Pick the best templateKey from: luxury-fashion, beauty-modern, minimal-tech, organic-grocery, home-furniture.",
             "Keep hero copy short, natural, and commercially strong.",
-            "Generate a content block for the storefront sections with fresh, category-aware copy.",
-            "The content block must include featuredProductsEyebrow, featuredProductsTitle, categoriesEyebrow, categoriesFeatures, testimonialsEyebrow, testimonialsTitle, newsletterTitle, faqEyebrow, and faqTitle.",
-            "Make categoriesFeatures an array of 4 short feature objects with title and description fields.",
+            "The content block must include featuredProductsEyebrow, featuredProductsTitle, categoriesEyebrow, categoriesFeatures, testimonialsEyebrow, testimonialsTitle, newsletterTitle, and faqTitle, all written about this specific shop.",
+            "Make categoriesFeatures an array of 4 short feature objects with title and description fields, each naming something concrete about this business.",
+            "Make secondaryColor a light surface colour that text stays readable on.",
+            "Avoid neon tones, muddy grays, and generic blue-gray palettes unless they clearly fit electronics or minimal tech.",
             "You MUST return your response as a valid JSON object matching the following schema:",
-            "Choose theme colors as a cohesive brand palette, not random attractive colors.",
-            "Make primaryColor the dominant brand color, secondaryColor a supporting surface/background color, and accentColor a restrained CTA highlight.",
-            "Prefer category-and-tone-specific palettes: luxury fashion should lean black, ivory, and gold; beauty should lean blush, rose, cream, and charcoal; electronics should lean slate, ice, and blue/cyan; grocery should lean forest, sage, cream, and fresh green; furniture should lean walnut, sand, stone, and brass.",
-            "Avoid neon tones, muddy grays, overly saturated primaries, and generic blue-gray palettes unless they clearly fit electronics or minimal tech.",
-            "Keep contrast strong enough for readable UI, and make the palette feel premium, intentional, and on-brand.",
             JSON.stringify(storeBlueprintSchema, null, 2),
           ].join("\n"),
         },
         {
           role: "user",
-          content: `Merchant prompt: ${prompt}`,
+          content: buildBriefMessage(brief),
         },
       ],
       response_format: { type: "json_object" },
@@ -550,48 +718,51 @@ export async function generateStoreBlueprint(
 
     const content = completion.choices[0]?.message?.content?.trim();
 
-    if (!content) return fallback;
+    if (!content) return { blueprint: fallback, brief };
 
-    const parsed = JSON.parse(content) as Omit<
-      StoreBlueprint,
-      "id" | "status" | "analytics"
-    >;
+    const parsed = JSON.parse(content) as Partial<StoreBlueprintDraft>;
 
-    const category = sanitizeCategory(parsed.category);
+    const category = sanitizeCategory(parsed.category, brief.storeCategory);
     const profile = fallbackStoreProfiles[category];
-    const businessName = sanitizeBusinessName(prompt, parsed.businessName);
+    const businessName = sanitizeBusinessName(brief, parsed.businessName);
 
     const slug =
       slugify(businessName, { lower: true, strict: true }) ||
       `store-${Date.now()}`;
 
-    return {
+    // The merchant's stated colours win; the model only fills the gaps.
+    const palette = buildPalette(brief, profile);
+    const hasNamedColors = brief.colors.length > 0;
+
+    const blueprint: StoreBlueprintDraft = {
       businessName,
       slug,
       category,
-      tone: sanitizeTone(parsed.tone),
-      targetAudience: sanitizeString(
-        parsed.targetAudience,
-        fallback.targetAudience,
+      tone: sanitizeTone(parsed.tone, brief.tone),
+      targetAudience: sanitizeString(parsed.targetAudience, brief.audience),
+      templateKey: sanitizeTemplateKey(parsed.templateKey, brief.templateKey),
+      currency: sanitizeCurrency(parsed.currency, brief.currency),
+      content: sanitizeContent(
+        parsed.content,
+        buildBrandContent(brief, businessName),
       ),
-      templateKey: sanitizeTemplateKey(parsed.templateKey, category),
-      content: sanitizeContent(parsed.content, buildDefaultContent()),
       theme: {
-        primaryColor: sanitizeHexColor(
-          parsed.theme?.primaryColor,
-          profile.colors[0],
-        ),
-        secondaryColor: sanitizeHexColor(
-          parsed.theme?.secondaryColor,
-          profile.colors[1],
-        ),
-        accentColor: sanitizeHexColor(
-          parsed.theme?.accentColor,
-          profile.colors[2],
-        ),
+        primaryColor: hasNamedColors
+          ? palette.primaryColor
+          : sanitizeHexColor(parsed.theme?.primaryColor, palette.primaryColor),
+        // A merchant who asked for "red and cream" gets cream, not the model's white.
+        secondaryColor: brief.colors.some(isLight)
+          ? palette.secondaryColor
+          : sanitizeHexColor(
+              parsed.theme?.secondaryColor,
+              palette.secondaryColor,
+            ),
+        accentColor: hasNamedColors
+          ? palette.accentColor
+          : sanitizeHexColor(parsed.theme?.accentColor, palette.accentColor),
         fontFamily: sanitizeFontFamily(
           parsed.theme?.fontFamily,
-          normalizeFontFamily(profile.fontFamily),
+          toneFontFamily[brief.tone],
         ),
         borderRadius:
           parsed.theme?.borderRadius === "sm" ||
@@ -601,12 +772,9 @@ export async function generateStoreBlueprint(
             : fallback.theme.borderRadius,
       },
       hero: {
-        title: sanitizeString(parsed.hero?.title, `Discover ${businessName}`),
-        subtitle: sanitizeString(
-          parsed.hero?.subtitle,
-          `A ${fallback.tone} ${fallback.category} store curated for ${fallback.targetAudience.toLowerCase()}.`,
-        ),
-        ctaText: sanitizeString(parsed.hero?.ctaText, "Shop Now"),
+        title: sanitizeString(parsed.hero?.title, fallback.hero.title),
+        subtitle: sanitizeString(parsed.hero?.subtitle, fallback.hero.subtitle),
+        ctaText: sanitizeString(parsed.hero?.ctaText, fallback.hero.ctaText),
       },
       layout: {
         sections: sanitizeSections(parsed.layout?.sections, profile.sections),
@@ -616,8 +784,10 @@ export async function generateStoreBlueprint(
         ),
       },
     };
+
+    return { blueprint, brief };
   } catch (error) {
-    void error;
-    return fallback;
+    logGenerationFailure("store blueprint", error);
+    return { blueprint: fallback, brief };
   }
 }

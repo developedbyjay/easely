@@ -42,7 +42,7 @@ export function LuxuryFashionTemplate({ store, products }: StorefrontProps) {
                 className="mb-6 inline-flex rounded-full border bg-white/5 px-4 py-2 text-xs uppercase tracking-[0.28em] text-white/70"
                 style={{ borderColor: "var(--accent)" }}
               >
-                Runway issue
+                {content.featuredProductsEyebrow}
               </div>
               <h1 className="max-w-3xl text-5xl font-semibold leading-tight tracking-tight text-white md:text-7xl">
                 {store.hero.title}
@@ -61,25 +61,23 @@ export function LuxuryFashionTemplate({ store, products }: StorefrontProps) {
                   className="rounded-full border px-6 py-3 text-sm font-semibold text-white"
                   style={{ borderColor: "var(--secondary)" }}
                 >
-                  View lookbook
+                  Browse all
                 </button>
               </div>
               <div className="mt-14 grid max-w-xl grid-cols-3 gap-6 border-t border-white/10 pt-8 text-sm">
                 <div>
-                  <div className="text-2xl font-semibold">120+</div>
-                  <div className="mt-1 text-white/60">New season arrivals</div>
+                  <div className="text-2xl font-semibold">
+                    {products.length}+
+                  </div>
+                  <div className="mt-1 text-white/60">Products in stock</div>
                 </div>
                 <div>
                   <div className="text-2xl font-semibold">4.9/5</div>
-                  <div className="mt-1 text-white/60">
-                    Average merchant styling
-                  </div>
+                  <div className="mt-1 text-white/60">Customer rating</div>
                 </div>
                 <div>
                   <div className="text-2xl font-semibold">24h</div>
-                  <div className="mt-1 text-white/60">
-                    Typical launch turnaround
-                  </div>
+                  <div className="mt-1 text-white/60">Dispatch time</div>
                 </div>
               </div>
             </div>
@@ -93,13 +91,13 @@ export function LuxuryFashionTemplate({ store, products }: StorefrontProps) {
                   }}
                 />
                 <div className="mt-4 text-xs uppercase tracking-[0.24em] text-white/45">
-                  Lookbook page
+                  In stock now
                 </div>
                 <div className="mt-2 text-lg font-semibold">
-                  Editorial-ready styling
+                  {store.businessName}
                 </div>
                 <div className="mt-2 text-sm text-white/60">
-                  Large visual storytelling blocks and elevated product spacing.
+                  {content.categoriesFeatures[1]?.description}
                 </div>
               </div>
               <div
@@ -117,13 +115,13 @@ export function LuxuryFashionTemplate({ store, products }: StorefrontProps) {
                   }}
                 />
                 <div className="mt-4 text-xs uppercase tracking-[0.24em] text-white/45">
-                  Atelier card
+                  Why shop with us
                 </div>
                 <div className="mt-2 text-lg font-semibold text-white">
-                  Premium visual rhythm
+                  {content.categoriesFeatures[0]?.title}
                 </div>
                 <div className="mt-2 text-sm text-white/70">
-                  Designed for fashion, luxury, and curated capsule collections.
+                  {content.categoriesFeatures[0]?.description}
                 </div>
               </div>
             </div>
@@ -166,7 +164,7 @@ export function LuxuryFashionTemplate({ store, products }: StorefrontProps) {
               {content.categoriesEyebrow}
             </div>
             <h2 className="mt-2 text-3xl font-semibold text-white">
-              Curated wardrobe chapters
+              Shop {store.businessName}
             </h2>
           </div>
           <div className="grid gap-6 lg:grid-cols-3">

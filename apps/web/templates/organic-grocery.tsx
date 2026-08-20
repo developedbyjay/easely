@@ -45,7 +45,7 @@ export function OrganicGroceryTemplate({ store, products }: StorefrontProps) {
                   color: "var(--primary)",
                 }}
               >
-                Fresh market editorial
+                {content.featuredProductsEyebrow}
               </div>
               <h1 className="max-w-3xl text-5xl font-semibold leading-tight tracking-tight md:text-7xl">
                 {store.hero.title}
@@ -67,7 +67,7 @@ export function OrganicGroceryTemplate({ store, products }: StorefrontProps) {
                     color: "var(--secondary)",
                   }}
                 >
-                  Browse categories
+                  Browse all
                 </button>
               </div>
             </div>
@@ -81,10 +81,10 @@ export function OrganicGroceryTemplate({ store, products }: StorefrontProps) {
                   }}
                 />
                 <div className="mt-4 text-xs uppercase tracking-[0.22em] text-emerald-600">
-                  Pantry card
+                  In stock now
                 </div>
                 <div className="mt-2 text-lg font-semibold">
-                  Produce-first design
+                  {store.businessName}
                 </div>
               </div>
               <div
@@ -102,10 +102,10 @@ export function OrganicGroceryTemplate({ store, products }: StorefrontProps) {
                   }}
                 />
                 <div className="mt-4 text-xs uppercase tracking-[0.22em] text-white/55">
-                  Weekly basket
+                  Why shop with us
                 </div>
                 <div className="mt-2 text-lg font-semibold">
-                  Wellness and pantry storytelling
+                  {content.categoriesFeatures[0]?.title}
                 </div>
               </div>
             </div>
@@ -120,7 +120,7 @@ export function OrganicGroceryTemplate({ store, products }: StorefrontProps) {
               {content.categoriesEyebrow}
             </div>
             <h2 className="mt-2 text-3xl font-semibold">
-              A lighter grid built for grocery browsing
+              Shop {store.businessName}
             </h2>
           </div>
           <div className="grid gap-4 md:grid-cols-4">

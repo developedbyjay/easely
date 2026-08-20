@@ -64,7 +64,7 @@ export function MinimalTechTemplate({ store, products }: StorefrontProps) {
                     className="rounded-full border px-6 py-3 text-sm font-semibold"
                     style={{ borderColor: "var(--secondary)" }}
                   >
-                    See featured devices
+                    Browse all
                   </button>
                 </div>
               </div>
@@ -78,10 +78,10 @@ export function MinimalTechTemplate({ store, products }: StorefrontProps) {
                     }}
                   />
                   <div className="mt-4 text-xs uppercase tracking-[0.24em] text-white/45">
-                    Benchmark A
+                    In stock now
                   </div>
                   <div className="mt-2 text-base font-semibold">
-                    Clean comparison zones
+                    {store.businessName}
                   </div>
                 </div>
                 <div
@@ -100,10 +100,10 @@ export function MinimalTechTemplate({ store, products }: StorefrontProps) {
                     }}
                   />
                   <div className="mt-4 text-xs uppercase tracking-[0.24em] text-cyan-50/70">
-                    Benchmark B
+                    Why shop with us
                   </div>
                   <div className="mt-2 text-base font-semibold text-cyan-50">
-                    High-clarity merchandising
+                    {content.categoriesFeatures[0]?.title}
                   </div>
                 </div>
               </div>

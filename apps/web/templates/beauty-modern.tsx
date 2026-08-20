@@ -42,7 +42,7 @@ export function BeautyModernTemplate({ store, products }: StorefrontProps) {
                 className="mb-5 inline-flex w-fit rounded-full border bg-white/90 px-4 py-2 text-xs uppercase tracking-[0.25em]"
                 style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
               >
-                Beauty ritual
+                {content.featuredProductsEyebrow}
               </div>
               <h1 className="max-w-3xl text-5xl font-semibold leading-tight tracking-tight md:text-7xl">
                 {store.hero.title}
@@ -64,7 +64,7 @@ export function BeautyModernTemplate({ store, products }: StorefrontProps) {
                     color: "var(--secondary)",
                   }}
                 >
-                  Discover routine
+                  Browse all
                 </button>
               </div>
             </div>
@@ -84,13 +84,13 @@ export function BeautyModernTemplate({ store, products }: StorefrontProps) {
                   }}
                 />
                 <div className="mt-5 text-xs uppercase tracking-[0.22em] text-slate-400">
-                  Skin story
+                  In stock now
                 </div>
                 <div className="mt-2 text-lg font-semibold">
-                  Soft luxury presentation
+                  {store.businessName}
                 </div>
                 <div className="mt-2 text-sm text-slate-500">
-                  High-whitespace editorial framing for beauty and fragrance.
+                  {content.categoriesFeatures[1]?.description}
                 </div>
               </div>
               <div
@@ -108,13 +108,13 @@ export function BeautyModernTemplate({ store, products }: StorefrontProps) {
                   }}
                 />
                 <div className="mt-5 text-xs uppercase tracking-[0.22em] text-white/50">
-                  Routine stack
+                  Why shop with us
                 </div>
                 <div className="mt-2 text-lg font-semibold">
-                  Routine-first merchandising
+                  {content.categoriesFeatures[0]?.title}
                 </div>
                 <div className="mt-2 text-sm text-white/65">
-                  Perfect for skincare, cosmetics, and premium fragrance.
+                  {content.categoriesFeatures[0]?.description}
                 </div>
               </div>
             </div>
@@ -146,7 +146,7 @@ export function BeautyModernTemplate({ store, products }: StorefrontProps) {
               {content.categoriesEyebrow}
             </div>
             <h2 className="mt-2 text-3xl font-semibold">
-              Soft-focus blocks for skin-first storytelling
+              Shop {store.businessName}
             </h2>
           </div>
           <div className="grid gap-6 lg:grid-cols-3">

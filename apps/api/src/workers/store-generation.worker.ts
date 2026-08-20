@@ -6,7 +6,7 @@ import { StoreModel } from "@models/store.model";
 import { ProductModel } from "@models/product.model";
 import { MerchantModel } from "@models/merchant.model";
 import { generateStoreBlueprint } from "@services/store.blueprint";
-import { generateProductsFromPrompt } from "@services/product.blueprint";
+import { generateProductsForStore } from "@services/product.blueprint";
 import { Types } from "mongoose";
 import { getRedisConnection } from "@utils/queue-config";
 
@@ -36,11 +36,12 @@ export const createStoreGenerationWorker = () => {
         await job.updateProgress(10);
 
         // Generate store blueprint
-        const blueprint = await generateStoreBlueprint(prompt);
+        const generatedStore = await generateStoreBlueprint(prompt);
+        const { blueprint } = generatedStore;
         await job.updateProgress(40);
 
-        // Generate products from prompt
-        const products = await generateProductsFromPrompt(prompt);
+        // Generate products against the blueprint so both describe one shop
+        const products = await generateProductsForStore(generatedStore);
         await job.updateProgress(60);
 
         // Check for existing slug
@@ -61,6 +62,7 @@ export const createStoreGenerationWorker = () => {
           tone: blueprint.tone,
           targetAudience: blueprint.targetAudience,
           templateKey: blueprint.templateKey,
+          currency: blueprint.currency,
           content: blueprint.content,
           hero: blueprint.hero,
           theme: blueprint.theme,

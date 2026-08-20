@@ -22,49 +22,94 @@ const radiusMap = {
   lg: "2rem",
 } as const;
 
+/**
+ * Shown only when a store carries no copy of its own. It talks to shoppers
+ * about the shop; the previous default described the template builder itself,
+ * which read as filler text on a live storefront.
+ */
 export const defaultTemplateContent: CustomTemplateContent = {
   featuredProductsEyebrow: "Featured products",
-  featuredProductsTitle: "Shaped around the template structure",
-  categoriesEyebrow: "Built by the merchant",
+  featuredProductsTitle: "This season's best sellers",
+  categoriesEyebrow: "Why shop with us",
   categoriesFeatures: [
     {
-      title: "Built by the merchant",
+      title: "Handpicked stock",
       description:
-        "Store owners can shape the template name, palette, and layout to match their brand.",
+        "Every item is chosen and checked before it goes up for sale.",
     },
     {
-      title: "Editable sections",
+      title: "Fair, clear pricing",
       description:
-        "Choose which content blocks appear in the storefront before publishing.",
+        "The price you see is the price you pay, with no surprises at checkout.",
     },
     {
-      title: "Saved for reuse",
+      title: "Quick dispatch",
       description:
-        "The configuration stays attached to the store record for later edits.",
+        "Orders are packed and sent out fast, with delivery updates along the way.",
     },
     {
-      title: "Same product catalog",
+      title: "Real people to talk to",
       description:
-        "Switching templates does not change the underlying products.",
+        "Questions about sizing, stock or delivery get a straight answer.",
     },
   ],
-  testimonialsEyebrow: "Merchant feedback",
-  testimonialsTitle: "A warmer, more premium feel for storefronts",
-  newsletterTitle: "Keep shoppers coming back with your storefront",
+  testimonialsEyebrow: "Customer reviews",
+  testimonialsTitle: "What our customers say",
+  newsletterTitle: "Be first to hear about new arrivals",
   faqEyebrow: "FAQ",
-  faqTitle: "Answers for shoppers before they buy",
+  faqTitle: "Ordering, payment and delivery",
 };
 
 export function resolveTemplateContent(
   content?: Partial<CustomTemplateContent> | null,
 ): CustomTemplateContent {
+  // Blank strings must not win over the defaults, which a plain spread allows.
+  const provided = Object.fromEntries(
+    Object.entries(content ?? {}).filter(
+      ([, value]) => typeof value !== "string" || value.trim().length > 0,
+    ),
+  );
+
   return {
     ...defaultTemplateContent,
-    ...content,
+    ...provided,
     categoriesFeatures: content?.categoriesFeatures?.length
       ? content.categoriesFeatures
       : defaultTemplateContent.categoriesFeatures,
   };
+}
+
+/**
+ * Renders a price in the store's own currency. Prices were hardcoded with "$",
+ * so a shop that asked to sell in naira still showed dollars.
+ */
+export function formatPrice(value: number, currency?: string): string {
+  const code = (currency ?? "USD").toUpperCase();
+  const hasDecimals = !Number.isInteger(value);
+
+  try {
+    return new Intl.NumberFormat("en", {
+      style: "currency",
+      currency: code,
+      currencyDisplay: "narrowSymbol",
+      minimumFractionDigits: hasDecimals ? 2 : 0,
+      maximumFractionDigits: hasDecimals ? 2 : 0,
+    }).format(value);
+  } catch {
+    return `${code} ${value.toLocaleString("en")}`;
+  }
+}
+
+/** Product images can be missing; next/image throws on an undefined src. */
+export function productImageSrc(product: ProductDto): string {
+  const image = product.images?.find((src) => Boolean(src?.trim()));
+
+  return (
+    image ??
+    `https://placehold.co/800x800/eeeeee/8a8a8a?text=${encodeURIComponent(
+      product.name ?? "Product",
+    )}`
+  );
 }
 
 export function getThemeStyle(theme: Theme): CSSProperties {
@@ -103,7 +148,7 @@ export function PremiumProductCard({
     >
       <div className="relative h-80 overflow-hidden">
         <Image
-          src={product.images[0]}
+          src={productImageSrc(product)}
           alt={product.name ?? product.category ?? "Product image"}
           fill
           className="object-cover transition duration-500 group-hover:scale-110"
@@ -151,12 +196,14 @@ export function PremiumProductCard({
           {product.description}
         </p>
         <div className="flex items-baseline gap-2">
-          <span className="text-2xl font-bold">${product.price}</span>
+          <span className="text-2xl font-bold">
+            {formatPrice(product.price, product.currency)}
+          </span>
           {product?.originalPrice && (
             <span
               className={`text-sm line-through ${isDark ? "text-white/50" : "text-slate-400"}`}
             >
-              ${product?.originalPrice}
+              {formatPrice(product.originalPrice, product.currency)}
             </span>
           )}
         </div>
@@ -211,7 +258,7 @@ export function ProductGrid({
         >
           <div className="relative h-72 overflow-hidden rounded-[calc(var(--radius)-0.25rem)]">
             <Image
-              src={product.images[0]}
+              src={productImageSrc(product)}
               alt={product.name ?? product.category ?? "Product image"}
               fill
               className="object-cover transition duration-500 group-hover:scale-105"
@@ -251,7 +298,7 @@ export function ProductGrid({
               <div
                 className={`text-lg font-semibold ${isDark ? "text-white" : "text-slate-950"}`}
               >
-                ${product.price}
+                {formatPrice(product.price, product.currency)}
               </div>
               <button
                 className="rounded-full px-4 py-2 text-sm font-semibold text-white transition-all hover:shadow-lg"
@@ -277,23 +324,23 @@ export function FeaturesGrid({
 }) {
   const defaultFeatures = features || [
     {
-      title: "Premium Quality",
+      title: "Handpicked stock",
       description:
-        "Curated selection of high-quality products from trusted sources.",
+        "A curated selection, sourced from suppliers we buy from ourselves.",
     },
     {
-      title: "Fast Shipping",
+      title: "Fast delivery",
       description:
-        "Quick delivery to your doorstep, tracking every step of the way.",
+        "Quick delivery to your door, with updates at every step.",
     },
     {
-      title: "Secure Checkout",
-      description:
-        "Industry-leading security for safe and protected transactions.",
+      title: "Secure checkout",
+      description: "Your payment details stay protected from start to finish.",
     },
     {
-      title: "Customer Support",
-      description: "Dedicated support team ready to help with any questions.",
+      title: "Real support",
+      description:
+        "Message us about sizing, stock or delivery and a person replies.",
     },
   ];
 
@@ -367,22 +414,27 @@ export function StatsSection({
 }
 
 // Social Proof - Enhanced
+/**
+ * Reassurances a shopper cares about. These used to advertise the store
+ * builder ("optimized for speed", "loved by merchants"), which is not something
+ * a customer of the shop has any reason to read.
+ */
 export function SocialProofStrip({ isDark = false }: { isDark?: boolean }) {
   const features = [
     {
       icon: Zap,
-      title: "Lightning Fast",
-      text: "Optimized for speed and instant loading.",
+      title: "Quick dispatch",
+      text: "Orders are packed and sent out without the long wait.",
     },
     {
       icon: Award,
-      title: "Award-Winning Design",
-      text: "Professionally designed for conversions.",
+      title: "Checked before it ships",
+      text: "Every item is inspected so you get what you ordered.",
     },
     {
       icon: Heart,
-      title: "Customer Favorite",
-      text: "Loved by merchants and shoppers alike.",
+      title: "Shoppers come back",
+      text: "Most of our orders come from repeat customers.",
     },
   ];
 
@@ -429,25 +481,28 @@ export function SocialProofStrip({ isDark = false }: { isDark?: boolean }) {
 }
 
 // Testimonial Cards - Enhanced
+/**
+ * Customer reviews of the shop. The previous quotes were merchants reviewing
+ * the store builder, which made every generated storefront read as a demo.
+ */
 export function TestimonialCards({ isDark = false }: { isDark?: boolean }) {
   const testimonials = [
     {
       quote:
-        "Launched our store in record time with beautiful results. The design is truly premium.",
-      author: "Sarah Chen",
-      role: "E-commerce Manager",
+        "Exactly what was shown on the site, and it arrived sooner than I expected.",
+      author: "Amaka O.",
+      role: "Verified buyer",
     },
     {
       quote:
-        "Customers comment on how polished our store looks. Conversion rates are up 40%.",
-      author: "Michael Rodriguez",
-      role: "Brand Director",
+        "They answered all my questions before I paid, so I knew what I was getting.",
+      author: "Tunde A.",
+      role: "Repeat customer",
     },
     {
-      quote:
-        "The professional design gives us instant credibility in our market.",
-      author: "Emma Thompson",
-      role: "Store Owner",
+      quote: "Good quality for the price. I have ordered three times now.",
+      author: "Chinelo E.",
+      role: "Verified buyer",
     },
   ];
 
@@ -516,8 +571,7 @@ export function NewsletterBlock({
           </div>
           <h3 className="text-3xl font-bold">{title}</h3>
           <p className="mt-3 max-w-2xl text-sm text-white/70">
-            Get exclusive offers, product updates, and insider deals delivered
-            to your inbox.
+            New arrivals, restocks and offers, sent straight to your inbox.
           </p>
         </div>
         <div className="flex w-full max-w-md gap-2 rounded-full border border-white/20 bg-white/10 p-2 backdrop-blur">

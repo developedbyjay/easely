@@ -46,7 +46,7 @@ export function HomeFurnitureTemplate({ store, products }: StorefrontProps) {
                   color: "var(--secondary)",
                 }}
               >
-                Room story editorial
+                {content.featuredProductsEyebrow}
               </div>
               <h1 className="max-w-4xl text-5xl font-semibold leading-tight tracking-tight md:text-7xl">
                 {store.hero.title}
@@ -68,7 +68,7 @@ export function HomeFurnitureTemplate({ store, products }: StorefrontProps) {
                     color: "var(--secondary)",
                   }}
                 >
-                  Explore room sets
+                  Browse all
                 </button>
               </div>
             </div>
@@ -82,10 +82,10 @@ export function HomeFurnitureTemplate({ store, products }: StorefrontProps) {
                   }}
                 />
                 <div className="mt-4 text-xs uppercase tracking-[0.22em] text-stone-400">
-                  Living zone
+                  In stock now
                 </div>
                 <div className="mt-2 text-lg font-semibold">
-                  Spacious, lifestyle-led layout
+                  {store.businessName}
                 </div>
               </div>
               <div
@@ -103,10 +103,10 @@ export function HomeFurnitureTemplate({ store, products }: StorefrontProps) {
                   }}
                 />
                 <div className="mt-4 text-xs uppercase tracking-[0.22em] text-white/55">
-                  Material palette
+                  Why shop with us
                 </div>
                 <div className="mt-2 text-lg font-semibold">
-                  Built for premium furniture catalogs
+                  {content.categoriesFeatures[0]?.title}
                 </div>
               </div>
             </div>
