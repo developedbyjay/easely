@@ -143,6 +143,47 @@ export const getPreSignedUrl = async (key: string, expiresIn = 3600) => {
   });
 };
 
+/**
+ * True when the stored image lives on someone else's host — Unsplash, a
+ * placeholder service, or any URL a merchant pasted in — rather than in our own
+ * S3/CloudFront bucket.
+ *
+ * Only our own objects can be signed or deleted. Previously the only external
+ * host recognised was `images.unsplash.com`, so every other absolute URL was
+ * handed to the CloudFront signer, which throws — taking the whole product
+ * listing down with a 500.
+ */
+export const isExternalImageUrl = (imageUrl: string): boolean => {
+  const value = imageUrl?.trim();
+  if (!value || !/^https?:\/\//i.test(value)) return false;
+
+  const cloudFrontUrl = process.env.AWS_CLOUDFRONT_URL?.trim();
+
+  return !cloudFrontUrl || !value.startsWith(`${cloudFrontUrl}/`);
+};
+
+/** Strips our CloudFront prefix, leaving the S3 object key. */
+export const toStorageKey = (imageUrl: string): string =>
+  imageUrl.replace(`${process.env.AWS_CLOUDFRONT_URL}/`, "");
+
+/**
+ * Returns a URL the browser can load: external images pass through untouched,
+ * our own objects get a signed URL. A signing failure falls back to the stored
+ * value rather than failing the request.
+ */
+export const resolveImageUrl = async (imageUrl: string): Promise<string> => {
+  const value = imageUrl?.trim();
+  if (!value) return imageUrl;
+  if (isExternalImageUrl(value)) return value;
+
+  try {
+    return await getPreSignedUrl(toStorageKey(value));
+  } catch (error) {
+    console.log("Failed to sign image, using stored value:", error);
+    return value;
+  }
+};
+
 export const deleteFromS3 = async (key: string) => {
   if (!key) {
     throw new AppError("File key is required for deletion", 400);

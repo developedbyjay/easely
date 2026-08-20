@@ -150,7 +150,7 @@ export function LuxuryFashionTemplate({ store, products }: StorefrontProps) {
               </h2>
             </div>
             <div className="text-sm text-white/60">
-              Curated for {store.targetAudience.toLowerCase()}
+              Curated for {(store.targetAudience ?? "you").toLowerCase()}
             </div>
           </div>
           <ProductGrid products={products} cardStyle={productCardStyle} />

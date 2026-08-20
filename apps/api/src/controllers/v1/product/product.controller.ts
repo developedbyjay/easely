@@ -6,7 +6,9 @@ import {
   uploadToS3,
   deleteFromS3,
   invalidateCloudFrontCache,
-  getPreSignedUrl,
+  isExternalImageUrl,
+  resolveImageUrl,
+  toStorageKey,
 } from "@utils/file-service";
 import { cryptoRandomString } from "@utils/helpers";
 
@@ -36,16 +38,7 @@ const getStoreProducts: RequestHandler = catchAsync(
       products.map(async (product) => {
         if (product.images && product.images.length > 0) {
           const signedImageUrls = await Promise.all(
-            product.images.map(async (imageUrl) => {
-              if (imageUrl.includes("images.unsplash.com")) {
-                return imageUrl;
-              }
-              const fileKey = imageUrl.replace(
-                `${process.env.AWS_CLOUDFRONT_URL}/`,
-                "",
-              );
-              return await getPreSignedUrl(fileKey);
-            }),
+            product.images.map(resolveImageUrl),
           );
           product.set("images", signedImageUrls);
         }
@@ -70,16 +63,7 @@ const getStoreProduct: RequestHandler = catchAsync(
 
     if (product.images && product.images.length > 0) {
       const signedImageUrls = await Promise.all(
-        product.images.map(async (imageUrl) => {
-          if (imageUrl.includes("images.unsplash.com")) {
-            return imageUrl;
-          }
-          const fileKey = imageUrl.replace(
-            `${process.env.AWS_CLOUDFRONT_URL}/`,
-            "",
-          );
-          return await getPreSignedUrl(fileKey);
-        }),
+        product.images.map(resolveImageUrl),
       );
       product.set("images", signedImageUrls);
     }
@@ -206,27 +190,19 @@ const updateStoreProduct: RequestHandler = catchAsync(
           }),
         ]);
 
-        if (
-          product.images &&
-          product.images.length > 0 &&
-          !product.images.some((url) => url.includes("images.unsplash.com"))
-        ) {
-          const deletePromises = product.images.map((imageUrl) => {
-            const fileKey = imageUrl.replace(
-              `${process.env.AWS_CLOUDFRONT_URL}/`,
-              "",
-            );
-            return deleteFromS3(fileKey);
-          });
+        // Only our own uploads can be removed; external URLs are not ours.
+        const ownedImages = (product.images ?? []).filter(
+          (url) => !isExternalImageUrl(url),
+        );
 
-          const invalidatePromises = product.images.map((imageUrl) => {
-            const fileKey = imageUrl.replace(
-              `${process.env.AWS_CLOUDFRONT_URL}/`,
-              "/",
-            );
+        if (ownedImages.length > 0) {
+          const deletePromises = ownedImages.map((imageUrl) =>
+            deleteFromS3(toStorageKey(imageUrl)),
+          );
 
-            return invalidateCloudFrontCache([fileKey]);
-          });
+          const invalidatePromises = ownedImages.map((imageUrl) =>
+            invalidateCloudFrontCache([`/${toStorageKey(imageUrl)}`]),
+          );
           await Promise.all([...deletePromises, ...invalidatePromises]);
         }
 
@@ -280,27 +256,20 @@ const deleteStoreProduct: RequestHandler = catchAsync(
     }
 
     // Delete associated images from S3 if they exist
-    if (
-      product.images &&
-      product.images.length > 0 &&
-      !product.images.some((url) => url.includes("images.unsplash.com"))
-    ) {
-      try {
-        const deleteImagePromises = product.images.map((imageUrl) => {
-          const fileKey = imageUrl.replace(
-            `${process.env.AWS_CLOUDFRONT_URL}/`,
-            "",
-          );
-          return deleteFromS3(fileKey);
-        });
+    // Only our own uploads can be removed; external URLs are not ours.
+    const ownedImages = (product.images ?? []).filter(
+      (url) => !isExternalImageUrl(url),
+    );
 
-        const invalidatePromises = product.images.map((imageUrl) => {
-          const fileKey = imageUrl.replace(
-            `${process.env.AWS_CLOUDFRONT_URL}/`,
-            "/",
-          );
-          return invalidateCloudFrontCache([fileKey]);
-        });
+    if (ownedImages.length > 0) {
+      try {
+        const deleteImagePromises = ownedImages.map((imageUrl) =>
+          deleteFromS3(toStorageKey(imageUrl)),
+        );
+
+        const invalidatePromises = ownedImages.map((imageUrl) =>
+          invalidateCloudFrontCache([`/${toStorageKey(imageUrl)}`]),
+        );
 
         await Promise.all([...deleteImagePromises, ...invalidatePromises]);
       } catch (error) {

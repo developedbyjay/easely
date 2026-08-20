@@ -11,7 +11,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           className="flex items-center gap-2 sm:gap-3 text-slate-950"
         >
           {/* The lockup already carries the wordmark and tagline. */}
-          <Logo priority />
+          <Logo />
         </Link>
         <nav className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
           <Link
