@@ -49,16 +49,49 @@ export function Button({
   );
 }
 
-export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
+export function Input({
+  error = false,
+  className,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement> & { error?: boolean }) {
   return (
     <input
       {...props}
+      aria-invalid={error || undefined}
       className={cn(
         "box-border w-full rounded-2xl border border-[color:var(--panel-border)] bg-white/90 px-4 py-3 text-sm text-slate-900 outline-none ring-0 transition",
         "placeholder:text-slate-400 focus:border-emerald-300 focus:ring-2 focus:ring-[var(--focus)]",
-        props.className,
+        error && "border-rose-300 focus:border-rose-400 focus:ring-rose-200/70",
+        className,
       )}
     />
+  );
+}
+
+export function FieldError({
+  id,
+  children,
+}: {
+  id?: string;
+  children?: ReactNode;
+}) {
+  if (!children) return null;
+  return (
+    <p id={id} role="alert" className="mt-1.5 pl-1 text-xs text-rose-600">
+      {children}
+    </p>
+  );
+}
+
+export function FormError({ children }: { children?: ReactNode }) {
+  if (!children) return null;
+  return (
+    <p
+      role="alert"
+      className="rounded-2xl border border-rose-200 bg-rose-50/80 px-4 py-3 text-sm text-rose-700"
+    >
+      {children}
+    </p>
   );
 }
 

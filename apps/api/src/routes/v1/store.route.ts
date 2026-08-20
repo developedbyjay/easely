@@ -136,7 +136,6 @@ router.patch(
   updateStoreTemplate,
 );
 
-
 router.patch(
   "/:storeId/content",
   authenticate,
@@ -159,7 +158,6 @@ router.patch(
   validationError,
   updateStoreContent,
 );
-
 
 router.patch(
   "/:storeId/custom-template",
@@ -266,8 +264,15 @@ router.post(
   "/create-store-from-prompt",
   authenticate,
   body("prompt")
-    .isLength({ min: 10, max: 200 })
-    .withMessage("Prompt must be between 10 and 200 characters"),
+    .notEmpty()
+    .withMessage("Prompt is required")
+    .custom((value) => {
+      const wordCount = value.trim().split(/\s+/).length;
+      if (wordCount > 200) {
+        throw new Error("Prompt must be at most 200 words long");
+      }
+      return true;
+    }),
   validationError,
   generateStoreWithProduct,
 );

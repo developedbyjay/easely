@@ -12,6 +12,7 @@ const merchantProfile: RequestHandler = catchAsync(
     if (!merchant) {
       return next(new AppError("Merchant not found", 404));
     }
+    
     res.status(200).json({
       status: "success",
       data: merchant,

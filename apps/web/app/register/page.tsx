@@ -1,37 +1,81 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Button, Card, Input } from "@/components/ui";
+import { useState } from "react";
+import { Button, Card, FieldError, FormError, Input } from "@/components/ui";
 import { useRegister } from "@/hooks/use-mutation";
 import { Shell } from "@/components/shell";
 import { Eye, EyeClosed } from "lucide-react";
+import {
+  emptyServerError,
+  getFieldErrors,
+  parseAuthApiError,
+  registerSchema,
+  type RegisterValues,
+} from "@/lib/auth-validation";
+
+const initialValues: RegisterValues = {
+  name: "",
+  email: "",
+  password: "",
+  confirmPassword: "",
+};
+
+type Field = keyof RegisterValues;
 
 export default function RegisterPage() {
   const router = useRouter();
   const register = useRegister();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [values, setValues] = useState(initialValues);
+  const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
+  const [submitted, setSubmitted] = useState(false);
+  const [serverError, setServerError] = useState(
+    emptyServerError<RegisterValues>(),
+  );
   const [visible, setVisible] = useState(true);
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    await register.mutateAsync({ name, email, password, confirmPassword });
-    router.push("/dashboard");
+  const errors = getFieldErrors(registerSchema, values);
+
+  // A field only complains once the user has left it, or once they have tried
+  // to submit; a server message stays until that field is edited again.
+  function errorFor(field: Field) {
+    const clientError = submitted || touched[field] ? errors[field] : undefined;
+    return clientError ?? serverError.fieldErrors[field];
   }
 
-  useEffect(() => {
-    if ([name, email, password, confirmPassword].some((field) => !field)) {
-      setError("All fields are required");
-    } else if (password && confirmPassword && password !== confirmPassword) {
-      setError("Passwords do not match");
-    } else {
-      setError(null);
+  function setField(field: Field, value: string) {
+    setValues((prev) => ({ ...prev, [field]: value }));
+    setServerError((prev) => ({
+      formError: null,
+      fieldErrors: { ...prev.fieldErrors, [field]: undefined },
+    }));
+  }
+
+  function markTouched(field: Field) {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+  }
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setSubmitted(true);
+
+    const parsed = registerSchema.safeParse(values);
+    if (!parsed.success) return;
+
+    setServerError(emptyServerError());
+    try {
+      await register.mutateAsync(parsed.data);
+      router.push("/dashboard");
+    } catch (error) {
+      setServerError(parseAuthApiError<RegisterValues>(error));
     }
-  }, [password, confirmPassword]);
+  }
+
+  const nameError = errorFor("name");
+  const emailError = errorFor("email");
+  const passwordError = errorFor("password");
+  const confirmError = errorFor("confirmPassword");
+
   return (
     <Shell>
       <main className="mx-auto flex min-h-[70vh] max-w-xl items-center px-6 py-12">
@@ -42,72 +86,142 @@ export default function RegisterPage() {
           <p className="mt-2 text-sm text-slate-500">
             Start generating storefronts from prompts.
           </p>
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <Input
-              placeholder="Full name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-
-            <Input
-              placeholder="Email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-
-            <div className="flex items-center gap-2 rounded-2xl border border-[color:var(--panel-border)] bg-white/90 px-3">
+          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+            <div>
               <Input
-                placeholder="Password"
-                className="border-0 bg-transparent px-0 focus:border-transparent focus:ring-0"
-                type={visible ? "text" : "password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Full name"
+                autoComplete="name"
+                value={values.name}
+                error={!!nameError}
+                aria-describedby={nameError ? "register-name-error" : undefined}
+                onChange={(e) => setField("name", e.target.value)}
+                onBlur={() => markTouched("name")}
               />
-              {visible ? (
-                <Eye
-                  onClick={() => setVisible(false)}
-                  className="h-5 w-5 cursor-pointer text-slate-400"
+              <FieldError id="register-name-error">{nameError}</FieldError>
+            </div>
+
+            <div>
+              <Input
+                placeholder="Email"
+                type="email"
+                autoComplete="email"
+                value={values.email}
+                error={!!emailError}
+                aria-describedby={
+                  emailError ? "register-email-error" : undefined
+                }
+                onChange={(e) => setField("email", e.target.value)}
+                onBlur={() => markTouched("email")}
+              />
+              <FieldError id="register-email-error">{emailError}</FieldError>
+            </div>
+
+            <div>
+              <div
+                className={`flex items-center gap-2 rounded-2xl border bg-white/90 px-3 ${
+                  passwordError
+                    ? "border-rose-300"
+                    : "border-[color:var(--panel-border)]"
+                }`}
+              >
+                <Input
+                  placeholder="Password"
+                  className="border-0 bg-transparent px-0 focus:border-transparent focus:ring-0"
+                  type={visible ? "text" : "password"}
+                  autoComplete="new-password"
+                  value={values.password}
+                  error={!!passwordError}
+                  aria-describedby={
+                    passwordError
+                      ? "register-password-error"
+                      : "register-password-hint"
+                  }
+                  onChange={(e) => setField("password", e.target.value)}
+                  onBlur={() => markTouched("password")}
                 />
+                <button
+                  type="button"
+                  onClick={() => setVisible((prev) => !prev)}
+                  aria-label={visible ? "Hide password" : "Show password"}
+                  className="text-slate-400 transition hover:text-slate-600"
+                >
+                  {visible ? (
+                    <Eye className="h-5 w-5" />
+                  ) : (
+                    <EyeClosed className="h-5 w-5" />
+                  )}
+                </button>
+              </div>
+              {passwordError ? (
+                <FieldError id="register-password-error">
+                  {passwordError}
+                </FieldError>
               ) : (
-                <EyeClosed
-                  onClick={() => setVisible(true)}
-                  className="h-5 w-5 cursor-pointer text-slate-400"
-                />
+                <p
+                  id="register-password-hint"
+                  className="mt-1.5 pl-1 text-xs text-slate-500"
+                >
+                  At least 8 characters, including a letter and a number.
+                </p>
               )}
             </div>
-            <div className="flex items-center gap-2 rounded-2xl border border-[color:var(--panel-border)] bg-white/90 px-3">
-              <Input
-                placeholder="Confirm Password"
-                className="border-0 bg-transparent px-0 focus:border-transparent focus:ring-0"
-                type={visible ? "text" : "password"}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
-              {visible ? (
-                <Eye
-                  onClick={() => setVisible(false)}
-                  className="h-5 w-5 cursor-pointer text-slate-400"
+
+            <div>
+              <div
+                className={`flex items-center gap-2 rounded-2xl border bg-white/90 px-3 ${
+                  confirmError
+                    ? "border-rose-300"
+                    : "border-[color:var(--panel-border)]"
+                }`}
+              >
+                <Input
+                  placeholder="Confirm Password"
+                  className="border-0 bg-transparent px-0 focus:border-transparent focus:ring-0"
+                  type={visible ? "text" : "password"}
+                  autoComplete="new-password"
+                  value={values.confirmPassword}
+                  error={!!confirmError}
+                  aria-describedby={
+                    confirmError ? "register-confirm-error" : undefined
+                  }
+                  onChange={(e) => setField("confirmPassword", e.target.value)}
+                  onBlur={() => markTouched("confirmPassword")}
                 />
-              ) : (
-                <EyeClosed
-                  onClick={() => setVisible(true)}
-                  className="h-5 w-5 cursor-pointer text-slate-400"
-                />
-              )}
+                <button
+                  type="button"
+                  onClick={() => setVisible((prev) => !prev)}
+                  aria-label={visible ? "Hide password" : "Show password"}
+                  className="text-slate-400 transition hover:text-slate-600"
+                >
+                  {visible ? (
+                    <Eye className="h-5 w-5" />
+                  ) : (
+                    <EyeClosed className="h-5 w-5" />
+                  )}
+                </button>
+              </div>
+              <FieldError id="register-confirm-error">
+                {confirmError}
+              </FieldError>
             </div>
+
             <Button
-              className={`w-full ${error ? "bg-slate-200 text-slate-500 shadow-none" : ""}`}
-              disabled={!!error}
+              className="w-full"
+              disabled={register.isPending}
               type="submit"
             >
               {register.isPending ? "Creating account..." : "Register"}
             </Button>
-            {register.error || error ? (
-              <p className="text-sm text-rose-600">
-                {register.error?.message || error}
-              </p>
-            ) : null}
+            <div className="text-center text-sm text-slate-500">
+              Already have an account?{" "}
+              <a
+                href="/login"
+                className="font-medium text-slate-700 hover:underline"
+              >
+                Login
+              </a>
+            </div>
+            <FormError>{serverError.formError}</FormError>
           </form>
         </Card>
       </main>

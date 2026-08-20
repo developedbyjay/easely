@@ -71,7 +71,7 @@ export function StoreGenerationForm() {
           rows={6}
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
-          placeholder="Create a premium skincare store for women in Lagos with a soft pink and charcoal palette, elegant tone, and curated hero copy."
+          placeholder="I sell human hair, wigs and frontals in Ikeja. Build me a store for working class ladies in Lagos, black and gold colours, classy feel, prices in naira and a WhatsApp order button."
         />
         <div className="mt-4 flex items-center justify-between gap-4">
           <p className="text-xs text-slate-500">
